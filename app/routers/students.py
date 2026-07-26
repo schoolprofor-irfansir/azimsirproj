@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from app.schemas import StudentResponse, CreateStudentRequest
+from app.schemas import StudentResponse, CreateStudentRequest, UpdateStudentRequest
 from typing import List
 from app.database import Session
 from app.models import Student
@@ -82,3 +82,34 @@ async def delete_student(student_id: int):
         db.commit()
     finally:
         db.close()
+
+@router.put("/students/{student_id}")
+async def update_student(student_id: int, data: UpdateStudentRequest):
+    db = Session()
+
+    try:
+        student = (
+            db.query(Student)
+            .filter(Student.id == student_id)
+            .first()
+        )
+
+        if not student:
+            return {
+                "message":"student doesnt exist"
+            }
+
+        student.full_name = data.full_name
+        student.roll_no = data.roll_no
+        student.username = data.username
+
+        db.commit()
+        db.refresh(student)
+
+        return {
+            "message":"student updated"
+        }
+
+    finally:
+        db.close()
+        

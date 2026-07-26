@@ -98,6 +98,9 @@ async function loadStudents(classId){
             <td>${student.full_name}</td>
 
             <td>
+                <button onclick="editStudent(${student.id}, ${classId})">
+                    Edit
+                </button>
                 <button onclick="deleteStudent(${student.id}, ${classId})">
                     Delete
                 </button>
@@ -235,6 +238,51 @@ async function deleteStudent(studentId, classId){
 
     else{
         alert("Failed to delete student.");
+    }
+
+}
+
+async function editStudent(studentId, classId) {
+
+    const full_name = prompt("Enter new name:");
+
+    const roll_no = prompt("Enter new roll number:");
+
+    const username = prompt("Enter new username:");
+
+    if(full_name === null || roll_no === null || username === null){
+        return;
+    }
+
+    const response = await fetch(`/students/${studentId}`, {
+
+        method: "PUT",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+            full_name: full_name,
+
+            roll_no: Number(roll_no),
+
+            username: username
+
+        })
+
+    });
+
+    if(response.ok){
+
+        loadStudents(classId);
+
+    }
+    else{
+
+        alert("Failed to update student.");
+
     }
 
 }

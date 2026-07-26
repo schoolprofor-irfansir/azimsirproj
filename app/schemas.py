@@ -26,3 +26,8 @@ class CreateStudentRequest(BaseModel):
     roll_no: int
     username: str
     password: str
+
+class UpdateStudentRequest(BaseModel):
+    full_name: str
+    roll_no: int
+    username: str
