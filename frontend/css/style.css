@@ -1,0 +1,57 @@
+body{
+
+    margin:0;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    height:100vh;
+
+    background:#f2f2f2;
+
+    font-family:Arial;
+
+}
+
+.login-box{
+
+    width:320px;
+
+    background:white;
+
+    padding:30px;
+
+    border-radius:10px;
+
+    box-shadow:0 0 10px rgba(0,0,0,.2);
+
+}
+
+.login-box h1{
+
+    text-align:center;
+
+}
+
+.login-box input,
+.login-box select,
+.login-box button{
+
+    width:100%;
+
+    margin-top:15px;
+
+    padding:12px;
+
+    box-sizing:border-box;
+
+}
+
+button{
+
+    cursor:pointer;
+
+}

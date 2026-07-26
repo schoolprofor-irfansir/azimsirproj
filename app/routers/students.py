@@ -1,0 +1,84 @@
+from fastapi import APIRouter
+from app.schemas import StudentResponse, CreateStudentRequest
+from typing import List
+from app.database import Session
+from app.models import Student
+from passlib.context import CryptContext
+
+pwd_context = CryptContext(
+    schemes=["bcrypt"],
+    deprecated="auto"
+)
+
+router = APIRouter()
+
+@router.get(
+    "/classes/{class_id}/students",
+    response_model=List[StudentResponse]
+)
+async def show_students(class_id:int):
+    db = Session()
+    try:
+        students = (
+            db.query(Student)
+            .filter(Student.class_id==class_id)
+        )
+        return students
+    finally:
+        db.close()
+
+@router.post("/classes/{class_id}/students")
+async def create_student(
+    class_id: int,
+    data: CreateStudentRequest
+):
+    db = Session()
+
+    try:
+        student = (
+            db.query(Student)
+            .filter(Student.roll_no==data.roll_no)
+            .filter(Student.class_id == class_id)
+            .first()
+        )
+
+        if student:
+            return {
+                "message":"student already exist"
+            }
+
+        hashpass = pwd_context.hash(data.password)
+        
+        new_student = Student(
+            full_name=data.full_name,
+            roll_no=data.roll_no,
+            hashed_pass=hashpass,
+            username=data.username,
+            class_id=class_id
+        )
+
+        db.add(new_student)
+        db.commit()
+    finally:
+        db.close()
+
+@router.delete("/students/{student_id}")
+async def delete_student(student_id: int):
+    db = Session()
+
+    try:
+        student = (
+            db.query(Student)
+            .filter(Student.id == student_id)
+            .first()
+        )
+
+        if not student:
+            return {
+                "message":"student dont exist"
+            }
+
+        db.delete(student)
+        db.commit()
+    finally:
+        db.close()

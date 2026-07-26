@@ -1,0 +1,123 @@
+document.addEventListener("DOMContentLoaded", () => {
+    loadClasses();
+});
+
+async function loadClasses() {
+
+    const response = await fetch("/classes");
+    const classes = await response.json();
+
+    const content = document.getElementById("content");
+
+    if (classes.length === 0) {
+
+        content.innerHTML = `
+            <h2>No Classes Found</h2>
+
+            <p>Create your first class.</p>
+
+            <input
+                type="text"
+                id="className"
+                placeholder="Example: Grade 8 A"
+            >
+
+            <button onclick="addClass()">
+                Add Class
+            </button>
+        `;
+
+        return;
+    }
+
+    let html = `
+        <h2>Classes</h2>
+
+        <button onclick="showAddClassForm()">
+            + Add Class
+        </button>
+
+        <br><br>
+
+        <div id="classList">
+    `;
+
+    classes.forEach(cls => {
+
+        html += `
+            <div
+                class="class-card"
+                onclick="openClass(${cls.id})"
+            >
+                ${cls.class_name}
+            </div>
+        `;
+
+    });
+
+    html += "</div>";
+
+    content.innerHTML = html;
+
+}
+
+function showAddClassForm() {
+
+    const content = document.getElementById("content");
+
+    content.innerHTML += `
+
+        <br>
+
+        <input
+            type="text"
+            id="className"
+            placeholder="Class Name"
+        >
+
+        <button onclick="addClass()">
+            Save
+        </button>
+
+    `;
+
+}
+
+async function addClass() {
+
+    const className = document.getElementById("className").value;
+
+    if (className.trim() === "") {
+        alert("Enter class name");
+        return;
+    }
+
+    const response = await fetch("/classes", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            class_name: className
+        })
+
+    });
+
+    if (response.ok) {
+        loadClasses();
+    }
+    else {
+        alert("Failed to create class");
+    }
+
+}
+
+function openClass(id){
+
+    window.location.href =
+        `/static/show_students.html?class_id=${id}`;
+
+}
