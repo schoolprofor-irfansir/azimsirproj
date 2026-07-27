@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from app.database import Session
-from app.models import Admin
+from app.models import Admin, Teacher
 from app.schemas import LoginRequest
 from passlib.context import CryptContext
 
@@ -32,6 +32,27 @@ async def login(data: LoginRequest):
             return {
                 "message":"login success",
                 "role":"admin"
+            }
+        finally:
+            db.close()
+    elif data.role == "teacher":
+        try:
+            teacher = db.query(Teacher).filter(Teacher.username==data.username).first()
+            if not teacher:
+                return {
+                    "message":"teacher doesnt exist"
+                }
+            passcheck = pwd_context.verify(
+                data.password,
+                teacher.hashed_pass
+            )
+            if not passcheck:
+                return {
+                    "message":"wrong pass"
+                }
+            return {
+                "message":"login success",
+                "role":"teacher"
             }
         finally:
             db.close()

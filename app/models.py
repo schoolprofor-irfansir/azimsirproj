@@ -24,10 +24,13 @@ class Classes(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     class_name: Mapped[str] = mapped_column(String)
-    teachers = relationship(
-        "TeacherClass",
-        back_populates="classroom"
+
+    subjects = relationship(
+        "SubjectClass",
+        back_populates="class",
+        cascade="all, delete-orphan"
     )
+
 
 class Teacher(Base):
     __tablename__ = "teachers"
@@ -36,32 +39,44 @@ class Teacher(Base):
     full_name: Mapped[str] = mapped_column(String, nullable=False)
     username: Mapped[str] = mapped_column(String)
     hashed_pass: Mapped[str] = mapped_column(String, nullable=False)
-    classes = relationship(
-        "TeacherClass",
-        back_populates="teacher",
+
+    assignments = relationship(
+        "SubjectClass",
+        back_populates="teachers",
         cascade="all, delete-orphan"
     )
 
-class TeacherClass(Base):
-    __tablename__ = "teacherclass"
-    teacher_id: Mapped[int] = mapped_column(
-        Integer,
-        ForeignKey("teachers.id"),
-        primary_key=True
+class Subjects(Base):
+    __tablename__ = "subjects"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    subject_name: Mapped[str] = mapped_column(String, unique=True)
+
+    classes = relationship(
+        "SubjectClass",
+        back_populates="subjects",
+        cascade="all, delete-orphan"
     )
-    class_id: Mapped[int] = mapped_column(
-        Integer,
-        ForeignKey("class.id"),
-        primary_key=True
-    )
-    subject: Mapped[str] = mapped_column(String)
+
+class SubjectClass(Base):
+    __tablename__ = "subjectclass"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    class_id: Mapped[int] = mapped_column(Integer, ForeignKey("class.id"))
+    teacher_id: Mapped[int] = mapped_column(Integer, ForeignKey("teachers.id"))
+    subject_id: Mapped[int] = mapped_column(Integer, ForeignKey("subjects.id"))
 
     teacher = relationship(
         "Teacher",
+        back_populates="assignments"
+    )
+
+    subject = relationship(
+        "Subjects",
         back_populates="classes"
     )
 
     classroom = relationship(
         "Classes",
-        back_populates="teachers"
+        back_populates="subjects"
     )
