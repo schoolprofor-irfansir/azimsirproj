@@ -9,8 +9,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 });
 
-
-
 function classCheckboxes(){
 
     let html = "";
@@ -54,7 +52,6 @@ async function loadTeachers(){
     const content =
         document.getElementById("teacherContent");
 
-
     if(teachers.length===0){
 
         content.innerHTML = `
@@ -93,7 +90,6 @@ async function loadTeachers(){
 
     }
 
-
     let html = `
 
         <button
@@ -117,7 +113,6 @@ async function loadTeachers(){
             </tr>
 
     `;
-
 
     teachers.forEach(teacher => {
 
@@ -153,7 +148,6 @@ async function loadTeachers(){
 
     });
 
-
     html += `
 
         </table>
@@ -163,8 +157,6 @@ async function loadTeachers(){
     content.innerHTML = html;
 
 }
-
-
 
 function showTeacherForm(){
 
@@ -205,8 +197,6 @@ function showTeacherForm(){
 
 }
 
-
-
 async function addTeacher(){
 
     const full_name =
@@ -228,7 +218,6 @@ async function addTeacher(){
             classes.push(Number(box.value));
 
         });
-
 
     const response =
         await fetch("/teachers",{
@@ -253,7 +242,6 @@ async function addTeacher(){
 
         });
 
-
     if(response.ok){
 
         loadTeachers();
@@ -267,8 +255,6 @@ async function addTeacher(){
 
 }
 
-
-
 async function editTeacher(id){
 
     const full_name =
@@ -277,11 +263,9 @@ async function editTeacher(id){
     const username =
         prompt("New Username");
 
-
     if(full_name==null){
         return;
     }
-
 
     const response =
         await fetch(`/teachers/${id}`,{
@@ -302,7 +286,6 @@ async function editTeacher(id){
 
         });
 
-
     if(response.ok){
 
         loadTeachers();
@@ -310,8 +293,6 @@ async function editTeacher(id){
     }
 
 }
-
-
 
 async function deleteTeacher(id){
 
