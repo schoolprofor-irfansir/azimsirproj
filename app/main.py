@@ -3,6 +3,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pathlib import Path
 from app.routers import login, classes, students
+from app.routers import teacher
 from app import models
 from app.database import Base, engine
 
@@ -21,6 +22,7 @@ app.mount(
 app.include_router(login.router)
 app.include_router(classes.router)
 app.include_router(students.router)
+app.include_router(teacher.router)
 
 @app.get("/")
 async def home():

@@ -31,3 +31,17 @@ class UpdateStudentRequest(BaseModel):
     full_name: str
     roll_no: int
     username: str
+
+class TeacherResponse(BaseModel):
+    id: int
+    username: str
+    full_name: str
+    classes: list[str]
+    subjects: list[str]
+
+class CreateTeacherRequest(BaseModel):
+    full_name: str
+    username: str
+    password: str
+
+    classes: list[int]

@@ -20,7 +20,15 @@ document
 .getElementById("teachersBtn")
 .addEventListener("click",()=>{
 
-    alert("Teacher module coming soon.");
+    window.location.href="/static/teachers.html";
+
+});
+
+document
+.getElementById("teacherCard")
+.addEventListener("click",()=>{
+
+    window.location.href="/static/teachers.html";
 
 });
 
