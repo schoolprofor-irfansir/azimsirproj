@@ -31,9 +31,12 @@ button.addEventListener("click", async ()=>{
     const data = await response.json();
 
 if (data.role === "admin") {
+    
     window.location.href = "/static/admin_dashboard.html";
 }
 if (data.role === "teacher") {
+    localStorage.setItem("teacher_id", data.teacher_id);
+
     window.location.href = "/static/teacher_dashboard.html"
 }
 else {

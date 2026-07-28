@@ -52,7 +52,8 @@ async def login(data: LoginRequest):
                 }
             return {
                 "message":"login success",
-                "role":"teacher"
+                "role":"teacher",
+                "teacher_id": teacher.id
             }
         finally:
             db.close()

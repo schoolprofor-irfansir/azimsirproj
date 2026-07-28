@@ -64,3 +64,12 @@ class ClassResponse(BaseModel):
     id: int
     class_name: str
     subjects: list[SubjectResponse]
+
+class TeacherDashboardAssignment(BaseModel):
+    subject_class_id: int
+    class_name: str
+    subject_name: str
+
+class TeacherDashboardResponse(BaseModel):
+    teacher_name: str
+    assignments: list[TeacherDashboardAssignment]

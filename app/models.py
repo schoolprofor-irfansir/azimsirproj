@@ -80,3 +80,24 @@ class SubjectClass(Base):
         "Classes",
         back_populates="subjects"
     )
+
+    chapters = relationship(
+        "Chapter",
+        back_populates="subject_class",
+        cascade="all, delete-orphan"
+    )
+
+class Chapter(Base):
+    __tablename__ = "chapter"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    chapter_name: Mapped[str] = mapped_column(String)
+    subject_class_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("subjectclass.id")
+    )
+
+    subject_class = relationship(
+        "SubjectClass",
+        back_populates="chapters"
+    )
