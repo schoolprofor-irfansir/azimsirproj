@@ -73,3 +73,8 @@ class TeacherDashboardAssignment(BaseModel):
 class TeacherDashboardResponse(BaseModel):
     teacher_name: str
     assignments: list[TeacherDashboardAssignment]
+
+class ChapterResponse(BaseModel):
+    id: int
+    chapter_name: str
+    is_finalized: bool
