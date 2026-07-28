@@ -1,13 +1,9 @@
 let allClasses = [];
-let allSubjects = [];
 
 document.addEventListener("DOMContentLoaded", async () => {
 
     const classResponse = await fetch("/classes");
     allClasses = await classResponse.json();
-
-    const subjectResponse = await fetch("/subjects");
-    allSubjects = await subjectResponse.json();
 
     loadTeachers();
 
@@ -34,7 +30,7 @@ function assignmentRows(){
                         -- Select Subject --
                     </option>
 
-                    ${allSubjects.map(subject => `
+                    ${cls.subjects.map(subject => `
 
                         <option value="${subject.id}">
                             ${subject.subject_name}

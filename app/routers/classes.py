@@ -12,8 +12,23 @@ async def get_classes():
 
     try:
         classes = db.query(Classes).all()
-        return classes
-    
+
+        responses = []
+
+        for classroom in classes:
+            responses.append({
+                "id":classroom.id,
+                "class_name": classroom.class_name,
+                "subjects":[
+                    {
+                        "id":subject.subject.id,
+                        "subject_name":subject.subject.subject_name
+                    }
+
+                    for subject in classroom.subjects
+                ]
+            })
+        return responses
     finally:
         db.close()
 
