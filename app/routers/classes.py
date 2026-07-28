@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from app.database import Session
-from app.models import Classes
+from app.models import Classes, SubjectClass
 from typing import List
 from app.schemas import ClassResponse, CreateClassRequest
 
@@ -32,5 +32,19 @@ async def create_class(data: CreateClassRequest):
         )
         db.add(new_class)
         db.commit()
+        db.refresh(new_class)
+
+        for subject_id in data.subjects:
+            db.add(
+                SubjectClass(
+                    class_id=new_class.id,
+                    subject_id=subject_id,
+                    teacher_id=None
+                )
+            )
+        db.commit()
+        return {
+            "message":"class created"
+        }
     finally:
         db.close() 

@@ -1,6 +1,43 @@
-document.addEventListener("DOMContentLoaded", () => {
+let allSubjects = [];
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+    const response = await fetch("/subjects");
+    allSubjects = await response.json();
+
     loadClasses();
+
 });
+
+function subjectCheckboxes(){
+
+    let html = "";
+
+    allSubjects.forEach(subject => {
+
+        html += `
+
+            <label>
+
+                <input
+                    type="checkbox"
+                    class="subjectCheckbox"
+                    value="${subject.id}"
+                >
+
+                ${subject.subject_name}
+
+            </label>
+
+            <br>
+
+        `;
+
+    });
+
+    return html;
+
+}
 
 async function loadClasses() {
 
@@ -21,6 +58,10 @@ async function loadClasses() {
                 id="className"
                 placeholder="Example: Grade 8 A"
             >
+
+            <h3>Assign Subjects</h3>
+
+            ${subjectCheckboxes()}
 
             <button onclick="addClass()">
                 Add Class
@@ -75,6 +116,10 @@ function showAddClassForm() {
             placeholder="Class Name"
         >
 
+        <h3>Assign Subjects</h3>
+
+        ${subjectCheckboxes()}
+
         <button onclick="addClass()">
             Save
         </button>
@@ -85,12 +130,25 @@ function showAddClassForm() {
 
 async function addClass() {
 
-    const className = document.getElementById("className").value;
+    const className =
+        document.getElementById("className").value;
 
     if (className.trim() === "") {
+
         alert("Enter class name");
         return;
+
     }
+
+    const subjects = [];
+
+    document
+        .querySelectorAll(".subjectCheckbox:checked")
+        .forEach(box => {
+
+            subjects.push(Number(box.value));
+
+        });
 
     const response = await fetch("/classes", {
 
@@ -101,16 +159,23 @@ async function addClass() {
         },
 
         body: JSON.stringify({
-            class_name: className
+
+            class_name: className,
+            subjects: subjects
+
         })
 
     });
 
     if (response.ok) {
+
         loadClasses();
+
     }
     else {
+
         alert("Failed to create class");
+
     }
 
 }

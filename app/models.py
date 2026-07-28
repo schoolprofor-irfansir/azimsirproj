@@ -27,7 +27,7 @@ class Classes(Base):
 
     subjects = relationship(
         "SubjectClass",
-        back_populates="class",
+        back_populates="classroom",
         cascade="all, delete-orphan"
     )
 
@@ -42,7 +42,7 @@ class Teacher(Base):
 
     assignments = relationship(
         "SubjectClass",
-        back_populates="teachers",
+        back_populates="teacher",
         cascade="all, delete-orphan"
     )
 
@@ -54,7 +54,7 @@ class Subjects(Base):
 
     classes = relationship(
         "SubjectClass",
-        back_populates="subjects",
+        back_populates="subject",
         cascade="all, delete-orphan"
     )
 
@@ -63,7 +63,7 @@ class SubjectClass(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     class_id: Mapped[int] = mapped_column(Integer, ForeignKey("class.id"))
-    teacher_id: Mapped[int] = mapped_column(Integer, ForeignKey("teachers.id"))
+    teacher_id: Mapped[int] = mapped_column(Integer, ForeignKey("teachers.id"), nullable=True)
     subject_id: Mapped[int] = mapped_column(Integer, ForeignKey("subjects.id"))
 
     teacher = relationship(

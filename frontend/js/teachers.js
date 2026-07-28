@@ -1,15 +1,19 @@
 let allClasses = [];
+let allSubjects = [];
 
 document.addEventListener("DOMContentLoaded", async () => {
 
     const classResponse = await fetch("/classes");
     allClasses = await classResponse.json();
 
+    const subjectResponse = await fetch("/subjects");
+    allSubjects = await subjectResponse.json();
+
     loadTeachers();
 
 });
 
-function classCheckboxes(){
+function assignmentRows(){
 
     let html = "";
 
@@ -17,17 +21,30 @@ function classCheckboxes(){
 
         html += `
 
-            <label>
+            <div>
 
-                <input
-                    type="checkbox"
-                    class="classCheckbox"
-                    value="${cls.id}"
+                <strong>${cls.class_name}</strong>
+
+                <select
+                    class="subjectSelect"
+                    data-class="${cls.id}"
                 >
 
-                ${cls.class_name}
+                    <option value="">
+                        -- Select Subject --
+                    </option>
 
-            </label>
+                    ${allSubjects.map(subject => `
+
+                        <option value="${subject.id}">
+                            ${subject.subject_name}
+                        </option>
+
+                    `).join("")}
+
+                </select>
+
+            </div>
 
             <br>
 
@@ -38,8 +55,6 @@ function classCheckboxes(){
     return html;
 
 }
-
-
 
 async function loadTeachers(){
 
@@ -74,9 +89,9 @@ async function loadTeachers(){
                 placeholder="Password"
             >
 
-            <h3>Assign Classes</h3>
+            <h3>Assign Subjects</h3>
 
-            ${classCheckboxes()}
+            ${assignmentRows()}
 
             <button
                 onclick="addTeacher()"
@@ -106,7 +121,7 @@ async function loadTeachers(){
 
                 <th>Username</th>
 
-                <th>Classes</th>
+                <th>Assignments</th>
 
                 <th>Action</th>
 
@@ -124,7 +139,15 @@ async function loadTeachers(){
 
                 <td>${teacher.username}</td>
 
-                <td>${teacher.classes.join(", ")}</td>
+                <td>
+
+                    ${
+                        teacher.assignments
+                            .map(a => `${a.class_name} (${a.subject})`)
+                            .join("<br>")
+                    }
+
+                </td>
 
                 <td>
 
@@ -183,9 +206,9 @@ function showTeacherForm(){
             placeholder="Password"
         >
 
-        <h3>Assign Classes</h3>
+        <h3>Assign Subjects</h3>
 
-        ${classCheckboxes()}
+        ${assignmentRows()}
 
         <button
             onclick="addTeacher()"
@@ -208,14 +231,23 @@ async function addTeacher(){
     const password =
         document.getElementById("password").value;
 
-
-    const classes = [];
+    const assignments = [];
 
     document
-        .querySelectorAll(".classCheckbox:checked")
-        .forEach(box => {
+        .querySelectorAll(".subjectSelect")
+        .forEach(select => {
 
-            classes.push(Number(box.value));
+            if(select.value !== ""){
+
+                assignments.push({
+
+                    class_id: Number(select.dataset.class),
+
+                    subject_id: Number(select.value)
+
+                });
+
+            }
 
         });
 
@@ -236,7 +268,7 @@ async function addTeacher(){
 
                 password,
 
-                classes
+                assignments
 
             })
 
@@ -306,7 +338,6 @@ async function deleteTeacher(id){
             method:"DELETE"
 
         });
-
 
     if(response.ok){
 

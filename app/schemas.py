@@ -15,6 +15,7 @@ class ClassResponse(BaseModel):
 
 class CreateClassRequest(BaseModel):
     class_name: str
+    subjects: list[int]
 
 class StudentResponse(BaseModel):
     id:int
@@ -32,16 +33,34 @@ class UpdateStudentRequest(BaseModel):
     roll_no: int
     username: str
 
+class TeacherAssignmentResponse(BaseModel):
+    class_name: str
+    subject: str
+
+
 class TeacherResponse(BaseModel):
     id: int
     username: str
     full_name: str
-    classes: list[str]
-    subjects: list[str]
+    assignments: list[TeacherAssignmentResponse]
+
+class TeacherAssignment(BaseModel):
+    class_id: int
+    subject_id: int
 
 class CreateTeacherRequest(BaseModel):
     full_name: str
     username: str
     password: str
 
-    classes: list[int]
+    assignments: list[TeacherAssignment]
+
+class SubjectResponse(BaseModel):
+    id: int
+    subject_name: str
+
+
+class ClassResponse(BaseModel):
+    id: int
+    class_name: str
+    subjects: list[SubjectResponse]

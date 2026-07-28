@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from app.database import Session
-from app.models import Teacher, TeacherClass
+from app.models import Teacher, SubjectClass
 from app.schemas import TeacherResponse, CreateTeacherRequest
 from passlib.context import CryptContext
 
@@ -14,26 +14,28 @@ pwd_context = CryptContext(
 @router.get("/teachers", response_model=list[TeacherResponse])
 async def get_teachers():
     db = Session()
+
     try:
         teachers = db.query(Teacher).all()
         responses = []
 
         for teacher in teachers:
+
             responses.append({
-                "id":teacher.id,
-                "full_name":teacher.full_name,
-                "username":teacher.username,
-                "classes":[
-                    assignment.classroom.class_name
-                    for assignment in teacher.classes
-                ],
-                "subjects":[
-                    assignment.subject
-                    for assignment in teacher.classes
+                "id": teacher.id,
+                "full_name": teacher.full_name,
+                "username": teacher.username,
+                "assignments": [
+                    {
+                        "class_name": assignment.classroom.class_name,
+                        "subject": assignment.subject.subject_name
+                    }
+                    for assignment in teacher.assignments
                 ]
-                
             })
+
         return responses
+
     finally:
         db.close()
 
@@ -42,40 +44,38 @@ async def create_teacher(data: CreateTeacherRequest):
 
     db = Session()
     try:
-        existing = (
+        teach = (
             db.query(Teacher)
-            .filter(Teacher.username==data.username)
+            .filter(Teacher.username == data.username)
             .first()
         )
-
-        if existing:
-            raise HTTPException(
-                status_code=400,
-                detail="username already exists"
-            )
-
-        hashed_pwd = pwd_context.hash(data.password)
-
-        teacher = Teacher(
+        if teach:
+            return {
+                "message":"teacher exists"
+            }
+        
+        new_teacher = Teacher(
             full_name=data.full_name,
             username=data.username,
-            hashed_pass=hashed_pwd,
+            hashed_pass=pwd_context.hash(data.password)
         )
 
-        db.add(teacher)
+        db.add(new_teacher)
         db.commit()
-        db.refresh(teacher)
+        db.refresh(new_teacher)
 
-        for class_id in data.classes:
-
-            assignment = TeacherClass(
-                teacher_id=teacher.id,
-                class_id=class_id,
-                subject="General"
+        for assignment in data.assignments:
+            subject_class = (
+                db.query(SubjectClass)
+                .filter(
+                    SubjectClass.class_id==assignment.class_id,
+                    SubjectClass.subject_id==assignment.subject_id
+                )
+                .first()
             )
-
-            db.add(assignment)
-
+            if not subject_class:
+                continue
+            subject_class.teacher_id = new_teacher.id
         db.commit()
 
         return {
