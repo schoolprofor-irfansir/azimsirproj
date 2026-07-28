@@ -15,7 +15,7 @@ function assignmentRows(){
 
     allClasses.forEach(cls => {
 
-        html += `
+        html += ` 
 
             <div>
 
