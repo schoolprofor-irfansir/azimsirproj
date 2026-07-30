@@ -104,6 +104,18 @@ class Chapter(Base):
 
     is_finalized: Mapped[bool] = mapped_column(Boolean, default=False)
 
+    generated_status: Mapped[str] = mapped_column(String, nullable=False, default="PENDING")
+
+    notes = relationship(
+        "Notes",
+        back_populates="chapter"
+    )
+
+    ai_content = relationship(
+        "AIContent",
+        back_populates="which_chapter"
+    )
+
 class Notes(Base):
     __tablename__ = "notes"
 
@@ -111,3 +123,20 @@ class Notes(Base):
     filepath: Mapped[str] = mapped_column(String, unique=True)
     chapter_id: Mapped[int] = mapped_column(Integer, ForeignKey("chapter.id"))
 
+    chapter = relationship(
+        "Chapter",
+        back_populates="notes"
+    )
+
+class AIContent(Base):
+    __tablename__ = "aicontent"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    marksheet: Mapped[str] = mapped_column(String)
+    flashcard: Mapped[str] = mapped_column(String, nullable=True)
+    chapter_id: Mapped[int] = mapped_column(Integer, ForeignKey("chapter.id"))
+
+    which_chapter = relationship(
+        "Chapter",
+        back_populates="ai_content"
+    )

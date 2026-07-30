@@ -1,9 +1,10 @@
-from fastapi import APIRouter, UploadFile, File
+from fastapi import APIRouter, UploadFile, File, BackgroundTasks
 from app.database import Session
 from app.models import Chapter, Notes
 from app.schemas import NotesResponse, ChapterNotesResp
 import os
 import shutil
+from app.services.generate_content import generate_content
 
 router = APIRouter()
 
@@ -102,5 +103,33 @@ async def delete_note(note_id: int):
 
         db.delete(note)
         db.commit()
+    finally:
+        db.close()
+
+@router.put("/chapter/{chapter_id}/finalize")
+async def finalize_chapter(chapter_id: int, background_tasks: BackgroundTasks):
+    db = Session()
+    try:
+        chap = (
+            db.query(Chapter)
+            .filter(Chapter.id==chapter_id)
+            .first()
+        )
+
+        if not chap:
+            return {
+                "message":"chapter doesnt exist"
+            }
+
+        chap.is_finalized = True
+        chap.generated_status = "PROCESSING"
+        db.commit()
+        background_tasks.add_task(
+            generate_content,
+            chapter_id
+        )
+        return {
+            "message":"Generation started"
+        }
     finally:
         db.close()
