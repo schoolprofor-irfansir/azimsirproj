@@ -78,3 +78,16 @@ class ChapterResponse(BaseModel):
     id: int
     chapter_name: str
     is_finalized: bool
+
+class CreateChapter(BaseModel):
+    chapter_name: str
+    subject_class_id: int
+
+class ChapterNotesResp(BaseModel):
+    chapter_name: str
+    is_finalized: bool
+
+class NotesResponse(BaseModel):
+    id: int
+    chapter_id: int
+    filepath: str

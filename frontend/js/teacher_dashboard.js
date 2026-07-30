@@ -10,6 +10,7 @@ async function loadDashboard(){
 
     const response = 
         await fetch(`/teacher/${teacherId}/dashboard`);
+        
     const data =
         await response.json();
 

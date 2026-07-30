@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <title>Chapter Details</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/chapter_details.css"
+    >
+
+</head>
+
+<body>
+
+    <h1 id="chapterTitle"></h1>
+
+    <div class="status-card">
+
+        <h3>Status</h3>
+
+        <p id="chapterStatus"></p>
+
+    </div>
+
+    <div class="upload-card">
+
+        <h3>Upload Notes</h3>
+
+        <input
+            type="file"
+            id="notesFile"
+            multiple
+        >
+
+        <button onclick="uploadNotes()">
+            Upload
+        </button>
+
+    </div>
+
+    <div class="notes-card">
+
+        <h3>Uploaded Notes</h3>
+
+        <div id="notesContainer">
+
+        </div>
+
+    </div>
+
+    <div class="finalize-card">
+
+        <button
+            id="finalizeBtn"
+            onclick="finalizeChapter()"
+        >
+            Finalize Chapter
+        </button>
+
+    </div>
+
+    <script
+        src="/static/js/chapter_details.js"
+    ></script>
+
+</body>
+
+</html>

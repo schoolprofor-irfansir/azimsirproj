@@ -25,32 +25,21 @@ async function loadChapters(){
 
         container.innerHTML += `
 
-            <div class="chapter-card">
+        <div
+            class="chapter-card"
+            onclick="openChapter(${chapter.id})"
+        >
+            <h3>${chapter.chapter_name}</h3>
 
-                <h3>${chapter.chapter_name}</h3>
+            <p>
+                ${
+                    chapter.is_finalized
+                    ? "✅ Completed"
+                    : "🟡 In Progress"
+                }
+            </p>
 
-                <p>Status :
-                    ${
-                        chapter.is_finalized
-                        ? "Completed"
-                        : "In Progress"
-                    }
-                </p>
-
-                <button
-                    onclick="uploadNotes(${chapter.id})"
-                >
-                    Upload Notes
-                </button>
-
-                <button
-                    onclick="finalizeChapter(${chapter.id})"
-                >
-                    Finalize Chapter
-                </button>
-
-            </div>
-
+        </div>
         `;
 
     });
@@ -91,18 +80,10 @@ async function createChapter(){
     loadChapters();
 
 }
-
-function uploadNotes(chapterId){
+function openChapter(chapterId){
 
     window.location.href =
-        `/static/upload_notes.html?chapter_id=${chapterId}`;
+        `/static/chapter_details.html?chapter_id=${chapterId}`;
 
 }
 
-function finalizeChapter(chapterId){
-
-    alert(
-        "Finalize API will be added next."
-    ); 
-
-}

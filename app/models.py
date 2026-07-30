@@ -1,6 +1,6 @@
 from .database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import Integer, String, ForeignKey
+from sqlalchemy import Integer, String, ForeignKey, Boolean
 
 class Admin(Base):
     __tablename__ = "admin"
@@ -101,3 +101,13 @@ class Chapter(Base):
         "SubjectClass",
         back_populates="chapters"
     )
+
+    is_finalized: Mapped[bool] = mapped_column(Boolean, default=False)
+
+class Notes(Base):
+    __tablename__ = "notes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    filepath: Mapped[str] = mapped_column(String, unique=True)
+    chapter_id: Mapped[int] = mapped_column(Integer, ForeignKey("chapter.id"))
+
