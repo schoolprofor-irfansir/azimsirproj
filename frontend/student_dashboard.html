@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/static/css/student_dashboard.css">
+
+    <title>Student Dashboard</title>
+</head>
+
+<body>
+
+    <header>
+
+        <h1>Student Dashboard</h1>
+
+        <button id="logoutBtn" onclick="logout()">
+            Logout
+        </button>
+
+    </header>
+
+    <main>
+
+        <div class="card" onclick="goToNotes()">
+            <h2>📚 Notes</h2>
+            <p>View chapter notes uploaded by your teacher.</p>
+        </div>
+
+        <div class="card" onclick="goToWorksheets()">
+            <h2>📝 Worksheets</h2>
+            <p>Download AI-generated worksheets.</p>
+        </div>
+
+    </main>
+
+    <script src="/static/js/student_dashboard.js"></script>
+
+</body>
+
+</html>

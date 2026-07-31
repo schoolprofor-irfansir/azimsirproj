@@ -1,9 +1,10 @@
 from fastapi import APIRouter
 from app.database import Session
-from app.models import Admin, Teacher
+from app.models import Admin, Teacher, Student
 from app.schemas import LoginRequest
 from passlib.context import CryptContext
-
+from app.auth.jwt_handler import create_access_token
+ 
 router = APIRouter()
 
 pwd_context = CryptContext(
@@ -29,9 +30,16 @@ async def login(data: LoginRequest):
                 return {
                     "message":"wrong pass"
                 }
+            token = create_access_token(
+                {
+                    "id":admin.id,
+                    "role":"admin"
+                }
+            )
             return {
-                "message":"login success",
-                "role":"admin"
+                "access_token": token,
+                "token_type": "bearer",
+                "role": "admin"
             }
         finally:
             db.close()
@@ -57,7 +65,30 @@ async def login(data: LoginRequest):
             }
         finally:
             db.close()
+    elif data.role == "student":
+        try:
+            student = db.query(Student).filter(Student.username==data.username).first()
+            if not student:
+                return {
+                    "message":"invalid username"
+                }
+            passchk = pwd_context.verify(
+                data.password,
+                student.hashed_pass
+            )
+            if not passchk:
+                return {
+                    "message":"wrong pass"
+                }
+            return {
+                "message":"login success",
+                "role":"student",
+                "student_id":student.id
+            }
+        finally:
+            db.close()
     else:
         return {
             "message":f"{data.role}s dont exist yet"
         }
+

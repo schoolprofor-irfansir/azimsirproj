@@ -91,3 +91,7 @@ class NotesResponse(BaseModel):
     id: int
     chapter_id: int
     filepath: str
+
+class WorksheerResponse(BaseModel):
+    chapter_name: str
+    id: int

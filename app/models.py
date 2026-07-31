@@ -108,12 +108,14 @@ class Chapter(Base):
 
     notes = relationship(
         "Notes",
-        back_populates="chapter"
+        back_populates="chapter",
+        cascade="all, delete-orphan"
     )
 
     ai_content = relationship(
         "AIContent",
-        back_populates="which_chapter"
+        back_populates="which_chapter",
+        cascade="all, delete-orphan"
     )
 
 class Notes(Base):
@@ -130,7 +132,6 @@ class Notes(Base):
 
 class AIContent(Base):
     __tablename__ = "aicontent"
-
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     marksheet: Mapped[str] = mapped_column(String)
     flashcard: Mapped[str] = mapped_column(String, nullable=True)

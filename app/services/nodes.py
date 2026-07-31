@@ -121,6 +121,14 @@ def save_content(state:ProcessState):
             marksheet=state["marksheet"],
             flashcard=state["flashcard"]
         )
+
+        chapter_for_dis = (
+            db.query(Chapter)
+            .filter(Chapter.id==state["chapter_id"])
+            .first()
+        )
+        chapter_for_dis.generated_status = "COMPLETED"
+
         db.add(ai_content)
         db.commit()
         db.refresh(ai_content)

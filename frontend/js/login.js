@@ -39,6 +39,11 @@ if (data.role === "teacher") {
 
     window.location.href = "/static/teacher_dashboard.html"
 }
+if (data.role === "student") {
+    localStorage.setItem("student_id", data.student_id);
+
+    window.location.href = "/static/student_dashboard.html"
+}
 else {
     document.getElementById("message").innerText = data.message;
 }

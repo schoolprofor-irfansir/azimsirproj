@@ -34,7 +34,7 @@ async function loadWorksheets(){
 
                 <button
                     class="downloadBtn"
-                    onclick="downloadWorksheet(${chapter.chapter_id})"
+                    onclick="downloadWorksheet(${chapter.id})"
                 >
 
                     Download Worksheet

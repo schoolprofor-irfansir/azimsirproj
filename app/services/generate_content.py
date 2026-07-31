@@ -22,7 +22,5 @@ def generate_content(chapter_id: int):
         }
 
         graph.invoke(state)
-        chapter.generated_status = "COMPLETED"
     finally:
         db.close()
-
