@@ -1,8 +1,14 @@
 from datetime import datetime, timedelta
-from jose import jwt
+from jose import jwt, JWTError
+from fastapi import Depends, HTTPException, status
 from dotenv import load_dotenv
 import os
+from sqlalchemy.orm import joinedload
 from typing import Dict
+from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy.orm import Session as DBSession
+from app.database import get_db
+from app.models import Admin, Student, Teacher
 
 load_dotenv()
 
@@ -32,3 +38,107 @@ def create_access_token(data: Dict):
     )
 
     return encoded_jwt
+
+oauth2_scheme = OAuth2PasswordBearer(
+    tokenUrl="/login"
+)
+
+def get_current_user(
+        token: str = Depends(oauth2_scheme),
+        db: DBSession = Depends(get_db)
+):
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid Token"
+    )
+
+    try:
+        payload = jwt.decode(
+            token,
+            KEY,
+            algorithms=[ALGORITHM]
+        )
+
+        print(payload)
+
+        user_id = payload.get("id")
+        role = payload.get("role")
+
+        if role == "teacher":
+
+            teacher = (
+                db.query(Teacher)
+                .filter(Teacher.id==user_id)
+                .first()
+            )
+
+            teacher.assignments
+            if not teacher:
+                raise credentials_exception
+            return teacher
+
+        if role == "admin":
+
+            admin = (
+                db.query(Admin)
+                .filter(Admin.id==user_id)
+                .first()
+            )
+
+            if not admin:
+                raise credentials_exception
+
+            return admin
+
+        if role == "student":
+
+            student = (
+                db.query(Student)
+                .filter(Student.id==user_id)
+                .first()
+            )
+
+            if not student:
+                raise credentials_exception
+
+            return student
+
+        else:
+            raise credentials_exception
+
+    except JWTError:
+
+        raise credentials_exception
+
+def get_current_teacher(
+        current_user = Depends(get_current_user)
+):
+    if not isinstance(current_user, Teacher):
+        raise HTTPException(
+            status_code=403,
+            detail="teachers only"
+        )
+
+    return current_user
+
+def get_current_student(
+        current_user = Depends(get_current_user)
+):
+    if not isinstance(current_user, Student):
+        raise HTTPException(
+            status_code=403,
+            detail="Students only"
+        )
+
+    return current_user
+
+def get_current_admin(
+        current_user = Depends(get_current_user)
+):
+    if not isinstance(current_user, Admin):
+        raise HTTPException(
+            status_code=403,
+            detail="admins only"
+        )
+
+    return current_user

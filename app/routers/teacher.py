@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
+from app.auth.jwt_handler import get_current_teacher
 from app.database import Session
 from app.models import Teacher, SubjectClass
 from app.schemas import TeacherResponse, CreateTeacherRequest

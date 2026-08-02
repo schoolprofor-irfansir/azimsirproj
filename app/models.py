@@ -17,13 +17,27 @@ class Student(Base):
     roll_no: Mapped[int] = mapped_column(Integer, nullable=False)
     username: Mapped[str] = mapped_column(String, unique=True, nullable=False)
     hashed_pass: Mapped[str] = mapped_column(String, nullable=False)
-    class_id: Mapped[int] = mapped_column(Integer, ForeignKey("class.id"))
+    class_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("class.id")
+    )
+
+    classroom = relationship(
+        "Classes",
+        back_populates="students"
+    )
 
 class Classes(Base):
     __tablename__ = "class"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     class_name: Mapped[str] = mapped_column(String)
+
+    students = relationship(
+        "Student",
+        back_populates="classroom",
+        cascade="all, delete-orphan"
+    )
 
     subjects = relationship(
         "SubjectClass",

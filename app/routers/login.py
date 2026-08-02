@@ -58,10 +58,16 @@ async def login(data: LoginRequest):
                 return {
                     "message":"wrong pass"
                 }
+            token = create_access_token(
+                {
+                    "id":teacher.id,
+                    "role":"teacher"
+                }
+            )
             return {
-                "message":"login success",
+                "access_token":token,
+                "token_type":"bearer",
                 "role":"teacher",
-                "teacher_id": teacher.id
             }
         finally:
             db.close()
@@ -80,10 +86,17 @@ async def login(data: LoginRequest):
                 return {
                     "message":"wrong pass"
                 }
+            token = create_access_token(
+                {
+                    "id":student.id,
+                    "role":"student"
+                }
+            )
             return {
-                "message":"login success",
-                "role":"student",
-                "student_id":student.id
+                "access_token":token,
+                "token_type":"bearer",
+                "role":"student"
+                
             }
         finally:
             db.close()

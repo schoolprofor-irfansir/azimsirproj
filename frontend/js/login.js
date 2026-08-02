@@ -31,18 +31,29 @@ button.addEventListener("click", async ()=>{
     const data = await response.json();
 
 if (data.role === "admin") {
-    
-    window.location.href = "/static/admin_dashboard.html";
+
+    localStorage.setItem(
+        "access_token",
+        data.access_token
+    );
+
+    window.location.href =
+        "/static/admin_dashboard.html";
 }
 if (data.role === "teacher") {
-    localStorage.setItem("teacher_id", data.teacher_id);
+    localStorage.setItem(
+    "access_token",
+    data.access_token
+);
 
     window.location.href = "/static/teacher_dashboard.html"
 }
 if (data.role === "student") {
-    localStorage.setItem("student_id", data.student_id);
-
-    window.location.href = "/static/student_dashboard.html"
+   localStorage.setItem(
+    "access_token",
+    data.access_token
+   );
+   window.location.href="/static/student_dashboard.html"
 }
 else {
     document.getElementById("message").innerText = data.message;

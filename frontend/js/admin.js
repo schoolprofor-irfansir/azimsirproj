@@ -1,3 +1,25 @@
+document.addEventListener("DOMContentLoaded", loadDashboard);
+
+async function loadDashboard() {
+
+    const token = localStorage.getItem("access_token");
+
+    const response = await fetch("/admin/dashboard", {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        window.location.href = "/";
+        return;
+    }
+
+    const data = await response.json();
+
+    console.log(data.admin_name);
+}
+
 document
 .getElementById("studentCard")
 .addEventListener("click",()=>{

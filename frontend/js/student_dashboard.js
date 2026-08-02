@@ -1,42 +1,52 @@
 document.addEventListener("DOMContentLoaded", () => {
-
-    checkLogin();
-
+    loadDashboard();
 });
 
-async function checkLogin(){
+async function loadDashboard() {
 
-    const response = await fetch("/me");
+    const token = localStorage.getItem("access_token");
 
-    if(response.status !== 200){
-
-        window.location.href = "/static/login.html";
-
+    if (!token) {
+        window.location.href = "/";
+        return;
     }
 
+    const response = await fetch("/student/dashboard", {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        localStorage.removeItem("access_token");
+        window.location.href = "/";
+        return;
+    }
+
+    const data = await response.json();
+
+    document.getElementById("studentName").innerText =
+        `Welcome ${data.student_name}`;
 }
 
-function goToNotes(){
+function goToNotes() {
 
     window.location.href =
         "/static/student_notes.html";
 
 }
 
-function goToWorksheets(){
+function goToWorksheets() {
 
     window.location.href =
         "/static/student_worksheets.html";
 
 }
 
-async function logout(){
+function logout() {
 
-    await fetch("/logout",{
-        method:"POST"
-    });
+    localStorage.removeItem("access_token");
 
-    window.location.href =
-        "/static/login.html";
+    window.location.href = "/";
 
 }

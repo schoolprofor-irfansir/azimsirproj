@@ -95,3 +95,11 @@ class NotesResponse(BaseModel):
 class WorksheerResponse(BaseModel):
     chapter_name: str
     id: int
+
+class StudentSubject(BaseModel):
+    subject_class_id: int
+    subject_name: str
+
+class StudentDashboardResp(BaseModel):
+    student_name: str
+    subjects: list[StudentSubject]

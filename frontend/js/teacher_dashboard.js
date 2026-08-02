@@ -2,15 +2,27 @@ document.addEventListener("DOMContentLoaded", () => {
     loadDashboard();
 });
 
-async function loadDashboard(){
+async function loadDashboard() {
 
-    const teacherId = localStorage.getItem("teacher_id");
+    const token = localStorage.getItem("access_token");
 
-    const response =
-        await fetch(`/teacher/${teacherId}/dashboard`);
+    if (!token) {
+        window.location.href = "/static/index.html";
+        return;
+    }
 
-    const data =
-        await response.json();
+    const response = await fetch("/teacher/dashboard", {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (!response.ok) {
+        console.log(await response.text());
+        return;
+    }
+
+    const data = await response.json();
 
     document.getElementById("teacherName").innerText =
         `Welcome ${data.teacher_name}`;
@@ -20,7 +32,7 @@ async function loadDashboard(){
 
     container.innerHTML = "";
 
-    data.assignments.forEach(item=>{
+    data.assignments.forEach(item => {
 
         container.innerHTML += `
 
