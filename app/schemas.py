@@ -103,3 +103,12 @@ class StudentSubject(BaseModel):
 class StudentDashboardResp(BaseModel):
     student_name: str
     subjects: list[StudentSubject]
+
+class ChapterInfo(BaseModel):
+    id: int
+    chapter_name: str
+    is_finalized: bool
+
+class ChaptersResponse(BaseModel):
+    role: str
+    chapters: list[ChapterInfo]

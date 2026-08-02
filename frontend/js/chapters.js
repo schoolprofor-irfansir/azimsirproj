@@ -10,11 +10,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadChapters(){
 
+    const token = localStorage.getItem("access_token");
+
     const response = await fetch(
-        `/chapters/${subjectClassId}`
+        `/chapters/${subjectClassId}`,
+        {
+            headers:{
+                Authorization:`Bearer ${token}`
+            }
+        }
     );
 
-    const chapters = await response.json();
+    if (!response.ok) {
+
+    console.log("Status:", response.status);
+
+    const text = await response.text();
+
+    console.log(text);
+
+    alert(`Error ${response.status}`);
+
+    return;
+}
+
+    const data = await response.json();
+
+    const role = data.role;
+
+    const chapters = data.chapters;
+
+    const canEdit = role === "teacher";
 
     const container =
         document.getElementById("chapterContainer");
@@ -25,10 +51,8 @@ async function loadChapters(){
 
         container.innerHTML += `
 
-        <div
-            class="chapter-card"
-            onclick="openChapter(${chapter.id})"
-        >
+        <div class="chapter-card">
+
             <h3>${chapter.chapter_name}</h3>
 
             <p>
@@ -39,10 +63,40 @@ async function loadChapters(){
                 }
             </p>
 
+            <button
+                onclick="openChapter(${chapter.id})"
+            >
+                View Notes
+            </button>
+
+            ${
+                canEdit
+                ?
+                `
+                <button
+                    onclick="openChapter(${chapter.id})"
+                >
+                    Manage Chapter
+                </button>
+                `
+                :
+                ""
+            }
+
         </div>
+
         `;
 
     });
+
+    // Hide chapter creation controls for students
+    if(!canEdit){
+
+        document.getElementById("chapterName").style.display = "none";
+
+        document.querySelector("button[onclick='createChapter()']").style.display = "none";
+
+    }
 
 }
 
@@ -57,12 +111,15 @@ async function createChapter(){
 
     }
 
+    const token = localStorage.getItem("access_token");
+
     await fetch("/chapters",{
 
         method:"POST",
 
         headers:{
-            "Content-Type":"application/json"
+            "Content-Type":"application/json",
+            Authorization:`Bearer ${token}`
         },
 
         body:JSON.stringify({
@@ -80,10 +137,10 @@ async function createChapter(){
     loadChapters();
 
 }
+
 function openChapter(chapterId){
 
     window.location.href =
         `/static/chapter_details.html?chapter_id=${chapterId}`;
 
 }
-

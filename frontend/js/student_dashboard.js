@@ -32,7 +32,7 @@ async function loadDashboard() {
 function goToNotes() {
 
     window.location.href =
-        "/static/student_notes.html";
+        "/static/subjects.html";
 
 }
 

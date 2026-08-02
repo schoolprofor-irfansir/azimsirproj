@@ -1,46 +1,76 @@
-from fastapi import APIRouter
-from app.schemas import ChapterResponse, CreateChapter
+from fastapi import APIRouter, Depends, HTTPException
+from app.schemas import ChaptersResponse, CreateChapter
 from app.database import Session
-from app.models import Chapter
+from app.models import Chapter, Teacher, Student, SubjectClass
+from app.auth.jwt_handler import get_current_user, get_current_teacher
+from app.database import DBSession, get_db
 
 router = APIRouter()
 
-@router.get("/chapters/{chapter_id}", response_model=list[ChapterResponse])
-async def get_chapters(chapter_id:int):
-    db = Session()
-    try:
-        chapters = (
-            db.query(Chapter)
-            .filter(Chapter.subject_class_id == chapter_id)
-        ).all()
-        return chapters
-    finally:
-        db.close()
+@router.get("/chapters/{subject_class_id}", response_model=ChaptersResponse)
+async def get_chapters(
+    subject_class_id: int,
+    current_user= Depends(get_current_user),
+    db: DBSession = Depends(get_db)
+):
+    subject_class = (
+        db.query(SubjectClass)
+        .filter(SubjectClass.id == subject_class_id)
+        .first()
+    )
+
+    if not subject_class:
+        raise HTTPException(
+            status_code=404,
+            detail="subject not found"
+        )
+    
+    if isinstance(current_user, Teacher):
+        role = "teacher"
+    elif isinstance(current_user, Student):
+        role = "student"
+
+    return {
+        "role": role,
+        "chapters":[
+            {
+                "id": chapter.id,
+                "chapter_name": chapter.chapter_name,
+                "is_finalized": chapter.is_finalized
+            }
+            for chapter in subject_class.chapters
+        ]
+    }
 
 @router.post("/chapters", response_model=CreateChapter)
-async def create_chapter(data: CreateChapter):
-    db = Session()
-    try:
-        chapter = (
-            db.query(Chapter)
-            .filter(Chapter.chapter_name==data.chapter_name)
-            .first()
+async def create_chapter(
+    data: CreateChapter,
+    db: DBSession = Depends(get_db),
+    current_teacher: Teacher = Depends(get_current_teacher)
+):
+    chapter = (
+        db.query(Chapter)
+        .filter(
+            Chapter.chapter_name == data.chapter_name,
+            Chapter.subject_class_id == data.subject_class_id
         )
+        .first()
+    )
 
-        if chapter:
-            return {
-                "message":"chapter already exists"
-            }
 
-        new_chapter = Chapter(
-            chapter_name=data.chapter_name,
-            subject_class_id=data.subject_class_id,
-            is_finalized=False
-        )
+    if chapter:
+        return {
+            "message":"chapter already exists"
+        }
 
-        db.add(new_chapter)
-        db.commit()
-        return new_chapter
-    finally:
-        db.close()
+    new_chapter = Chapter(
+        chapter_name=data.chapter_name,
+        subject_class_id=data.subject_class_id,
+        is_finalized=False
+    )
+
+    db.add(new_chapter)
+    db.commit()
+    db.refresh(new_chapter)
+    return new_chapter
     
