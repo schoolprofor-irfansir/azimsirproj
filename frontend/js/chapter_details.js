@@ -4,11 +4,11 @@ const chapterId = params.get("chapter_id");
 
 let role = "";
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
 
-    loadChapter();
+    await loadChapter();
 
-    loadNotes();
+    await loadNotes();
 
 });
 

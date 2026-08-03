@@ -39,7 +39,7 @@ function goToNotes() {
 function goToWorksheets() {
 
     window.location.href =
-        "/static/student_worksheets.html";
+        "/static/subject_worksheets.html";
 
 }
 
