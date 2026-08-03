@@ -2,6 +2,8 @@ const params = new URLSearchParams(window.location.search);
 
 const chapterId = params.get("chapter_id");
 
+let role = "";
+
 document.addEventListener("DOMContentLoaded", () => {
 
     loadChapter();
@@ -12,11 +14,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadChapter(){
 
-    const response =
-        await fetch(`/chapter/${chapterId}`);
+    const token = localStorage.getItem("access_token");
 
-    const chapter =
-        await response.json();
+    const response = await fetch(
+
+        `/chapter/${chapterId}`,
+
+        {
+            headers:{
+                Authorization:`Bearer ${token}`
+            }
+        }
+
+    );
+
+    const chapter = await response.json();
+
+    role = chapter.role;
+
+    console.log("ROLE:", role);
+    console.log(chapter);
+
+
+    if(!response.ok){
+
+        window.location.href="/";
+        return;
+
+    }
 
     document.getElementById("chapterTitle").innerText =
         chapter.chapter_name;
@@ -26,11 +51,26 @@ async function loadChapter(){
         ? "Completed"
         : "In Progress";
 
+    if(role !== "teacher"){
+
+        document.getElementById("notesFile").style.display = "none";
+
+        document.getElementById("uploadBtn").style.display = "none";
+
+        document.getElementById("finalizeBtn").style.display = "none";
+
+    }
+
     if(chapter.is_finalized){
 
-        document
-            .getElementById("finalizeBtn")
-            .disabled = true;
+        const btn =
+            document.getElementById("finalizeBtn");
+
+        if(btn){
+
+            btn.disabled = true;
+
+        }
 
     }
 
@@ -38,13 +78,21 @@ async function loadChapter(){
 
 async function loadNotes(){
 
-    const response =
-        await fetch(`/chapter/${chapterId}/notes`);
+    const token = localStorage.getItem("access_token");
 
-    const notes =
-        await response.json();
+    const response = await fetch(
 
-    console.log(notes);
+        `/chapter/${chapterId}/notes`,
+
+        {
+            headers:{
+                Authorization:`Bearer ${token}`
+            }
+        }
+
+    );
+
+    const notes = await response.json();
 
     const container =
         document.getElementById("notesContainer");
@@ -53,51 +101,78 @@ async function loadNotes(){
 
     notes.forEach(note => {
 
-    const filepath = note.filepath;
+        const filepath = note.filepath;
 
-    const extension = filepath.split(".").pop().toLowerCase();
+        const extension =
+            filepath.split(".").pop().toLowerCase();
 
-    const url = `/uploads/${filepath}`;
+        const url =
+            `/uploads/${filepath}`;
 
-    if (["jpg", "jpeg", "png", "gif", "webp"].includes(extension)) {
+        let deleteButton = "";
 
-        container.innerHTML += `
-            <div class="note">
+        if(role === "teacher"){
 
-                <img src="${url}" alt="Note Image" width="250">
+            deleteButton = `
 
-                <br>
-
-                <button onclick="deleteNote(${note.id})">
+                <button
+                    onclick="deleteNote(${note.id})"
+                >
                     Delete
                 </button>
 
-            </div>
-        `;
-    }
-    else if (extension === "pdf") {
+            `;
 
-        container.innerHTML += `
-            <div class="note">
+        }
 
-                <a href="${url}" target="_blank">
-                    📄 Open PDF
-                </a>
+        if(["jpg","jpeg","png","gif","webp"].includes(extension)){
 
-                <br>
+            container.innerHTML += `
 
-                <button onclick="deleteNote(${note.id})">
-                    Delete
-                </button>
+                <div class="note">
 
-            </div>
-        `;
+                    <img
+                        src="${url}"
+                        alt="Note Image"
+                        width="250"
+                    >
 
-    }
+                    <br>
 
-});
+                    ${deleteButton}
+
+                </div>
+
+            `;
+
+        }
+
+        else if(extension==="pdf"){
+
+            container.innerHTML += `
+
+                <div class="note">
+
+                    <a
+                        href="${url}"
+                        target="_blank"
+                    >
+                        📄 Open PDF
+                    </a>
+
+                    <br>
+
+                    ${deleteButton}
+
+                </div>
+
+            `;
+
+        }
+
+    });
+
 }
-
 
 async function uploadNotes(){
 
@@ -122,6 +197,9 @@ async function uploadNotes(){
 
     }
 
+    const token =
+        localStorage.getItem("access_token");
+
     await fetch(
 
         `/chapter/${chapterId}/upload`,
@@ -129,6 +207,10 @@ async function uploadNotes(){
         {
 
             method:"POST",
+
+            headers:{
+                Authorization:`Bearer ${token}`
+            },
 
             body:formData
 
@@ -142,13 +224,20 @@ async function uploadNotes(){
 
 async function finalizeChapter(){
 
+    const token =
+        localStorage.getItem("access_token");
+
     await fetch(
 
         `/chapter/${chapterId}/finalize`,
 
         {
 
-            method:"PUT"
+            method:"PUT",
+
+            headers:{
+                Authorization:`Bearer ${token}`
+            }
 
         }
 
@@ -160,12 +249,21 @@ async function finalizeChapter(){
 
 async function deleteNote(noteId){
 
+    const token =
+        localStorage.getItem("access_token");
+
     const response = await fetch(
 
         `/notes/${noteId}`,
 
         {
-            method: "DELETE"
+
+            method:"DELETE",
+
+            headers:{
+                Authorization:`Bearer ${token}`
+            }
+
         }
 
     );

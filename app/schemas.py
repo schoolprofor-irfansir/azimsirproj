@@ -37,7 +37,6 @@ class TeacherAssignmentResponse(BaseModel):
     class_name: str
     subject: str
 
-
 class TeacherResponse(BaseModel):
     id: int
     username: str
@@ -74,16 +73,12 @@ class TeacherDashboardResponse(BaseModel):
     teacher_name: str
     assignments: list[TeacherDashboardAssignment]
 
-class ChapterResponse(BaseModel):
-    id: int
-    chapter_name: str
-    is_finalized: bool
-
 class CreateChapter(BaseModel):
     chapter_name: str
     subject_class_id: int
 
 class ChapterNotesResp(BaseModel):
+    role: str
     chapter_name: str
     is_finalized: bool
 
