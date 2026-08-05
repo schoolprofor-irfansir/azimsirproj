@@ -75,8 +75,29 @@ function selectChild(studentId){
         studentId
     );
 
-    window.location.href =
-        "/static/subjects.html";
+    const destination =
+        localStorage.getItem("parent_destination");
+
+    if(destination === "notes"){
+
+        window.location.href =
+            "/static/subjects.html";
+
+    }
+
+    else if(destination === "worksheets"){
+
+        window.location.href =
+            "/static/subject_worksheets.html";
+
+    }
+
+    else if(destination === "flashcards"){
+
+        window.location.href =
+            "/static/subject_flashcards.html";
+
+    }
 
 }
 

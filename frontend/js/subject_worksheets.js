@@ -9,8 +9,28 @@ async function loadSubjects(){
     const token =
         localStorage.getItem("access_token");
 
+    const payload =
+        JSON.parse(atob(token.split(".")[1]));
+
+    let endpoint;
+
+    if(payload.role === "student"){
+
+        endpoint = "/student/dashboard";
+
+    }
+    else if(payload.role === "parent"){
+
+        const studentId =
+            localStorage.getItem("student_id");
+
+        endpoint =
+            `/parent/subjects/${studentId}`;
+
+    }
+
     const response =
-        await fetch("/student/dashboard",{
+        await fetch(endpoint,{
 
             headers:{
                 Authorization:`Bearer ${token}`
@@ -70,7 +90,23 @@ function openWorksheets(subjectClassId){
 
 function goBack(){
 
-    window.location.href =
-        "/static/student_dashboard.html";
+    const token =
+        localStorage.getItem("access_token");
+
+    const payload =
+        JSON.parse(atob(token.split(".")[1]));
+
+    if(payload.role === "student"){
+
+        window.location.href =
+            "/static/student_dashboard.html";
+
+    }
+    else{
+
+        window.location.href =
+            "/static/which_child.html";
+
+    }
 
 }

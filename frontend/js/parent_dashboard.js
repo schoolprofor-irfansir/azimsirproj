@@ -45,6 +45,11 @@ function goToNotices(){
 
 function goToNotes(){
 
+    localStorage.setItem(
+        "parent_destination",
+        "notes"
+    );
+
     window.location.href =
         "/static/which_child.html";
 
@@ -52,15 +57,25 @@ function goToNotes(){
 
 function goToWorksheets(){
 
+    localStorage.setItem(
+        "parent_destination",
+        "worksheets"
+    );
+
     window.location.href =
-        "/static/subject_worksheets.html";
+        "/static/which_child.html";
 
 }
 
 function goToFlashcards(){
 
+    localStorage.setItem(
+        "parent_destination",
+        "flashcards"
+    );
+
     window.location.href =
-        "/static/subject_flashcards.html";
+        "/static/which_child.html";
 
 }
 
