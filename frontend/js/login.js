@@ -55,6 +55,13 @@ if (data.role === "student") {
    );
    window.location.href="/static/student_dashboard.html"
 }
+if (data.role === "parent") {
+   localStorage.setItem(
+    "access_token",
+    data.access_token
+   );
+   window.location.href="/static/parent_dashboard.html"
+}
 else {
     document.getElementById("message").innerText = data.message;
 }

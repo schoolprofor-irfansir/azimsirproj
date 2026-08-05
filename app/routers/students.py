@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from app.schemas import StudentResponse, CreateStudentRequest, UpdateStudentRequest
 from typing import List
 from app.database import Session
-from app.models import Student
+from app.models import Student, Parent, ParentStudent
 from passlib.context import CryptContext
 
 pwd_context = CryptContext(
@@ -58,7 +58,48 @@ async def create_student(
         )
 
         db.add(new_student)
+        db.flush()
+
+        paren = (
+            db.query(Parent)
+            .filter(Parent.username==data.parent_username)
+            .first()
+        )
+
+        if paren:
+            link = ParentStudent(
+                student_id=new_student.id,
+                parent_id=paren.id,
+            )
+            db.add(link)
+            db.flush()
+
+        else:
+
+            hashed = pwd_context.hash(data.parent_password)
+
+            new_parent = Parent(
+                full_name=data.parent_name,
+                username=data.parent_username,
+                hashed_pass=hashed
+            )
+
+            db.add(new_parent)
+            db.flush()
+
+            new_parent_link = ParentStudent(
+                student_id=new_student.id,
+                parent_id=new_parent.id
+            )
+
+            db.add(new_parent_link)
+        
+        
         db.commit()
+
+        return {
+            "message":"student created succesfully"
+        }
     finally:
         db.close()
 

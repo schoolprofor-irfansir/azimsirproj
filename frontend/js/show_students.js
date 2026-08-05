@@ -8,7 +8,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
-
 async function loadStudents(classId){
 
     const response =
@@ -20,12 +19,11 @@ async function loadStudents(classId){
     const content =
         document.getElementById("studentContent");
 
-
     if(students.length === 0){
 
         content.innerHTML = `
 
-            <h2>No Students Found</h2>
+            <h2>Student Details</h2>
 
             <input
                 id="full_name"
@@ -40,13 +38,33 @@ async function loadStudents(classId){
 
             <input
                 id="username"
-                placeholder="Username"
+                placeholder="Student Username"
             >
 
             <input
                 id="password"
                 type="password"
-                placeholder="Password"
+                placeholder="Student Password"
+            >
+
+            <hr>
+
+            <h2>Parent Details</h2>
+
+            <input
+                id="parent_name"
+                placeholder="Parent Name"
+            >
+
+            <input
+                id="parent_username"
+                placeholder="Parent Username"
+            >
+
+            <input
+                id="parent_password"
+                type="password"
+                placeholder="Parent Password"
             >
 
             <br><br>
@@ -58,14 +76,10 @@ async function loadStudents(classId){
             </button>
 
         `;
-
         return;
-
     }
 
-
     let html = `
-
         <button
             onclick="showStudentForm(${classId})"
         >
@@ -73,58 +87,54 @@ async function loadStudents(classId){
         </button>
 
         <table>
-
             <tr>
-
                 <th>Roll No</th>
 
                 <th>Name</th>
 
                 <th>Action</th>
-
             </tr>
 
     `;
 
-
     students.forEach(student => {
 
-    html += `
+        html += `
 
-        <tr>
+            <tr>
 
-            <td>${student.roll_no}</td>
+                <td>${student.roll_no}</td>
 
-            <td>${student.full_name}</td>
+                <td>${student.full_name}</td>
 
-            <td>
-                <button onclick="editStudent(${student.id}, ${classId})">
-                    Edit
-                </button>
-                <button onclick="deleteStudent(${student.id}, ${classId})">
-                    Delete
-                </button>
-            </td>
+                <td>
 
-        </tr>
+                    <button
+                        onclick="editStudent(${student.id}, ${classId})"
+                    >
+                        Edit
+                    </button>
 
-    `;
+                    <button
+                        onclick="deleteStudent(${student.id}, ${classId})"
+                    >
+                        Delete
+                    </button>
 
-});
+                </td>
 
+            </tr>
 
+        `;
+
+    });
     html += `
 
         </table>
 
     `;
-
-
     content.innerHTML = html;
-
 }
-
-
 
 function showStudentForm(classId){
 
@@ -134,6 +144,8 @@ function showStudentForm(classId){
     content.innerHTML += `
 
         <hr>
+
+        <h2>Student Details</h2>
 
         <input
             id="full_name"
@@ -148,13 +160,33 @@ function showStudentForm(classId){
 
         <input
             id="username"
-            placeholder="Username"
+            placeholder="Student Username"
         >
 
         <input
             id="password"
             type="password"
-            placeholder="Password"
+            placeholder="Student Password"
+        >
+
+        <hr>
+
+        <h2>Parent Details</h2>
+
+        <input
+            id="parent_name"
+            placeholder="Parent Name"
+        >
+
+        <input
+            id="parent_username"
+            placeholder="Parent Username"
+        >
+
+        <input
+            id="parent_password"
+            type="password"
+            placeholder="Parent Password"
         >
 
         <br><br>
@@ -166,11 +198,7 @@ function showStudentForm(classId){
         </button>
 
     `;
-
 }
-
-
-
 async function addStudent(classId){
 
     const full_name =
@@ -185,6 +213,14 @@ async function addStudent(classId){
     const password =
         document.getElementById("password").value;
 
+    const parent_name =
+        document.getElementById("parent_name").value;
+
+    const parent_username =
+        document.getElementById("parent_username").value;
+
+    const parent_password =
+        document.getElementById("parent_password").value;
 
     const response =
         await fetch(`/classes/${classId}/students`,{
@@ -203,21 +239,25 @@ async function addStudent(classId){
 
                 username:username,
 
-                password:password
+                password:password,
+
+                parent_name:parent_name,
+
+                parent_username:parent_username,
+
+                parent_password:parent_password
 
             })
         });
 
-
     if(response.ok){
         loadStudents(classId);
     }
-
     else{
         alert("Failed to add student.");
     }
-
 }
+
 async function deleteStudent(studentId, classId){
 
     const confirmDelete = confirm(
@@ -227,7 +267,6 @@ async function deleteStudent(studentId, classId){
     if(!confirmDelete){
         return;
     }
-
     const response = await fetch(`/students/${studentId}`,{
         method:"DELETE"
     });
@@ -235,54 +274,54 @@ async function deleteStudent(studentId, classId){
     if(response.ok){
         loadStudents(classId);
     }
-
     else{
         alert("Failed to delete student.");
     }
 
 }
 
-async function editStudent(studentId, classId) {
+async function editStudent(studentId, classId){
 
-    const full_name = prompt("Enter new name:");
+    const full_name =
+        prompt("Enter new name:");
 
-    const roll_no = prompt("Enter new roll number:");
+    const roll_no =
+        prompt("Enter new roll number:");
 
-    const username = prompt("Enter new username:");
+    const username =
+        prompt("Enter new username:");
 
-    if(full_name === null || roll_no === null || username === null){
+    if(
+        full_name === null ||
+        roll_no === null ||
+        username === null
+    ){
         return;
     }
 
-    const response = await fetch(`/students/${studentId}`, {
+    const response = await fetch(`/students/${studentId}`,{
 
-        method: "PUT",
+        method:"PUT",
 
-        headers: {
-            "Content-Type": "application/json"
+        headers:{
+            "Content-Type":"application/json"
         },
 
-        body: JSON.stringify({
+        body:JSON.stringify({
 
-            full_name: full_name,
+            full_name:full_name,
 
-            roll_no: Number(roll_no),
+            roll_no:Number(roll_no),
 
-            username: username
+            username:username
 
         })
-
     });
 
     if(response.ok){
-
         loadStudents(classId);
-
     }
     else{
-
         alert("Failed to update student.");
-
     }
-
 }

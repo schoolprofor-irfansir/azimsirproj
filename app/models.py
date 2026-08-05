@@ -27,6 +27,42 @@ class Student(Base):
         back_populates="students"
     )
 
+    parents = relationship(
+        "ParentStudent",
+        back_populates="student"
+    )
+
+class Parent(Base):
+    __tablename__ = "parents"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    full_name: Mapped[str] = mapped_column(String, nullable=False)
+    hashed_pass: Mapped[str] = mapped_column(String, nullable=False)
+    username: Mapped[str] = mapped_column(String)
+    relation: Mapped[str] = mapped_column(String, nullable=True)
+
+    children = relationship(
+        "ParentStudent",
+        back_populates="parent"
+    )
+
+class ParentStudent(Base):
+    __tablename__ = "parentstudent"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    student_id: Mapped[int] = mapped_column(Integer, ForeignKey("students.id"))
+    parent_id: Mapped[int] = mapped_column(Integer, ForeignKey("parents.id"))
+
+    student = relationship(
+        "Student",
+        back_populates="parents"
+    )
+
+    parent = relationship(
+        "Parent",
+        back_populates="children"
+    )
+ 
 class Classes(Base):
     __tablename__ = "class"
 
