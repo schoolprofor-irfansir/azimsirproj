@@ -6,7 +6,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     allClasses = await classResponse.json();
 
     loadTeachers();
-
 });
 
 function assignmentRows(){
@@ -43,13 +42,9 @@ function assignmentRows(){
             </div>
 
             <br>
-
         `;
-
     });
-
     return html;
-
 }
 
 async function loadTeachers(){
@@ -96,9 +91,7 @@ async function loadTeachers(){
             </button>
 
         `;
-
         return;
-
     }
 
     let html = `
@@ -164,17 +157,13 @@ async function loadTeachers(){
             </tr>
 
         `;
-
     });
 
     html += `
 
         </table>
-
     `;
-
     content.innerHTML = html;
-
 }
 
 function showTeacherForm(){
@@ -211,9 +200,7 @@ function showTeacherForm(){
         >
             Save Teacher
         </button>
-
     `;
-
 }
 
 async function addTeacher(){
@@ -278,9 +265,7 @@ async function addTeacher(){
     else{
 
         alert("Couldn't create teacher.");
-
     }
-
 }
 
 async function editTeacher(id){
@@ -305,21 +290,16 @@ async function editTeacher(id){
             },
 
             body:JSON.stringify({
-
                 full_name,
 
                 username
-
             })
-
         });
 
     if(response.ok){
 
         loadTeachers();
-
     }
-
 }
 
 async function deleteTeacher(id){
@@ -336,9 +316,6 @@ async function deleteTeacher(id){
         });
 
     if(response.ok){
-
         loadTeachers();
-
     }
-
 }

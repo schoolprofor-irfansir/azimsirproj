@@ -31,6 +31,7 @@ async def get_chapters(
         role = "student"
     elif isinstance(current_user, Parent):
         role = "parent"
+        
     return {
         "role": role,
         "chapters":[
