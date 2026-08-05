@@ -1,7 +1,7 @@
 from fastapi import APIRouter, UploadFile, File, BackgroundTasks, Depends
 from app.auth.jwt_handler import get_current_user
 from app.database import DBSession, get_db
-from app.models import Chapter, Notes, Student, Teacher
+from app.models import Chapter, Notes, Student, Teacher, Parent
 from app.schemas import NotesResponse, ChapterNotesResp
 import os
 import shutil
@@ -32,7 +32,10 @@ async def chapter(
 
     elif isinstance(current_user, Student):
         role = "student"     
-    
+
+    elif isinstance(current_user, Parent):
+        role = "parent"
+
     return {
         "role":role,
         "chapter_name":chap.chapter_name,

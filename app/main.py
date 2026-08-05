@@ -5,7 +5,7 @@ from pathlib import Path
 from app.routers import login, classes, students
 from app.routers import teacher, subjects, teacher_dash
 from app.routers import worksheets, admin_dash, student_dashboard
-from app.routers import chapters, show_chapters
+from app.routers import chapters, show_chapters, parent
 from app.database import Base, engine
 
 Base.metadata.create_all(bind=engine)
@@ -37,6 +37,7 @@ app.include_router(show_chapters.router)
 app.include_router(worksheets.router)
 app.include_router(admin_dash.router)
 app.include_router(student_dashboard.router)
+app.include_router(parent.router)
 
 @app.get("/")
 async def home():

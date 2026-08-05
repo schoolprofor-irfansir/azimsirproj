@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from app.schemas import ChaptersResponse, CreateChapter
 from app.database import Session
-from app.models import Chapter, Teacher, Student, SubjectClass
+from app.models import Chapter, Teacher, Student, SubjectClass, Parent
 from app.auth.jwt_handler import get_current_user, get_current_teacher
 from app.database import DBSession, get_db
 
@@ -29,7 +29,8 @@ async def get_chapters(
         role = "teacher"
     elif isinstance(current_user, Student):
         role = "student"
-
+    elif isinstance(current_user, Parent):
+        role = "parent"
     return {
         "role": role,
         "chapters":[

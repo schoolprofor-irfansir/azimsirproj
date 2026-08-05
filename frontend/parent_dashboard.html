@@ -1,5 +1,101 @@
+<!DOCTYPE html>
+
 <html>
-    <body>
-        du bist gut genuug
-    </body>
+
+<head>
+
+    <title>Parent Dashboard</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/parent_dashboard.css"
+    >
+
+</head>
+
+<body>
+
+    <h1>Parent Dashboard</h1>
+
+    <h2 id="parentName"></h2>
+
+    <p class="subtitle">
+
+        Welcome to the Parent Portal.
+
+    </p>
+
+    <div id="cardsContainer">
+
+        <div class="card">
+
+            <h3>📢 Notices</h3>
+
+            <p>
+                View and respond to school notices.
+            </p>
+
+            <button onclick="goToNotices()">
+                Open
+            </button>
+
+        </div>
+
+        <div class="card">
+
+            <h3>📚 Notes</h3>
+
+            <p>
+                View chapter notes.
+            </p>
+
+            <button onclick="goToNotes()">
+                Open
+            </button>
+
+        </div>
+
+        <div class="card">
+
+            <h3>📝 Worksheets</h3>
+
+            <p>
+                View generated worksheets.
+            </p>
+
+            <button onclick="goToWorksheets()">
+                Open
+            </button>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🧠 Flashcards</h3>
+
+            <p>
+                Practice flashcards.
+            </p>
+
+            <button onclick="goToFlashcards()">
+                Open
+            </button>
+
+        </div>
+
+    </div>
+
+    <button
+        class="logout-btn"
+        onclick="logout()"
+    >
+        Logout
+    </button>
+
+    <script
+        src="/static/js/parent_dashboard.js"
+    ></script>
+
+</body>
+
 </html>

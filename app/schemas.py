@@ -110,3 +110,17 @@ class ChapterInfo(BaseModel):
 class ChaptersResponse(BaseModel):
     role: str
     chapters: list[ChapterInfo]
+
+class ParentDashboardResp(BaseModel):
+    parent_name: str
+
+class ChildResp(BaseModel):
+
+    student_id: int
+    full_name: str
+    roll_no: int
+
+class ParentChildResp(BaseModel):
+
+    parent_name: str
+    children: list[ChildResp]
