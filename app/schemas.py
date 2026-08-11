@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 
+#response for login 
 class LoginRequest(BaseModel):
     role: str
     username: str

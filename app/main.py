@@ -8,11 +8,14 @@ from app.routers import worksheets, admin_dash, student_dashboard
 from app.routers import chapters, show_chapters, parent
 from app.database import Base, engine
 
+#creates all missing tables from the db before starting the application
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+#mounting css files, all css files are mapped.
 
 app.mount(
     "/static",
@@ -20,11 +23,15 @@ app.mount(
     name="static"
 )
 
+#mounting the uploads directory, any uploads will find this diretory.
+
 app.mount(
     "/uploads",
     StaticFiles(directory="uploads"),
     name="uploads"
 )
+
+#junction for all routers/pages inclusion.
 
 app.include_router(login.router)
 app.include_router(classes.router)

@@ -2,6 +2,7 @@ from .database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import Integer, String, ForeignKey, Boolean
 
+#admin table model
 class Admin(Base):
     __tablename__ = "admin"
 
@@ -9,6 +10,7 @@ class Admin(Base):
     name: Mapped[str] = mapped_column(String)
     hashed_pass: Mapped[str] = mapped_column(String)
 
+#student table model
 class Student(Base):
     __tablename__ = "students"
 
@@ -32,6 +34,7 @@ class Student(Base):
         back_populates="student"
     )
 
+#parent table model
 class Parent(Base):
     __tablename__ = "parents"
 
@@ -46,6 +49,7 @@ class Parent(Base):
         back_populates="parent"
     )
 
+#parent-student relationship junction table model
 class ParentStudent(Base):
     __tablename__ = "parentstudent"
 
@@ -62,7 +66,8 @@ class ParentStudent(Base):
         "Parent",
         back_populates="children"
     )
- 
+
+#class table model
 class Classes(Base):
     __tablename__ = "class"
 
@@ -81,7 +86,7 @@ class Classes(Base):
         cascade="all, delete-orphan"
     )
 
-
+#teacher table model
 class Teacher(Base):
     __tablename__ = "teachers"
 
@@ -96,6 +101,7 @@ class Teacher(Base):
         cascade="all, delete-orphan"
     )
 
+#subjects table model
 class Subjects(Base):
     __tablename__ = "subjects"
 
@@ -108,6 +114,7 @@ class Subjects(Base):
         cascade="all, delete-orphan"
     )
 
+#subject-class junction table model
 class SubjectClass(Base):
     __tablename__ = "subjectclass"
 
@@ -137,6 +144,7 @@ class SubjectClass(Base):
         cascade="all, delete-orphan"
     )
 
+#chapter table model
 class Chapter(Base):
     __tablename__ = "chapter"
 
@@ -168,6 +176,7 @@ class Chapter(Base):
         cascade="all, delete-orphan"
     )
 
+#notes table model
 class Notes(Base):
     __tablename__ = "notes"
 
@@ -180,6 +189,7 @@ class Notes(Base):
         back_populates="notes"
     )
 
+#ai content table model
 class AIContent(Base):
     __tablename__ = "aicontent"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
