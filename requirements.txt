@@ -1,0 +1,22 @@
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+sqlalchemy
+psycopg[binary]
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt
+python-dotenv
+langchain
+langchain-community
+langchain-groq
+langchain-text-splitters
+langgraph
+pymupdf
+pypdf
+paddleocr
+--extra-index-url https://www.paddlepaddle.org.cn/packages/stable/cu126/
+paddlepaddle-gpu==3.2.0
+httpx
+requests
