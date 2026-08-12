@@ -15,3 +15,19 @@ class ProcessState(TypedDict):
 
     marksheet: str
     flashcard: str
+
+class AssignmentState(TypedDict):
+
+    assignment_id: int
+    ai_content_id: int
+
+    submission_file: str
+    ocr_text: str
+
+    worksheet_text: str
+
+    ai_decision: str
+    ai_feedback: str
+    reviewed_by: str
+
+    status: str
