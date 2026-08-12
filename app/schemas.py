@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from datetime import datetime
 
 #response for login 
 class LoginRequest(BaseModel):
@@ -125,3 +126,10 @@ class ParentChildResp(BaseModel):
 
     parent_name: str
     children: list[ChildResp]
+
+class AssignmentsResponse(BaseModel):
+    id: int
+    chapter_name: str
+    status: str
+    assigned_at: datetime
+    submitted_at: datetime | None

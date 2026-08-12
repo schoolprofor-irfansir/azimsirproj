@@ -6,7 +6,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadWorksheets(){
 
-    const params = new URLSearchParams(window.location.search);
+    const params =
+        new URLSearchParams(window.location.search);
 
     const subjectClassId =
         params.get("subject_class_id");
@@ -36,9 +37,14 @@ async function loadWorksheets(){
                     class="downloadBtn"
                     onclick="downloadWorksheet(${chapter.id})"
                 >
-
                     Download Worksheet
+                </button>
 
+                <button
+                    class="assignBtn"
+                    onclick="assignWorksheet(${chapter.id})"
+                >
+                    Assign Worksheet
                 </button>
 
             </div>
@@ -49,12 +55,56 @@ async function loadWorksheets(){
 
 }
 
+
+async function assignWorksheet(chapterId){
+
+    const params =
+        new URLSearchParams(window.location.search);
+
+    const subjectClassId =
+        params.get("subject_class_id");
+
+    const token =
+        localStorage.getItem("access_token");
+
+    const response =
+        await fetch(
+            `/subject-class/${subjectClassId}/worksheets/${chapterId}/assign`,
+            {
+                method: "POST",
+
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+    if(response.ok){
+
+        alert("Worksheet assigned successfully.");
+
+    }
+    else{
+
+        const error =
+            await response.text();
+
+        console.error(error);
+
+        alert("Failed to assign worksheet.");
+
+    }
+
+}
+
+
 function downloadWorksheet(chapterId){
 
     window.location.href =
         `/chapter/${chapterId}/worksheet/download`;
 
 }
+
 
 function goBack(){
 

@@ -1,0 +1,117 @@
+body {
+
+    font-family: Arial, sans-serif;
+
+    margin: 0;
+
+    padding: 0;
+
+    background: #f5f5f5;
+
+}
+
+
+header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding: 20px 30px;
+
+    background: white;
+
+    border-bottom: 1px solid #ddd;
+
+}
+
+
+header h1 {
+
+    margin: 0;
+
+}
+
+
+header button {
+
+    padding: 10px 16px;
+
+    border: none;
+
+    border-radius: 6px;
+
+    cursor: pointer;
+
+}
+
+
+main {
+
+    padding: 30px;
+
+}
+
+
+.assignments-container {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 20px;
+
+}
+
+
+.assignment-card {
+
+    background: white;
+
+    padding: 20px;
+
+    border-radius: 10px;
+
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+
+}
+
+
+.assignment-card h3 {
+
+    margin-top: 0;
+
+}
+
+
+.assignment-status {
+
+    font-weight: bold;
+
+}
+
+
+.assignment-actions {
+
+    display: flex;
+
+    gap: 10px;
+
+    margin-top: 15px;
+
+}
+
+
+.assignment-actions button {
+
+    padding: 10px 15px;
+
+    border: none;
+
+    border-radius: 6px;
+
+    cursor: pointer;
+
+}

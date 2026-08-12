@@ -83,8 +83,22 @@ async function loadSubjects(){
 
 function openChapters(subjectClassId){
 
-    window.location.href =
-        `/static/chapters.html?subject_class_id=${subjectClassId}`;
+    const destination =
+        localStorage.getItem("subjects_destination");
+
+    if(destination === "assignments"){
+
+        window.location.href =
+            `/static/assignment_chapters.html?subject_class_id=${subjectClassId}`;
+
+    }
+
+    else{
+
+        window.location.href =
+            `/static/chapters.html?subject_class_id=${subjectClassId}`;
+
+    }
 
 }
 

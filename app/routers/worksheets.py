@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends
 from fastapi.responses import FileResponse
 from app.database import DBSession, get_db
-from app.models import AIContent, Chapter
+from app.models import AIContent, Chapter, SubjectClass, Assignment, Student
 from app.schemas import WorksheerResponse
 from reportlab.platypus import SimpleDocTemplate, Paragraph
 from reportlab.lib.styles import getSampleStyleSheet
+from app.auth.jwt_handler import get_current_teacher
 
 router = APIRouter()
 
@@ -66,4 +67,45 @@ async def download_worksheet(chapter_id: int, db: DBSession = Depends(get_db)):
         )
     finally:
         db.close()
-        
+
+@router.post("/subject-class/{subject_class_id}/worksheets/{chapter_id}/assign")
+async def assign_work(
+    subject_class_id: int,
+    chapter_id: int,
+    current_teacher =  Depends(get_current_teacher),
+    db: DBSession = Depends(get_db)
+):
+    subjectclass = db.query(SubjectClass).filter(
+        SubjectClass.id == subject_class_id
+    ).first()
+
+    chapter = db.query(Chapter).filter(
+        Chapter.id == chapter_id
+    ).first()
+
+    ai_content = db.query(AIContent).filter(
+        AIContent.chapter_id == chapter_id
+    ).first()
+
+    students = db.query(Student).filter(
+        Student.class_id == subjectclass.class_id
+    ).all()
+
+    for student in students:
+        existing = db.query(Assignment).filter(
+            Assignment.ai_content_id == ai_content.id,
+            Assignment.student_id == student.id
+        ).first()
+        if existing:
+            continue
+        assignment = Assignment(
+            ai_content_id=ai_content.id,
+            chapter_id=chapter.id,
+            student_id=student.id,
+            teacher_id=current_teacher.id,
+            status="pending"
+        )
+
+        db.add(assignment)
+
+    db.commit()

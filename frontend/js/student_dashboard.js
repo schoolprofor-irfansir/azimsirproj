@@ -29,17 +29,39 @@ async function loadDashboard() {
         `Welcome ${data.student_name}`;
 }
 
-function goToNotes() {
+function goToNotes(){
+
+    localStorage.setItem(
+        "subjects_destination",
+        "notes"
+    );
 
     window.location.href =
         "/static/subjects.html";
 
 }
 
-function goToWorksheets() {
+function goToWorksheets(){
+
+    localStorage.setItem(
+        "subjects_destination",
+        "worksheets"
+    );
 
     window.location.href =
         "/static/subject_worksheets.html";
+
+}
+
+function goToAssignments(){
+
+    localStorage.setItem(
+        "subjects_destination",
+        "assignments"
+    );
+
+    window.location.href =
+        "/static/subjects.html";
 
 }
 

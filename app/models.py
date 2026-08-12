@@ -1,6 +1,7 @@
 from .database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import Integer, String, ForeignKey, Boolean
+from sqlalchemy import Integer, String, ForeignKey, Boolean, DateTime
+from datetime import datetime
 
 #admin table model
 class Admin(Base):
@@ -22,17 +23,17 @@ class Student(Base):
     class_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("class.id")
-    )
+    )  #signifies what class the student belongs to
 
     classroom = relationship(
         "Classes",
         back_populates="students"
-    )
+    ) #junction relationship between student-class to simplify querying
 
     parents = relationship(
         "ParentStudent",
         back_populates="student"
-    )
+    ) #junction relationship between student-parent to simplify querying
 
 #parent table model
 class Parent(Base):
@@ -42,7 +43,7 @@ class Parent(Base):
     full_name: Mapped[str] = mapped_column(String, nullable=False)
     hashed_pass: Mapped[str] = mapped_column(String, nullable=False)
     username: Mapped[str] = mapped_column(String)
-    relation: Mapped[str] = mapped_column(String, nullable=True)
+    relation: Mapped[str] = mapped_column(String, nullable=True) #nullable for now will later be fixed
 
     children = relationship(
         "ParentStudent",
@@ -199,4 +200,39 @@ class AIContent(Base):
     which_chapter = relationship(
         "Chapter",
         back_populates="ai_content"
+    )
+
+    assignment = relationship(
+        "Assignment",
+        back_populates="aicontent"
+    )
+
+class Assignment(Base):
+    __tablename__ = "assignments"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    ai_content_id: Mapped[int] = mapped_column(Integer, ForeignKey("aicontent.id"))
+    chapter_id: Mapped[int] = mapped_column(Integer, ForeignKey("chapter.id"))
+    student_id: Mapped[int] = mapped_column(Integer, ForeignKey("students.id"))
+    teacher_id: Mapped[int] = mapped_column(Integer, ForeignKey("teachers.id"))
+    assigned_at: Mapped[datetime | None] = mapped_column(DateTime, default=datetime.utcnow)
+    status: Mapped[str] = mapped_column(String, default="pending")
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    submission_file: Mapped[str] = mapped_column(String, nullable=True)
+    ai_feedback: Mapped[str] = mapped_column(String, default="pending")
+
+    aicontent = relationship(
+        "AIContent",
+        back_populates="assignment"
+    )
+
+    chapter = relationship(
+        "Chapter"
+    )
+
+    student = relationship(
+        "Student"
+    )
+
+    teacher = relationship(
+        "Teacher"
     )
