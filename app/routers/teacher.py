@@ -100,7 +100,14 @@ async def delete_teacher(teacher_id: int):
                 status_code=400,
                 detail="teacher doesnt exist"
             )
+
+        for assignment in teach.assignments:
+            assignment.teacher_id = None
+        
         db.delete(teach)
         db.commit()
+        return {
+            "message":"teacher deleted successfully"
+        }
     finally:
         db.close()

@@ -97,8 +97,7 @@ class Teacher(Base):
 
     assignments = relationship(
         "SubjectClass",
-        back_populates="teacher",
-        cascade="all, delete-orphan"
+        back_populates="teacher"
     )
 
 #subjects table model

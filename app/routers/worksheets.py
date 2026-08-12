@@ -1,6 +1,6 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import FileResponse
-from app.database import Session
+from app.database import DBSession, get_db
 from app.models import AIContent, Chapter
 from app.schemas import WorksheerResponse
 from reportlab.platypus import SimpleDocTemplate, Paragraph
@@ -9,19 +9,19 @@ from reportlab.lib.styles import getSampleStyleSheet
 router = APIRouter()
 
 @router.get("/subject-class/{chapter_id}/worksheets", response_model=list[WorksheerResponse])
-async def show_worksheets(chapter_id: int):
+async def show_worksheets(chapter_id: int, db: DBSession = Depends(get_db)):
 
-    db = Session()
     try:
         worksheets = (
             db.query(AIContent)
-            .filter(AIContent.chapter_id==chapter_id)
+            .join(Chapter, AIContent.chapter_id == Chapter.id)
+            .filter(Chapter.subject_class_id == chapter_id)
             .all()
         )
 
         return [
             WorksheerResponse(
-                id=worksheet.id,
+                id=worksheet.chapter_id,
                 chapter_name=worksheet.which_chapter.chapter_name
             )
             for worksheet in worksheets
@@ -30,8 +30,7 @@ async def show_worksheets(chapter_id: int):
         db.close()
 
 @router.get("/chapter/{chapter_id}/worksheet/download")
-async def download_worksheet(chapter_id: int):
-    db = Session()
+async def download_worksheet(chapter_id: int, db: DBSession = Depends(get_db)):
     try:
         content = (
             db.query(AIContent)
