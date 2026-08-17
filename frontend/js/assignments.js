@@ -157,7 +157,7 @@ async function loadAssignments(){
                 <div class="assignment-actions">
 
                     <button
-                        onclick="viewWorksheet(${assignment.id})"
+                        onclick="viewWorksheet(${assignment.chapter_id})"
                     >
                         View Worksheet
                     </button>
@@ -197,32 +197,88 @@ function formatDate(dateString){
 }
 
 
-function viewWorksheet(assignmentId){
-
-    /*
-        connect this to the worksheet
-        viewing/download endpoint.
-    */
-
-    console.log(
-        "View worksheet:",
-        assignmentId
-    );
-
+function viewWorksheet(chapterId){
+    window.location.href = 
+        `/chapter/${chapterId}/worksheet/download`
 }
 
 
-function submitAssignment(assignmentId){
+async function submitAssignment(assignmentId){
 
-    /*
-        upload/OCR submission flow later
-    */
+    const input =
+        document.createElement("input");
 
-    console.log(
-        "Submit assignment:",
-        assignmentId
-    );
+    input.type = "file";
 
+    input.multiple = true;
+
+    input.accept = ".pdf,.jpg,.jpeg,.png";
+
+    input.onchange = async function(){
+
+        const files = input.files;
+
+        if(files.length === 0){
+            return;
+        }
+
+        const formData =
+            new FormData();
+
+        for(const file of files){
+
+            formData.append(
+                "files",
+                file
+            );
+
+        }
+
+        const token =
+            localStorage.getItem("access_token");
+
+        const response =
+            await fetch(
+                `/student/assignments/${assignmentId}/submit`,
+                {
+                    method: "POST",
+
+                    headers:{
+                        Authorization:`Bearer ${token}`
+                    },
+
+                    body: formData
+                }
+            );
+
+        if(!response.ok){
+
+            const error =
+                await response.json();
+
+            alert(
+                error.detail ||
+                "Failed to submit assignment."
+            );
+
+            return;
+
+        }
+
+        const data =
+            await response.json();
+
+
+        console.log(data);
+
+        alert(
+            "Assignment uploaded successfully!"
+        );
+
+        loadAssignments();
+
+    };
+    input.click();
 }
 
 

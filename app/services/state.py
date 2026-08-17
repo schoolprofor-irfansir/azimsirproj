@@ -13,21 +13,26 @@ class ProcessState(TypedDict):
     merged_images: list[str]
     extracted_text: str
 
-    marksheet: str
+    summary: str
+
+    worksheet_json: dict
     flashcard: str
+
 
 class AssignmentState(TypedDict):
 
     assignment_id: int
     ai_content_id: int
 
-    submission_file: str
-    ocr_text: str
+    submission_file: list[str]
 
-    worksheet_text: str
+    ocr_text: list[str]
+
+    question_answers: list[dict]
+
+    evaluation_results: list[str]
 
     ai_decision: str
     ai_feedback: str
-    reviewed_by: str
 
     status: str

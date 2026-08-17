@@ -1,35 +1,135 @@
 from langchain_groq import ChatGroq
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import os
+from app.schemas import Worksheet
+from groq import Groq, RateLimitError
 from dotenv import load_dotenv
-from .prompts import MARKSHEET_PROMPT, FLASHCARD_PROMPT
+import json
+from datetime import time
+from .prompts import MARKSHEET_PROMPT, FLASHCARD_PROMPT, structuring_prompt, SUMMARY_PROMPT
 
 load_dotenv()
 API_KEY = os.getenv("GROQ_KEY")
+client = Groq(api_key=API_KEY)
 
 splitter = RecursiveCharacterTextSplitter(
     chunk_size=2000,
     chunk_overlap=250
 )
 
-def generate_marksheet(text: str):
-    model = ChatGroq(model="openai/gpt-oss-20b", api_key=API_KEY)
+def summarizer_model(text: str):
+
+    model = ChatGroq(
+        model="llama-3.3-70b-versatile",
+        api_key=API_KEY
+    )
 
     result = ""
+
     splits = splitter.split_text(text)
 
-    for split in splits:
-        messages = (
-            [
-                ("system",MARKSHEET_PROMPT),
-                ("human",split)
-            ]
-        )
-        
-        output = model.invoke(messages)
-        result += f"{output.content} \n"
+    for i, split in enumerate(splits):
+
+        messages = [
+            ("system", SUMMARY_PROMPT),
+            ("human", split)
+        ]
+
+        while True:
+            try:
+                resp = model.invoke(messages)
+                result += "\n" + resp.content
+                break
+
+            except RateLimitError:
+                print(f"rate limit hit on chunk {i + 1}. Waiting 10 seconds...")
+                time.sleep(10)
 
     return result
+
+def generate_marksheet(text: str):
+
+    client = Groq(api_key=API_KEY)
+
+    worksheet_schema = {
+        "type": "object",
+        "properties": {
+            "title": {
+                "type": "string"
+            },
+            "questions": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "question_id": {
+                            "type": "integer"
+                        },
+                        "section": {
+                            "type": "string"
+                        },
+                        "question": {
+                            "type": "string"
+                        },
+                        "options": {
+                            "type": ["array", "null"],
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "max_marks": {
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "question_id",
+                        "section",
+                        "question",
+                        "options",
+                        "max_marks"
+                    ],
+                    "additionalProperties": False
+                }
+            }
+        },
+        "required": [
+            "title",
+            "questions"
+        ],
+        "additionalProperties": False
+    }
+
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-20b",
+
+        messages=[
+            {
+                "role": "system",
+                "content": MARKSHEET_PROMPT
+            },
+            {
+                "role": "user",
+                "content": text
+            }
+        ],
+
+        response_format={
+            "type": "json_schema",
+            "json_schema": {
+                "name": "worksheet",
+                "strict": True,
+                "schema": worksheet_schema
+            }
+        }
+    )
+
+    raw_json = response.choices[0].message.content
+
+    worksheet = Worksheet.model_validate(
+        json.loads(raw_json)
+    )
+
+    return worksheet
 
 def generate_flashcards(text: str):
     model = ChatGroq(model="openai/gpt-oss-20b", api_key=API_KEY)
@@ -49,3 +149,8 @@ def generate_flashcards(text: str):
         result += f"{output.content}\n"
 
     return result
+
+model = ChatGroq(
+    model="openai/gpt-oss-20b",
+    api_key=API_KEY
+)

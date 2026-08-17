@@ -1,7 +1,8 @@
 from .database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import Integer, String, ForeignKey, Boolean, DateTime
+from sqlalchemy import Column, Integer, String, ForeignKey, Boolean, DateTime, Text
 from datetime import datetime
+from sqlalchemy.dialects.postgresql import JSONB
 
 #admin table model
 class Admin(Base):
@@ -197,6 +198,8 @@ class AIContent(Base):
     flashcard: Mapped[str] = mapped_column(String, nullable=True)
     chapter_id: Mapped[int] = mapped_column(Integer, ForeignKey("chapter.id"))
 
+    worksheet_json = Column(JSONB, nullable=True)
+
     which_chapter = relationship(
         "Chapter",
         back_populates="ai_content"
@@ -226,7 +229,7 @@ class Assignment(Base):
     )
 
     chapter = relationship(
-        "Chapter"
+        "Chapter" 
     )
 
     student = relationship(

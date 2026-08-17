@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from datetime import datetime
+from typing import Optional
 
 #response for login 
 class LoginRequest(BaseModel):
@@ -129,7 +130,19 @@ class ParentChildResp(BaseModel):
 
 class AssignmentsResponse(BaseModel):
     id: int
+    chapter_id: int
     chapter_name: str
     status: str
     assigned_at: datetime
     submitted_at: datetime | None
+
+class QuestionItem(BaseModel):
+    question_id: int
+    section: str
+    question: str
+    options: Optional[list[str]] 
+    max_marks: int
+
+class Worksheet(BaseModel):
+    title: str
+    questions: list[QuestionItem]

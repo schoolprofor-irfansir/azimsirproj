@@ -97,7 +97,7 @@ async def assign_work(
             Assignment.student_id == student.id
         ).first()
         if existing:
-            continue
+            continue 
         assignment = Assignment(
             ai_content_id=ai_content.id,
             chapter_id=chapter.id,
