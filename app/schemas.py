@@ -1,6 +1,6 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Literal
 
 #response for login 
 class LoginRequest(BaseModel):
@@ -56,7 +56,7 @@ class TeacherAssignment(BaseModel):
 class CreateTeacherRequest(BaseModel):
     full_name: str
     username: str
-    is_supervisor: bool = False
+    role: Literal["teacher","supervisor"]
     password: str
 
     assignments: list[TeacherAssignment]
@@ -155,3 +155,29 @@ class FlashcardItem(BaseModel):
 
 class Flashcards(BaseModel):
     flashcards: list[FlashcardItem]
+
+class PublishedNotices(BaseModel):
+    notice_id: int
+    notice_content: str
+    student_name: str | None = None
+    publisher_name: str | None
+    published_at: datetime | None
+
+class NoticeRequestSchema(BaseModel):
+    student_id: int
+    notice_content: str
+
+class NoticeRequestResponse(BaseModel):
+    request_id: int
+    student_id: int
+    notice_content: str
+    requested_by: int
+    status: str
+    requested_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class NoticeResp(BaseModel):
+    role: str
+    published: list[PublishedNotices]
+    requests: list[NoticeRequestResponse]

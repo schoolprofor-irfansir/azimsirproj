@@ -31,7 +31,25 @@ async function loadDashboard() {
         document.getElementById("cardsContainer");
 
     container.innerHTML = "";
+    container.innerHTML += `
 
+        <div class="card">
+
+            <h3>Notices</h3>
+
+            <p>View notices and messages from supervisors.</p>
+
+            <div class="button-group">
+
+                <button onclick="openNotices()">
+                    Notices
+                </button>
+
+            </div>
+
+        </div>
+
+    `;
     data.assignments.forEach(item => {
 
         container.innerHTML += `
@@ -87,5 +105,12 @@ function openFlashcards(subjectClassId){
 
     window.location.href =
         `/static/flashcards.html?subject_class_id=${subjectClassId}`;
+
+}
+
+function openNotices(){
+
+    window.location.href =
+        "/static/notices.html";
 
 }

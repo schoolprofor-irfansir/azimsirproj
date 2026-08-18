@@ -229,6 +229,9 @@ async function addTeacher(){
     const is_supervisor =
         document.getElementById("is_supervisor").checked;
 
+    const role =
+        is_supervisor ? "supervisor" : "teacher";
+
     const assignments = [];
 
     document
@@ -263,7 +266,7 @@ async function addTeacher(){
                 full_name,
                 username,
                 password,
-                is_supervisor,
+                role,
                 assignments
 
             })
@@ -276,6 +279,9 @@ async function addTeacher(){
 
     }
     else{
+
+        const error = await response.text();
+        console.log(error);
 
         alert("Couldn't create teacher.");
     }

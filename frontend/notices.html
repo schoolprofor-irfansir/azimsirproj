@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notices</title>
+
+    <link rel="stylesheet" href="/static/css/notices.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="page-header">
+
+        <div>
+            <h1>Notices</h1>
+            <p id="pageSubtitle"></p>
+        </div>
+
+        <button
+            id="raiseNoticeBtn"
+            class="primary-btn"
+            onclick="showRaiseForm()"
+        >
+            + Raise Notice
+        </button>
+
+    </div>
+
+
+    <!-- Raise Notice Form -->
+
+    <div
+        id="noticeForm"
+        class="card form-card"
+        style="display:none;"
+    >
+
+        <h2>Raise a Notice</h2>
+
+        <label>Student</label>
+
+        <select id="studentSelect">
+
+            <option value="">
+                -- Select Student --
+            </option>
+
+        </select>
+
+
+        <label>Notice</label>
+
+        <textarea
+            id="noticeContent"
+            placeholder="Write your notice..."
+        ></textarea>
+
+
+        <div class="form-actions">
+
+            <button
+                class="secondary-btn"
+                onclick="hideRaiseForm()"
+            >
+                Cancel
+            </button>
+
+            <button
+                class="primary-btn"
+                onclick="submitNotice()"
+            >
+                Submit for Review
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- Supervisor Requests -->
+
+    <section id="requestsSection">
+
+        <div class="section-header">
+
+            <h2>Notice Requests</h2>
+
+        </div>
+
+        <div id="requestsContainer"></div>
+
+    </section>
+
+
+    <!-- My Requests -->
+
+    <section id="myRequestsSection">
+
+        <div class="section-header">
+
+            <h2>My Requests</h2>
+
+        </div>
+
+        <div id="myRequestsContainer"></div>
+
+    </section>
+
+
+    <!-- Published Notices -->
+
+    <section>
+
+        <div class="section-header">
+
+            <h2>Published Notices</h2>
+
+        </div>
+
+        <div id="publishedContainer"></div>
+
+    </section>
+
+</div>
+
+
+<script src="/static/js/notices.js"></script>
+
+</body>
+
+</html>
