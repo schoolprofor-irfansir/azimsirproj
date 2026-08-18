@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from app.schemas import NoticeResp, NoticeRequestSchema, NoticeRequestResponse
 from app.auth.jwt_handler import get_current_teacher
 from app.database import DBSession, get_db
-from app.models import Notices, NoticeTable, Teacher, SubjectClass, Student, NoticeRequest
+from app.models import NoticeBoard, Teacher, SubjectClass, Student, NoticeRequest
 from datetime import datetime
 
 router = APIRouter()
@@ -18,20 +18,19 @@ async def get_notices(
         .filter(Teacher.id==current_teacher.id)
         .first()
     )
-    
-    notices = (
-        db.query(Notices)
-        .join(NoticeTable)
-        .filter(
-            Notices.published_by == current_teacher.id,
-        ).all()
-    )
 
-    requests = (
-        db.query(NoticeRequest)
-        .filter(NoticeRequest.requested_by == teacher.id)
-        .all()
-    )
+    if teacher.role == "supervisor":
+        requests = (
+            db.query(NoticeRequest)
+            .filter(NoticeRequest.status=="PENDING")
+            .all()
+        )
+    elif teacher.role == "teacher":
+        requests = (
+            db.query(NoticeRequest)
+            .filter(NoticeRequest.requested_by == teacher.id).all()
+        )
+
 
     request_data = [
         NoticeRequestResponse(
@@ -49,7 +48,6 @@ async def get_notices(
 
     return NoticeResp(
         role=teacher.role,
-        published=notices,
         requests=request_data
     )
 
@@ -96,3 +94,27 @@ async def publish_req(
     db.refresh(notice_request)
 
     return notice_request
+
+@router.post("/notices/{notice_id}/publish")
+async def publish_approval(
+    notice_id: int,
+    db: DBSession = Depends(get_db)
+):
+    request = (
+        db.query(NoticeRequest)
+        .filter(NoticeRequest.id == notice_id)
+        .first()
+    )
+
+    published = NoticeBoard(
+        published_by = request.requested_by,
+        target_student = request.requested_for,
+        content= request.requested_content
+    )
+
+    db.add(published)
+    db.commit()
+    db.refresh(published)
+
+    request.status = "PUBLISHED"
+    db.commit()

@@ -156,13 +156,6 @@ class FlashcardItem(BaseModel):
 class Flashcards(BaseModel):
     flashcards: list[FlashcardItem]
 
-class PublishedNotices(BaseModel):
-    notice_id: int
-    notice_content: str
-    student_name: str | None = None
-    publisher_name: str | None
-    published_at: datetime | None
-
 class NoticeRequestSchema(BaseModel):
     student_id: int
     notice_content: str
@@ -179,5 +172,4 @@ class NoticeRequestResponse(BaseModel):
 
 class NoticeResp(BaseModel):
     role: str
-    published: list[PublishedNotices]
-    requests: list[NoticeRequestResponse]
+    requests: list[NoticeRequestResponse]  

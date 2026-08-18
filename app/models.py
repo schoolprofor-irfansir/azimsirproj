@@ -244,15 +244,6 @@ class Assignment(Base):
         "Teacher"
     )
 
-class Notices(Base):
-    __tablename__ = "notice"
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    request_id: Mapped[int] = mapped_column(Integer, ForeignKey("noticerequests.id"))
-    published_by: Mapped[int] = mapped_column(Integer, ForeignKey("teachers.id"))
-    published_at: Mapped[datetime | None] = mapped_column(DateTime, default=datetime.utcnow)
-    notice_content: Mapped[str] = mapped_column(Text)
-    published_till: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 class NoticeRequest(Base):
     __tablename__ = "noticerequests"
@@ -269,14 +260,36 @@ class NoticeRequest(Base):
         back_populates="notice_requests"
     )
 
-class NoticeTable(Base):
-    __tablename__ = "noticetable"
+class NoticeBoard(Base):
+    __tablename__ = "noticeboard"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    notice_id: Mapped[int] = mapped_column(Integer, ForeignKey("notice.id"))
-    target_teacher: Mapped[int] = mapped_column(Integer, ForeignKey("teachers.id"), nullable=True)
-    target_student: Mapped[int] = mapped_column(Integer, ForeignKey("students.id"), nullable=True)
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True
+    )
 
-    student = relationship("Student")
-    notice = relationship("Notices")
-    teacher = relationship("Teacher")
+    published_by: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("teachers.id")
+    )
+
+    target_teacher: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("teachers.id"),
+        nullable=True
+    )
+
+    target_student: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("students.id"),
+        nullable=True
+    )
+
+    content: Mapped[str] = mapped_column(
+        Text
+    )
+
+    published_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow
+    )
