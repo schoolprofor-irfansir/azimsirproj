@@ -56,6 +56,7 @@ class TeacherAssignment(BaseModel):
 class CreateTeacherRequest(BaseModel):
     full_name: str
     username: str
+    is_supervisor: bool = False
     password: str
 
     assignments: list[TeacherAssignment]
@@ -146,3 +147,11 @@ class QuestionItem(BaseModel):
 class Worksheet(BaseModel):
     title: str
     questions: list[QuestionItem]
+
+class FlashcardItem(BaseModel):
+    question_id: int
+    question: str
+    answer: str
+
+class Flashcards(BaseModel):
+    flashcards: list[FlashcardItem]

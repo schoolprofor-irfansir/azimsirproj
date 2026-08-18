@@ -96,6 +96,7 @@ class Teacher(Base):
     full_name: Mapped[str] = mapped_column(String, nullable=False)
     username: Mapped[str] = mapped_column(String)
     hashed_pass: Mapped[str] = mapped_column(String, nullable=False)
+    is_supervisor: Mapped[bool] = mapped_column(Boolean, default=False)
 
     assignments = relationship(
         "SubjectClass",
@@ -194,11 +195,10 @@ class Notes(Base):
 class AIContent(Base):
     __tablename__ = "aicontent"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    marksheet: Mapped[str] = mapped_column(String)
-    flashcard: Mapped[str] = mapped_column(String, nullable=True)
     chapter_id: Mapped[int] = mapped_column(Integer, ForeignKey("chapter.id"))
 
     worksheet_json = Column(JSONB, nullable=True)
+    flashcard_json = Column(JSONB, nullable=True)
 
     which_chapter = relationship(
         "Chapter",

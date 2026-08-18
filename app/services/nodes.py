@@ -101,15 +101,19 @@ def marksheet(state: ProcessState):
         "worksheet_json": worksheet.model_dump()
     }
 
-def flashcard(state:ProcessState):
+def flashcard(state: ProcessState):
 
-    text = state["extracted_text"]
+    text = state["summary"]
+
     output = generate_flashcards(text)
-    
-    return {
-        "flashcard":output
-    }
 
+    flashcard_json = json.loads(
+        output.choices[0].message.content
+    )
+
+    return {
+        "flashcard": flashcard_json
+    }
 
 def save_content(state:ProcessState):
     db = Session()
@@ -128,8 +132,7 @@ def save_content(state:ProcessState):
         
         ai_content = AIContent(
             chapter_id=state["chapter_id"],
-            marksheet="",
-            flashcard=state["flashcard"],
+            flashcard_json=state["flashcard"],
             worksheet_json=state["worksheet_json"]
         )
 

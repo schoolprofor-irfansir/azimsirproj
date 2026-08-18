@@ -16,7 +16,7 @@ class ProcessState(TypedDict):
     summary: str
 
     worksheet_json: dict
-    flashcard: str
+    flashcard: dict
 
 
 class AssignmentState(TypedDict):

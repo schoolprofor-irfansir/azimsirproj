@@ -58,7 +58,8 @@ async def create_teacher(data: CreateTeacherRequest):
         new_teacher = Teacher(
             full_name=data.full_name,
             username=data.username,
-            hashed_pass=pwd_context.hash(data.password)
+            hashed_pass=pwd_context.hash(data.password),
+            is_supervisor=data.is_supervisor
         )
 
         db.add(new_teacher)

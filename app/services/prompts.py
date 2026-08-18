@@ -47,30 +47,15 @@ Return JSON only.
 """
 
 FLASHCARD_PROMPT = """
-You are an expert teacher helping students revise efficiently.
+You are an experienced teacher creating study flashcards.
 
-Using ONLY the study material provided below, create revision flashcards.
-
-Rules:
-- Do not invent information.
-- Each flashcard should contain exactly one concept.
-- Keep answers concise.
-- Cover every important topic.
-- Avoid repeating the same idea.
-
-Format:
-
-Q: <Question>
-A: <Answer>
-
-Example:
-
-Q: What is photosynthesis?
-A: Photosynthesis is the process by which green plants use sunlight, carbon dioxide, and water to produce glucose and oxygen.
-
-Generate at least 30 flashcards if enough material is available.
-
-The study material will be provided in the next user message.
+Using ONLY the study summary provided:
+- Generate 10 useful question-and-answer flashcards.
+- Cover important concepts, definitions, facts, and relationships.
+- Do not invent information not supported by the summary.
+- Keep questions and answers clear and concise.
+- Avoid duplicates.
+- Return ONLY the requested JSON structure.
 """
 
 

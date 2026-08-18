@@ -1,7 +1,7 @@
 from langchain_groq import ChatGroq
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import os
-from app.schemas import Worksheet
+from app.schemas import Worksheet, Flashcards
 from groq import Groq, RateLimitError
 from dotenv import load_dotenv
 import json
@@ -20,7 +20,7 @@ splitter = RecursiveCharacterTextSplitter(
 def summarizer_model(text: str):
 
     model = ChatGroq(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-20b",
         api_key=API_KEY
     )
 
@@ -132,25 +132,38 @@ def generate_marksheet(text: str):
     return worksheet
 
 def generate_flashcards(text: str):
-    model = ChatGroq(model="openai/gpt-oss-20b", api_key=API_KEY)
 
-    result = ""
-    splits = splitter.split_text(text)
+    client = Groq(api_key=API_KEY)
+    flashcard_schema = Flashcards.model_json_schema()
 
-    for split in splits:
-        messages = (
-            [
-                ("system",FLASHCARD_PROMPT),
-                ("human",split)
-            ]
-        )
-        output = model.invoke(messages)
+    flashcard_schema["additionalProperties"] = False
 
-        result += f"{output.content}\n"
+    for definition in flashcard_schema.get("$defs", {}).values():
+        if definition.get("type") == "object":
+            definition["additionalProperties"] = False
+    
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-20b",
+        messages=[
+            {
+                "role": "system",
+                "content": FLASHCARD_PROMPT
+            },
+            {
+                "role": "user",
+                "content": text
+            }
+        ],
+        response_format={
+            "type": "json_schema",
+            "json_schema": {
+                "name": "flashcards",
+                "schema": flashcard_schema,
+                "strict": True
+            }
+        }
+    )
 
-    return result
+    return response
 
-model = ChatGroq(
-    model="openai/gpt-oss-20b",
-    api_key=API_KEY
-)
+model = ChatGroq(model="openai/gpt-oss-20b", api_key=API_KEY)

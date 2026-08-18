@@ -79,7 +79,13 @@ async function loadTeachers(){
                 type="password"
                 placeholder="Password"
             >
-
+            <label>
+                <input
+                    type="checkbox"
+                    id="is_supervisor"
+                >
+                Supervisor
+            </label>
             <h3>Assign Subjects</h3>
 
             ${assignmentRows()}
@@ -190,7 +196,13 @@ function showTeacherForm(){
             type="password"
             placeholder="Password"
         >
-
+        <label>
+            <input
+                type="checkbox"
+                id="is_supervisor"
+            >
+            Supervisor
+        </label>
         <h3>Assign Subjects</h3>
 
         ${assignmentRows()}
@@ -213,6 +225,9 @@ async function addTeacher(){
 
     const password =
         document.getElementById("password").value;
+
+    const is_supervisor =
+        document.getElementById("is_supervisor").checked;
 
     const assignments = [];
 
@@ -246,11 +261,9 @@ async function addTeacher(){
             body:JSON.stringify({
 
                 full_name,
-
                 username,
-
                 password,
-
+                is_supervisor,
                 assignments
 
             })
