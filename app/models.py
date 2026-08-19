@@ -250,10 +250,12 @@ class NoticeRequest(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     requested_by: Mapped[int] = mapped_column(Integer, ForeignKey("teachers.id"))
-    requested_for: Mapped[int] = mapped_column(Integer, ForeignKey("students.id"))
+    requested_for: Mapped[int] = mapped_column(Integer, ForeignKey("students.id"), nullable=True)
     requested_content: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String, default="PENDING")
     requested_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    for_class: Mapped[bool] = mapped_column(Boolean, default=False)
+    class_id: Mapped[int] = mapped_column(Integer, ForeignKey("class.id"), nullable=True)
 
     teachers_request = relationship(
         "Teacher",

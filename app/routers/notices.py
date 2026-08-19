@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from app.schemas import NoticeResp, NoticeRequestSchema, NoticeRequestResponse
 from app.auth.jwt_handler import get_current_teacher
 from app.database import DBSession, get_db
@@ -87,6 +87,8 @@ async def publish_req(
         requested_by=teacher.id,
         requested_for = data.student_id,
         requested_content = data.notice_content,
+        for_class = data.for_class,
+        class_id = data.which_class
     )
 
     db.add(notice_request)
@@ -106,15 +108,37 @@ async def publish_approval(
         .first()
     )
 
+    if not request:
+        raise HTTPException(
+            status_code=404,
+            detail="notice request not found"
+        )
+
+    if request.for_class == True:
+        target_students = (
+            db.query(Student)
+            .filter(Student.class_id==request.class_id)
+            .all()
+        )
+
+        for student in target_students:
+            published = NoticeBoard(
+                published_by = request.requested_by,
+                target_student = student.id,
+                content = request.requested_content
+            )
+
+            db.add(published)
+        request.status = "PUBLISHED"
+        db.commit()
+        return
+
     published = NoticeBoard(
-        published_by = request.requested_by,
-        target_student = request.requested_for,
-        content= request.requested_content
+        published_by=request.requested_by,
+        target_student=request.requested_for,
+        content = request.requested_content
     )
 
-    db.add(published)
-    db.commit()
-    db.refresh(published)
-
     request.status = "PUBLISHED"
+    db.add(published)
     db.commit()

@@ -3,6 +3,10 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
+/* =========================
+   LOAD NOTICES
+========================= */
+
 async function loadNotices() {
 
     const token =
@@ -68,7 +72,7 @@ function showTeacherView(data) {
     document.getElementById(
         "pageSubtitle"
     ).innerText =
-        "View your notice requests.";
+        "View and raise notice requests.";
 
     document.getElementById(
         "raiseNoticeBtn"
@@ -146,6 +150,22 @@ function renderMyRequests(requests) {
 
     requests.forEach(request => {
 
+        let targetText;
+
+
+        if (request.for_class) {
+
+            targetText =
+                `Class ID: ${request.class_id}`;
+
+        } else {
+
+            targetText =
+                `Student ID: ${request.student_id}`;
+
+        }
+
+
         container.innerHTML += `
 
             <div class="notice-card">
@@ -173,8 +193,7 @@ function renderMyRequests(requests) {
 
                 <div class="notice-meta">
 
-                    Student ID:
-                    ${request.student_id}
+                    ${targetText}
 
                     <br>
 
@@ -227,6 +246,22 @@ function renderRequests(requests) {
 
     requests.forEach(request => {
 
+        let targetText;
+
+
+        if (request.for_class) {
+
+            targetText =
+                `Entire Class — Class ID ${request.class_id}`;
+
+        } else {
+
+            targetText =
+                `Student ID ${request.student_id}`;
+
+        }
+
+
         container.innerHTML += `
 
             <div class="notice-card">
@@ -254,8 +289,8 @@ function renderRequests(requests) {
 
                 <div class="notice-meta">
 
-                    Student ID:
-                    ${request.student_id}
+                    Target:
+                    ${targetText}
 
                     <br>
 
@@ -321,7 +356,27 @@ async function showRaiseForm() {
 
     form.style.display = "block";
 
+
+    /*
+        Default to individual student
+    */
+
+    const studentRadio =
+        document.querySelector(
+            'input[name="noticeType"][value="student"]'
+        );
+
+    if (studentRadio) {
+        studentRadio.checked = true;
+    }
+
+
+    toggleNoticeTarget();
+
+
     await loadStudents();
+
+    await loadClasses();
 
 }
 
@@ -331,6 +386,46 @@ function hideRaiseForm() {
     document.getElementById(
         "noticeForm"
     ).style.display = "none";
+
+}
+
+
+/* =========================
+   TOGGLE STUDENT / CLASS
+========================= */
+
+function toggleNoticeTarget() {
+
+    const type =
+        document.querySelector(
+            'input[name="noticeType"]:checked'
+        )?.value;
+
+
+    const studentGroup =
+        document.getElementById(
+            "studentGroup"
+        );
+
+    const classGroup =
+        document.getElementById(
+            "classGroup"
+        );
+
+
+    if (type === "class") {
+
+        studentGroup.style.display = "none";
+
+        classGroup.style.display = "block";
+
+    } else {
+
+        studentGroup.style.display = "block";
+
+        classGroup.style.display = "none";
+
+    }
 
 }
 
@@ -376,6 +471,11 @@ async function loadStudents() {
         );
 
 
+    if (!select) {
+        return;
+    }
+
+
     select.innerHTML = `
 
         <option value="">
@@ -401,6 +501,76 @@ async function loadStudents() {
 
 
 /* =========================
+   LOAD CLASSES
+========================= */
+
+async function loadClasses() {
+
+    const token =
+        localStorage.getItem("access_token");
+
+
+    const response =
+        await fetch("/classes", {
+
+            headers: {
+                Authorization:
+                    `Bearer ${token}`
+            }
+
+        });
+
+
+    if (!response.ok) {
+
+        console.error(
+            "Failed to load classes"
+        );
+
+        return;
+    }
+
+
+    const classes =
+        await response.json();
+
+
+    const select =
+        document.getElementById(
+            "classSelect"
+        );
+
+
+    if (!select) {
+        return;
+    }
+
+
+    select.innerHTML = `
+
+        <option value="">
+            -- Select Class --
+        </option>
+
+    `;
+
+
+    classes.forEach(cls => {
+
+        select.innerHTML += `
+
+            <option value="${cls.id}">
+                ${cls.class_name}
+            </option>
+
+        `;
+
+    });
+
+}
+
+
+/* =========================
    SUBMIT REQUEST
 ========================= */
 
@@ -410,10 +580,10 @@ async function submitNotice() {
         localStorage.getItem("access_token");
 
 
-    const student =
-        document.getElementById(
-            "studentSelect"
-        ).value;
+    const type =
+        document.querySelector(
+            'input[name="noticeType"]:checked'
+        )?.value;
 
 
     const content =
@@ -422,20 +592,103 @@ async function submitNotice() {
         ).value.trim();
 
 
-    if (!student) {
-
-        alert("Please select a student.");
-
-        return;
-    }
-
-
     if (!content) {
 
         alert("Please write a notice.");
 
         return;
     }
+
+
+    let body;
+
+
+    /* =========================
+       INDIVIDUAL STUDENT
+    ========================= */
+
+    if (type === "student") {
+
+        const student =
+            document.getElementById(
+                "studentSelect"
+            ).value;
+
+
+        if (!student) {
+
+            alert(
+                "Please select a student."
+            );
+
+            return;
+        }
+
+
+        body = {
+
+            student_id:
+                Number(student),
+
+            notice_content:
+                content,
+
+            for_class:
+                false,
+
+            which_class:
+                null
+
+        };
+
+    }
+
+
+    /* =========================
+       ENTIRE CLASS
+    ========================= */
+
+    else {
+
+        const classId =
+            document.getElementById(
+                "classSelect"
+            ).value;
+
+
+        if (!classId) {
+
+            alert(
+                "Please select a class."
+            );
+
+            return;
+        }
+
+
+        body = {
+
+            student_id:
+                null,
+
+            notice_content:
+                content,
+
+            for_class:
+                true,
+
+            which_class:
+                Number(classId)
+
+        };
+
+    }
+
+
+    console.log(
+        "NOTICE REQUEST BODY:",
+        body
+    );
 
 
     const response =
@@ -453,15 +706,8 @@ async function submitNotice() {
 
             },
 
-            body: JSON.stringify({
-
-                student_id:
-                    Number(student),
-
-                notice_content:
-                    content
-
-            })
+            body:
+                JSON.stringify(body)
 
         });
 
@@ -472,11 +718,14 @@ async function submitNotice() {
             "Notice request submitted."
         );
 
+
         document.getElementById(
             "noticeContent"
         ).value = "";
 
+
         hideRaiseForm();
+
 
         loadNotices();
 
@@ -485,6 +734,7 @@ async function submitNotice() {
         console.error(
             await response.text()
         );
+
 
         alert(
             "Couldn't submit notice request."
@@ -508,6 +758,7 @@ async function publishNotice(requestId) {
     if (!confirm(
         "Publish this notice?"
     )) {
+
         return;
     }
 
@@ -520,8 +771,10 @@ async function publishNotice(requestId) {
                 method: "POST",
 
                 headers: {
+
                     Authorization:
                         `Bearer ${token}`
+
                 }
 
             }
@@ -530,7 +783,9 @@ async function publishNotice(requestId) {
 
     if (response.ok) {
 
-        alert("Notice published.");
+        alert(
+            "Notice published."
+        );
 
         loadNotices();
 
@@ -562,6 +817,7 @@ async function rejectNotice(requestId) {
     if (!confirm(
         "Reject this notice request?"
     )) {
+
         return;
     }
 
@@ -574,8 +830,10 @@ async function rejectNotice(requestId) {
                 method: "POST",
 
                 headers: {
+
                     Authorization:
                         `Bearer ${token}`
+
                 }
 
             }

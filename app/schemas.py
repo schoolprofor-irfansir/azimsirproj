@@ -157,12 +157,14 @@ class Flashcards(BaseModel):
     flashcards: list[FlashcardItem]
 
 class NoticeRequestSchema(BaseModel):
-    student_id: int
+    student_id: int | None
     notice_content: str
+    for_class: bool
+    which_class: int | None
 
 class NoticeRequestResponse(BaseModel):
     request_id: int
-    student_id: int
+    student_id: int | None = None
     notice_content: str
     requested_by: int
     status: str
