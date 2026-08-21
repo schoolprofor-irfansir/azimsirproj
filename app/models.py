@@ -295,3 +295,40 @@ class NoticeBoard(Base):
         DateTime,
         default=datetime.utcnow
     )
+
+class NoticeResponse(Base):
+    __tablename__ = "noticeresponses"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+    publisher_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("teachers.id")
+    )
+
+    notice_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("noticeboard.id")
+    )
+
+    parent_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("parents.id")
+    )
+
+    student_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("students.id")
+    )
+
+    parent_comment: Mapped[str] = mapped_column(Text)
+
+    commented_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow
+    )
+
+    publisher = relationship("Teacher")
+    notice = relationship("NoticeBoard")
+    parent = relationship("Parent")
+    student = relationship("Student") 

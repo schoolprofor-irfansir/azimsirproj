@@ -38,8 +38,13 @@ async function loadDashboard(){
 
 function goToNotices(){
 
+    localStorage.setItem(
+        "parent_destination",
+        "notices"
+    )
+
     window.location.href =
-        "/static/parent_notices.html";
+        "/static/which_child.html";
 
 }
 

@@ -99,6 +99,12 @@ function selectChild(studentId){
 
     }
 
+    else if(destination === "notices"){
+
+        window.location.href = 
+            "/static/parent_notices.html";
+    }
+
 }
 
 function goBack(){

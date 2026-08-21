@@ -175,3 +175,14 @@ class NoticeRequestResponse(BaseModel):
 class NoticeResp(BaseModel):
     role: str
     requests: list[NoticeRequestResponse]  
+
+class ParentNoticeResp(BaseModel):
+    notice_id: int
+    teacher_name: str
+    notice_content: str
+    notice_date: datetime
+
+class ParentRespPost(BaseModel):
+    notice_id: int
+    student_id: int
+    parent_comment: str

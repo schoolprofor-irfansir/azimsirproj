@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException
-from app.schemas import NoticeResp, NoticeRequestSchema, NoticeRequestResponse
-from app.auth.jwt_handler import get_current_teacher
+from app.schemas import NoticeResp, NoticeRequestSchema, NoticeRequestResponse, ParentNoticeResp, ParentRespPost
+from app.auth.jwt_handler import get_current_teacher, get_current_parent
 from app.database import DBSession, get_db
-from app.models import NoticeBoard, Teacher, SubjectClass, Student, NoticeRequest
+from app.models import NoticeBoard, Teacher, SubjectClass, Student, NoticeRequest, NoticeResponse
 from datetime import datetime
 
 router = APIRouter()
@@ -142,3 +142,72 @@ async def publish_approval(
     request.status = "PUBLISHED"
     db.add(published)
     db.commit()
+
+@router.get("/parent/notices/{student_id}", response_model=list[ParentNoticeResp])
+async def parents_notice(
+    student_id: int,
+    db: DBSession = Depends(get_db)
+):
+    notices = (
+        db.query(NoticeBoard, Teacher)
+        .join(
+            Teacher,
+            Teacher.id == NoticeBoard.published_by
+        )
+        .filter(
+            NoticeBoard.target_student == student_id
+        )
+        .all()
+    )
+
+    notice_bodies = []
+
+    for notice, teacher in notices:
+
+        notice_bodies.append(
+            ParentNoticeResp(
+                notice_id=notice.id,
+                teacher_name=teacher.full_name,
+                notice_content=notice.content,
+                notice_date=notice.published_at
+            )
+        )
+
+    return notice_bodies
+
+@router.post("/parent/notices/respond", response_model=ParentRespPost)
+async def submitcomment(
+    data: ParentRespPost,
+    db: DBSession = Depends(get_db),
+    current_parent = Depends(get_current_parent)
+):
+    notice = (
+        db.query(NoticeBoard)
+        .filter(NoticeBoard.id == data.notice_id)
+        .first()
+    )
+
+    check_resp = (
+        db.query(NoticeResponse)
+        .filter(NoticeResponse.notice_id==notice.id)
+        .first()
+    )
+
+    if check_resp:
+        raise HTTPException(
+            status_code=400,
+            detail="You have already commented"
+        )
+    
+    comment_obj = NoticeResponse(
+        publisher_id=notice.published_by,
+        notice_id=notice.id,
+        parent_id=current_parent.id,
+        student_id=notice.target_student,
+        parent_comment=data.parent_comment
+    )
+
+    db.add(comment_obj)
+    db.commit()
+
+    return comment_obj
