@@ -186,3 +186,9 @@ class ParentRespPost(BaseModel):
     notice_id: int
     student_id: int
     parent_comment: str
+
+class CommentResp(BaseModel):
+    parent: str  
+    student: str       
+    comment_content: str
+    commented_at: datetime

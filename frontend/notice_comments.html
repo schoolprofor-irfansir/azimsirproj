@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Parent Comments</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/notice_comments.css"
+    >
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="page-header">
+
+        <div>
+
+            <h1>Parent Comments</h1>
+
+            <p>
+                View responses from parents to your published notices.
+            </p>
+
+        </div>
+
+        <button
+            class="back-btn"
+            onclick="goBack()"
+        >
+            Back
+        </button>
+
+    </div>
+
+    <section>
+
+        <div
+            id="commentsContainer"
+            class="comments-container"
+        >
+
+            <div class="loading">
+                Loading comments...
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script src="/static/js/notice_comments.js"></script>
+
+</body>
+
+</html>

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from app.schemas import NoticeResp, NoticeRequestSchema, NoticeRequestResponse, ParentNoticeResp, ParentRespPost
+from app.schemas import NoticeResp, NoticeRequestSchema, CommentResp, NoticeRequestResponse, ParentNoticeResp, ParentRespPost
 from app.auth.jwt_handler import get_current_teacher, get_current_parent
 from app.database import DBSession, get_db
 from app.models import NoticeBoard, Teacher, SubjectClass, Student, NoticeRequest, NoticeResponse
@@ -25,6 +25,7 @@ async def get_notices(
             .filter(NoticeRequest.status=="PENDING")
             .all()
         )
+    
     elif teacher.role == "teacher":
         requests = (
             db.query(NoticeRequest)
@@ -211,3 +212,34 @@ async def submitcomment(
     db.commit()
 
     return comment_obj
+
+@router.get("/notices/comments", response_model=list[CommentResp])
+async def show_comments(
+    db: DBSession = Depends(get_db),
+    current_teacher = Depends(get_current_teacher)
+):
+    teacher = (
+        db.query(Teacher)
+        .filter(Teacher.id == current_teacher.id)
+        .first()
+    )
+   
+    comments = (
+        db.query(NoticeResponse)
+        .filter(NoticeResponse.publisher_id == teacher.id)
+        .all()
+    )
+
+    all_comments = []
+
+    for comment in comments:
+        all_comments.append(
+            CommentResp(
+                parent=comment.parent.full_name,
+                student=comment.student.full_name,
+                comment_content=comment.parent_comment,
+                commented_at=comment.commented_at
+            )
+        )
+
+    return all_comments

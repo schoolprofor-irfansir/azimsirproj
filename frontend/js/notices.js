@@ -128,7 +128,6 @@ function renderMyRequests(requests) {
             "myRequestsContainer"
         );
 
-
     if (requests.length === 0) {
 
         container.innerHTML = `
@@ -144,9 +143,7 @@ function renderMyRequests(requests) {
         return;
     }
 
-
     container.innerHTML = "";
-
 
     requests.forEach(request => {
 
@@ -204,6 +201,26 @@ function renderMyRequests(requests) {
 
                 </div>
 
+
+                ${
+                    request.status === "PUBLISHED"
+                    ? `
+
+                        <div class="notice-actions">
+
+                            <button
+                                class="primary-btn"
+                                onclick="viewComments()"
+                            >
+                                Parent Comments
+                            </button>
+
+                        </div>
+
+                    `
+                    : ""
+                }
+
             </div>
 
         `;
@@ -211,19 +228,15 @@ function renderMyRequests(requests) {
     });
 
 }
-
-
 /* =========================
    SUPERVISOR REQUESTS
 ========================= */
-
 function renderRequests(requests) {
 
     const container =
         document.getElementById(
             "requestsContainer"
         );
-
 
     if (requests.length === 0) {
 
@@ -240,14 +253,11 @@ function renderRequests(requests) {
         return;
     }
 
-
     container.innerHTML = "";
-
 
     requests.forEach(request => {
 
         let targetText;
-
 
         if (request.for_class) {
 
@@ -260,7 +270,6 @@ function renderRequests(requests) {
                 `Student ID ${request.student_id}`;
 
         }
-
 
         container.innerHTML += `
 
@@ -281,11 +290,9 @@ function renderRequests(requests) {
 
                 </div>
 
-
                 <p>
                     ${request.notice_content}
                 </p>
-
 
                 <div class="notice-meta">
 
@@ -305,7 +312,6 @@ function renderRequests(requests) {
                     )}
 
                 </div>
-
 
                 <div class="notice-actions">
 
@@ -388,19 +394,15 @@ function hideRaiseForm() {
     ).style.display = "none";
 
 }
-
-
 /* =========================
    TOGGLE STUDENT / CLASS
 ========================= */
-
 function toggleNoticeTarget() {
 
     const type =
         document.querySelector(
             'input[name="noticeType"]:checked'
         )?.value;
-
 
     const studentGroup =
         document.getElementById(
@@ -412,7 +414,6 @@ function toggleNoticeTarget() {
             "classGroup"
         );
 
-
     if (type === "class") {
 
         studentGroup.style.display = "none";
@@ -420,25 +421,19 @@ function toggleNoticeTarget() {
         classGroup.style.display = "block";
 
     } else {
-
         studentGroup.style.display = "block";
 
         classGroup.style.display = "none";
-
     }
 
 }
-
-
 /* =========================
    LOAD STUDENTS
 ========================= */
-
 async function loadStudents() {
 
     const token =
         localStorage.getItem("access_token");
-
 
     const response =
         await fetch("/students", {
@@ -450,7 +445,6 @@ async function loadStudents() {
 
         });
 
-
     if (!response.ok) {
 
         console.error(
@@ -460,21 +454,17 @@ async function loadStudents() {
         return;
     }
 
-
     const students =
         await response.json();
-
 
     const select =
         document.getElementById(
             "studentSelect"
         );
 
-
     if (!select) {
         return;
     }
-
 
     select.innerHTML = `
 
@@ -483,7 +473,6 @@ async function loadStudents() {
         </option>
 
     `;
-
 
     students.forEach(student => {
 
@@ -498,17 +487,13 @@ async function loadStudents() {
     });
 
 }
-
-
 /* =========================
    LOAD CLASSES
 ========================= */
-
 async function loadClasses() {
 
     const token =
         localStorage.getItem("access_token");
-
 
     const response =
         await fetch("/classes", {
@@ -520,7 +505,6 @@ async function loadClasses() {
 
         });
 
-
     if (!response.ok) {
 
         console.error(
@@ -530,21 +514,17 @@ async function loadClasses() {
         return;
     }
 
-
     const classes =
         await response.json();
-
 
     const select =
         document.getElementById(
             "classSelect"
         );
 
-
     if (!select) {
         return;
     }
-
 
     select.innerHTML = `
 
@@ -553,7 +533,6 @@ async function loadClasses() {
         </option>
 
     `;
-
 
     classes.forEach(cls => {
 
@@ -568,12 +547,9 @@ async function loadClasses() {
     });
 
 }
-
-
 /* =========================
    SUBMIT REQUEST
 ========================= */
-
 async function submitNotice() {
 
     const token =
@@ -585,28 +561,20 @@ async function submitNotice() {
             'input[name="noticeType"]:checked'
         )?.value;
 
-
     const content =
         document.getElementById(
             "noticeContent"
         ).value.trim();
 
-
     if (!content) {
-
         alert("Please write a notice.");
-
         return;
     }
 
-
     let body;
-
-
     /* =========================
        INDIVIDUAL STUDENT
     ========================= */
-
     if (type === "student") {
 
         const student =
@@ -614,16 +582,12 @@ async function submitNotice() {
                 "studentSelect"
             ).value;
 
-
         if (!student) {
-
             alert(
                 "Please select a student."
             );
-
             return;
         }
-
 
         body = {
 
@@ -642,12 +606,9 @@ async function submitNotice() {
         };
 
     }
-
-
     /* =========================
        ENTIRE CLASS
     ========================= */
-
     else {
 
         const classId =
@@ -664,7 +625,6 @@ async function submitNotice() {
 
             return;
         }
-
 
         body = {
 
@@ -802,17 +762,13 @@ async function publishNotice(requestId) {
     }
 
 }
-
-
 /* =========================
    REJECT
 ========================= */
-
 async function rejectNotice(requestId) {
 
     const token =
         localStorage.getItem("access_token");
-
 
     if (!confirm(
         "Reject this notice request?"
@@ -820,7 +776,6 @@ async function rejectNotice(requestId) {
 
         return;
     }
-
 
     const response =
         await fetch(
@@ -838,7 +793,6 @@ async function rejectNotice(requestId) {
 
             }
         );
-
 
     if (response.ok) {
 
@@ -861,12 +815,9 @@ async function rejectNotice(requestId) {
     }
 
 }
-
-
 /* =========================
    DATE
 ========================= */
-
 function formatDate(date) {
 
     if (!date) {
@@ -875,5 +826,12 @@ function formatDate(date) {
 
     return new Date(date)
         .toLocaleString();
+
+}
+
+function viewComments() {
+
+    window.location.href =
+        "/static/notice_comments.html";
 
 }

@@ -331,4 +331,4 @@ class NoticeResponse(Base):
     publisher = relationship("Teacher")
     notice = relationship("NoticeBoard")
     parent = relationship("Parent")
-    student = relationship("Student") 
+    student = relationship("Student")
