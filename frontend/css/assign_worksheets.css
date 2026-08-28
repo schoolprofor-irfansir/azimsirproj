@@ -1,0 +1,303 @@
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+
+    margin: 0;
+
+    font-family:
+        Arial,
+        sans-serif;
+
+    background:
+        #f5f7fb;
+
+    color:
+        #222;
+
+}
+
+
+.container {
+
+    max-width:
+        1000px;
+
+    margin:
+        0 auto;
+
+    padding:
+        40px 25px;
+
+}
+
+
+/* =========================
+   PAGE HEADER
+========================= */
+
+.page-header {
+
+    display:
+        flex;
+
+    justify-content:
+        space-between;
+
+    align-items:
+        center;
+
+    margin-bottom:
+        40px;
+
+}
+
+
+.page-header h1 {
+
+    margin:
+        0 0 8px;
+
+    font-size:
+        32px;
+
+}
+
+
+#teacherName {
+
+    margin:
+        0;
+
+    color:
+        #666;
+
+}
+
+
+/* =========================
+   BACK BUTTON
+========================= */
+
+.back-btn {
+
+    border:
+        none;
+
+    border-radius:
+        8px;
+
+    padding:
+        11px 20px;
+
+    background:
+        #e9edf5;
+
+    color:
+        #333;
+
+    font-size:
+        14px;
+
+    cursor:
+        pointer;
+
+}
+
+
+.back-btn:hover {
+
+    opacity:
+        0.85;
+
+}
+
+
+/* =========================
+   SECTION
+========================= */
+
+.section-header {
+
+    margin-bottom:
+        20px;
+
+}
+
+
+.section-header h2 {
+
+    margin:
+        0 0 6px;
+
+}
+
+
+.section-header p {
+
+    margin:
+        0;
+
+    color:
+        #666;
+
+}
+
+
+/* =========================
+   CLASSES
+========================= */
+
+.classes-container {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(280px, 1fr)
+        );
+
+    gap:
+        20px;
+
+}
+
+
+/* =========================
+   CLASS CARD
+========================= */
+
+.class-card {
+
+    background:
+        white;
+
+    border-radius:
+        12px;
+
+    padding:
+        25px;
+
+    box-shadow:
+        0 4px 15px
+        rgba(0, 0, 0, 0.08);
+
+    display:
+        flex;
+
+    justify-content:
+        space-between;
+
+    align-items:
+        center;
+
+    gap:
+        20px;
+
+}
+
+
+.class-info h3 {
+
+    margin:
+        0 0 8px;
+
+    font-size:
+        21px;
+
+}
+
+
+.class-info p {
+
+    margin:
+        0;
+
+    color:
+        #666;
+
+    font-size:
+        15px;
+
+}
+
+
+/* =========================
+   SELECT BUTTON
+========================= */
+
+.select-btn {
+
+    border:
+        none;
+
+    border-radius:
+        8px;
+
+    padding:
+        11px 18px;
+
+    background:
+        #2563eb;
+
+    color:
+        white;
+
+    font-weight:
+        600;
+
+    cursor:
+        pointer;
+
+    white-space:
+        nowrap;
+
+}
+
+
+.select-btn:hover {
+
+    opacity:
+        0.9;
+
+}
+
+
+/* =========================
+   LOADING / EMPTY
+========================= */
+
+.loading,
+.empty {
+
+    background:
+        white;
+
+    border-radius:
+        12px;
+
+    padding:
+        35px;
+
+    text-align:
+        center;
+
+    color:
+        #666;
+
+}
+
+
+.empty h3 {
+
+    margin-top:
+        0;
+
+    color:
+        #333;
+
+}

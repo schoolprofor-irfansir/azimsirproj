@@ -1,8 +1,14 @@
 <!DOCTYPE html>
-
-<html>
+<html lang="en">
 
 <head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>Teacher Dashboard</title>
 
@@ -15,21 +21,477 @@
 
 <body>
 
-    <h1>Teacher Dashboard</h1>
+<div class="dashboard-container">
 
-    <h2 id="teacherName"></h2>
 
-    <p class="subtitle">
-        Select an option for your assigned subject.
-    </p>
+    <!-- =========================
+         HEADER
+    ========================== -->
 
-    <div id="cardsContainer">
+    <header class="dashboard-header">
 
-    </div>
+        <div class="brand">
 
-    <script
-        src="/static/js/teacher_dashboard.js"
-    ></script>
+            <h1>Bright Loop</h1>
+
+            <p>Teacher Portal</p>
+
+        </div>
+
+
+        <div class="header-actions">
+
+            <button
+                class="notification-btn"
+                onclick="openNotifications()"
+            >
+                🔔
+
+                <span class="notification-dot"></span>
+
+            </button>
+
+
+            <button
+                class="profile-btn"
+                onclick="openProfile()"
+            >
+                Profile
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         GREETING
+    ========================== -->
+
+    <section class="greeting">
+
+        <h2 id="teacherName">
+            Good morning, Teacher
+        </h2>
+
+        <p>
+            Here's your overview for today.
+        </p>
+
+    </section>
+
+
+    <!-- =========================
+         METRICS
+    ========================== -->
+
+    <section class="metrics">
+
+
+        <div class="metric-card">
+
+            <div class="metric-icon">
+                📅
+            </div>
+
+            <div class="metric-value">
+                3
+            </div>
+
+            <div class="metric-label">
+                Classes Today
+            </div>
+
+        </div>
+
+
+        <div class="metric-card">
+
+            <div class="metric-icon">
+                📝
+            </div>
+
+            <div class="metric-value">
+                12
+            </div>
+
+            <div class="metric-label">
+                To Review
+            </div>
+
+        </div>
+
+
+        <div class="metric-card">
+
+            <div class="metric-icon">
+                👨‍👩‍👧
+            </div>
+
+            <div class="metric-value">
+                2
+            </div>
+
+            <div class="metric-label">
+                Parent Actions
+            </div>
+
+        </div>
+
+
+        <div
+            class="metric-card clickable"
+            onclick="openYourClasses()"
+        >
+
+            <div class="metric-icon">
+                📚
+            </div>
+
+            <div class="metric-value">
+                4
+            </div>
+
+            <div class="metric-label">
+                Your Classes
+            </div>
+
+        </div>
+
+
+    </section>
+
+
+    <!-- =========================
+         QUICK ACTIONS
+    ========================== -->
+
+    <section class="dashboard-section">
+
+        <div class="section-header">
+
+            <h2>
+                Quick Actions
+            </h2>
+
+        </div>
+
+
+        <div class="quick-actions">
+
+
+            <button
+                class="action-card"
+                onclick="createWorksheet()"
+            >
+
+                <span class="action-icon">
+                    📝
+                </span>
+
+                <span class="action-content">
+
+                    <strong>
+                        Create Worksheet
+                    </strong>
+
+                    <small>
+                        Generate a worksheet from your resources.
+                    </small>
+
+                </span>
+
+            </button>
+
+
+            <button
+                class="action-card"
+                onclick="gradeAssignment()"
+            >
+
+                <span class="action-icon">
+                    ✓
+                </span>
+
+                <span class="action-content">
+
+                    <strong>
+                        Grade Assignment
+                    </strong>
+
+                    <small>
+                        Review and grade student submissions.
+                    </small>
+
+                </span>
+
+            </button>
+
+
+            <button
+                class="action-card"
+                onclick="sendNote()"
+            >
+
+                <span class="action-icon">
+                    📢
+                </span>
+
+                <span class="action-content">
+
+                    <strong>
+                        Send Note
+                    </strong>
+
+                    <small>
+                        Send a note to students or parents.
+                    </small>
+
+                </span>
+
+            </button>
+
+
+            <button
+                class="action-card"
+                onclick="openPermission()"
+            >
+
+                <span class="action-icon">
+                    ✓
+                </span>
+
+                <span class="action-content">
+
+                    <strong>
+                        Permission
+                    </strong>
+
+                    <small>
+                        Send a permission request to parents.
+                    </small>
+
+                </span>
+
+            </button>
+
+
+            <button
+                class="action-card"
+                onclick="assignWorksheet()"
+            >
+
+                <span class="action-icon">
+                    📋
+                </span>
+
+                <span class="action-content">
+
+                    <strong>
+                        Assign Worksheet
+                    </strong>
+
+                    <small>
+                        Assign a worksheet to a class.
+                    </small>
+
+                </span>
+
+            </button>
+
+
+            <button
+                class="action-card"
+                onclick="openYourClasses()"
+            >
+
+                <span class="action-icon">
+                    📚
+                </span>
+
+                <span class="action-content">
+
+                    <strong>
+                        Your Classes
+                    </strong>
+
+                    <small>
+                        Manage your classes and resources.
+                    </small>
+
+                </span>
+
+            </button>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         TODAY'S CLASSES
+    ========================== -->
+
+    <section class="dashboard-section">
+
+        <div class="section-header">
+
+            <div>
+
+                <h2>
+                    Today's Classes
+                </h2>
+
+                <p>
+                    Your scheduled classes for today.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div id="todaysClasses">
+
+
+            <div class="today-class-card">
+
+                <div class="class-time">
+
+                    <strong>
+                        09:00 AM
+                    </strong>
+
+                    <span>
+                        10:00 AM
+                    </span>
+
+                </div>
+
+
+                <div class="class-info">
+
+                    <h3>
+                        Grade 8A
+                    </h3>
+
+                    <p>
+                        Science
+                    </p>
+
+                    <span>
+                        Room 302
+                    </span>
+
+                </div>
+
+
+                <button
+                    class="class-btn"
+                    onclick="openClass()"
+                >
+                    Open
+                </button>
+
+            </div>
+
+
+            <div class="today-class-card">
+
+                <div class="class-time">
+
+                    <strong>
+                        11:00 AM
+                    </strong>
+
+                    <span>
+                        12:00 PM
+                    </span>
+
+                </div>
+
+
+                <div class="class-info">
+
+                    <h3>
+                        Grade 9A
+                    </h3>
+
+                    <p>
+                        Chemistry
+                    </p>
+
+                    <span>
+                        Room 205
+                    </span>
+
+                </div>
+
+
+                <button
+                    class="class-btn"
+                    onclick="openClass()"
+                >
+                    Open
+                </button>
+
+            </div>
+
+
+            <div class="today-class-card">
+
+                <div class="class-time">
+
+                    <strong>
+                        02:00 PM
+                    </strong>
+
+                    <span>
+                        03:00 PM
+                    </span>
+
+                </div>
+
+
+                <div class="class-info">
+
+                    <h3>
+                        Grade 10B
+                    </h3>
+
+                    <p>
+                        Biology
+                    </p>
+
+                    <span>
+                        Room 104
+                    </span>
+
+                </div>
+
+
+                <button
+                    class="class-btn"
+                    onclick="openClass()"
+                >
+                    Open
+                </button>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+</div>
+
+
+<script
+    src="/static/js/teacher_dashboard.js"
+></script>
 
 </body>
 

@@ -262,12 +262,22 @@ class NoticeRequest(Base):
         back_populates="notice_requests"
     )
 
+    published_notices = relationship(
+        "NoticeBoard",
+        back_populates="notice_request"
+    )
+
 class NoticeBoard(Base):
     __tablename__ = "noticeboard"
 
     id: Mapped[int] = mapped_column(
         Integer,
         primary_key=True
+    )
+
+    notice_request_id: Mapped[int] = mapped_column(
+        ForeignKey("noticerequests.id"),
+        nullable=False
     )
 
     published_by: Mapped[int] = mapped_column(
@@ -294,6 +304,11 @@ class NoticeBoard(Base):
     published_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=datetime.utcnow
+    )
+
+    notice_request = relationship(
+        "NoticeRequest",
+        back_populates="published_notices"
     )
 
 class NoticeResponse(Base):
@@ -332,3 +347,4 @@ class NoticeResponse(Base):
     notice = relationship("NoticeBoard")
     parent = relationship("Parent")
     student = relationship("Student")
+

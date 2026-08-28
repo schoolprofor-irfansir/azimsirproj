@@ -1,23 +1,14 @@
-document.addEventListener(
-    "DOMContentLoaded",
-    () => {
+document.addEventListener("DOMContentLoaded", () => {
 
-        loadComments();
+    loadComments();
 
-    }
-);
+});
 
-
-/* =========================
-   LOAD COMMENTS
-========================= */
 
 async function loadComments() {
 
     const token =
-        localStorage.getItem(
-            "access_token"
-        );
+        localStorage.getItem("access_token");
 
 
     if (!token) {
@@ -30,17 +21,69 @@ async function loadComments() {
     }
 
 
-    const container =
-        document.getElementById(
-            "commentsContainer"
+    /*
+        Get request ID from URL
+
+        Example:
+
+        notice_comments.html?request_id=5
+    */
+
+    const params =
+        new URLSearchParams(
+            window.location.search
         );
+
+
+    const requestId =
+        params.get("request_id");
+
+
+    if (!requestId) {
+
+        console.error(
+            "No request ID provided."
+        );
+
+        const container =
+            document.getElementById(
+                "commentsContainer"
+            );
+
+        if (container) {
+
+            container.innerHTML = `
+
+                <div class="empty">
+
+                    <h3>No Notice Selected</h3>
+
+                    <p>
+                        No notice request was provided.
+                    </p>
+
+                </div>
+
+            `;
+
+        }
+
+        return;
+
+    }
+
+
+    console.log(
+        "LOADING COMMENTS FOR REQUEST:",
+        requestId
+    );
 
 
     try {
 
         const response =
             await fetch(
-                "/notices/comments",
+                `/notices/${requestId}/comments`,
                 {
 
                     headers: {
@@ -60,21 +103,28 @@ async function loadComments() {
                 await response.text()
             );
 
-            container.innerHTML = `
 
-                <div class="empty">
+            const container =
+                document.getElementById(
+                    "commentsContainer"
+                );
 
-                    <h3>
-                        Couldn't load comments
-                    </h3>
 
-                    <p>
-                        Please try again later.
-                    </p>
+            if (container) {
 
-                </div>
+                container.innerHTML = `
 
-            `;
+                    <div class="empty">
+
+                        <h3>
+                            Couldn't load comments
+                        </h3>
+
+                    </div>
+
+                `;
+
+            }
 
             return;
 
@@ -86,7 +136,7 @@ async function loadComments() {
 
 
         console.log(
-            "COMMENTS RESPONSE:",
+            "NOTICE COMMENTS:",
             comments
         );
 
@@ -104,21 +154,31 @@ async function loadComments() {
         );
 
 
-        container.innerHTML = `
+        const container =
+            document.getElementById(
+                "commentsContainer"
+            );
 
-            <div class="empty">
 
-                <h3>
-                    Something went wrong
-                </h3>
+        if (container) {
 
-                <p>
-                    Couldn't connect to the server.
-                </p>
+            container.innerHTML = `
 
-            </div>
+                <div class="empty">
 
-        `;
+                    <h3>
+                        Something went wrong
+                    </h3>
+
+                    <p>
+                        Couldn't load parent comments.
+                    </p>
+
+                </div>
+
+            `;
+
+        }
 
     }
 
@@ -129,9 +189,7 @@ async function loadComments() {
    RENDER COMMENTS
 ========================= */
 
-function renderComments(
-    comments
-) {
+function renderComments(comments) {
 
     const container =
         document.getElementById(
@@ -139,10 +197,18 @@ function renderComments(
         );
 
 
-    if (
-        !comments ||
-        comments.length === 0
-    ) {
+    if (!container) {
+
+        console.error(
+            "commentsContainer not found in HTML."
+        );
+
+        return;
+
+    }
+
+
+    if (comments.length === 0) {
 
         container.innerHTML = `
 
@@ -153,8 +219,8 @@ function renderComments(
                 </h3>
 
                 <p>
-                    Parents haven't responded
-                    to your notices yet.
+                    No parents have responded
+                    to this notice yet.
                 </p>
 
             </div>
@@ -169,78 +235,57 @@ function renderComments(
     container.innerHTML = "";
 
 
-    comments.forEach(
-        comment => {
+    comments.forEach(comment => {
 
-            container.innerHTML += `
+        container.innerHTML += `
 
-                <div class="comment-card">
+            <div class="comment-card">
 
-                    <div class="comment-top">
+                <div class="comment-top">
 
-                        <div>
+                    <h3>
+                        ${comment.parent}
+                    </h3>
 
-                            <h3>
-                                ${escapeHtml(
-                                    comment.parent
-                                )}
-                            </h3>
+                    <span class="comment-date">
 
-                            <span class="student-name">
-
-                                Student:
-                                ${escapeHtml(
-                                    comment.student
-                                )}
-
-                            </span>
-
-                        </div>
-
-
-                        <span class="comment-date">
-
-                            ${formatDate(
-                                comment.commented_at
-                            )}
-
-                        </span>
-
-                    </div>
-
-
-                    <div class="notice-reference">
-
-                        Notice #${comment.notice_id}
-
-                    </div>
-
-
-                    <div class="comment-content">
-
-                        ${escapeHtml(
-                            comment.comment_content
+                        ${formatDate(
+                            comment.commented_at
                         )}
 
-                    </div>
+                    </span>
 
                 </div>
 
-            `;
 
-        }
-    );
+                <div class="comment-meta">
+
+                    Student:
+                    ${comment.student}
+
+                </div>
+
+
+                <div class="comment-content">
+
+                    ${comment.comment_content}
+
+                </div>
+
+            </div>
+
+        `;
+
+    });
 
 }
 
 
 /* =========================
-   DATE
+   DATE FORMAT
 ========================= */
 
-function formatDate(
-    date
-) {
+function formatDate(date) {
 
     if (!date) {
 
@@ -256,52 +301,11 @@ function formatDate(
 
 
 /* =========================
-   BASIC HTML ESCAPING
-========================= */
-
-function escapeHtml(
-    value
-) {
-
-    if (!value) {
-
-        return "";
-
-    }
-
-
-    return String(value)
-        .replace(
-            /&/g,
-            "&amp;"
-        )
-        .replace(
-            /</g,
-            "&lt;"
-        )
-        .replace(
-            />/g,
-            "&gt;"
-        )
-        .replace(
-            /"/g,
-            "&quot;"
-        )
-        .replace(
-            /'/g,
-            "&#039;"
-        );
-
-}
-
-
-/* =========================
    BACK
 ========================= */
 
 function goBack() {
 
-    window.location.href =
-        "/static/notices.html";
+    window.history.back();
 
 }

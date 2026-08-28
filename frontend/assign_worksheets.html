@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Assign Worksheets</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/assign_worksheets.css"
+    >
+
+</head>
+
+<body>
+
+<div class="container">
+
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h1>Assign Worksheets</h1>
+
+            <p id="teacherName">
+                Select a class to continue.
+            </p>
+
+        </div>
+
+
+        <button
+            class="back-btn"
+            onclick="goBack()"
+        >
+            Back
+        </button>
+
+    </div>
+
+
+
+    <!-- =========================
+         CLASSES
+    ========================== -->
+
+    <section>
+
+        <div class="section-header">
+
+            <h2>
+                Your Classes
+            </h2>
+
+            <p>
+                Select a class to view its worksheets.
+            </p>
+
+        </div>
+
+
+        <div
+            id="classesContainer"
+            class="classes-container"
+        >
+
+            <div class="loading">
+
+                Loading your classes...
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+</div>
+
+
+<script
+    src="/static/js/assign_worksheets.js"
+></script>
+
+</body>
+
+</html>

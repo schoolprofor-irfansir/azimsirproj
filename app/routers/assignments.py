@@ -1,12 +1,129 @@
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, BackgroundTasks
-from app.schemas import AssignmentsResponse
-from app.auth.jwt_handler import get_current_student
+from app.schemas import AssignmentsResponse, TeacherDashboardResponse
+from app.auth.jwt_handler import get_current_student, get_current_teacher
 from app.database import DBSession, get_db
-from app.models import Assignment, Chapter
+from app.models import Assignment, Chapter, SubjectClass, Student, AIContent
 import os
 from app.services.submission import start_submission
 
 router = APIRouter()
+
+@router.post("/subject-class/{subject_class_id}/worksheets/{chapter_id}/assign")
+async def assign_work(
+    subject_class_id: int,
+    chapter_id: int,
+    current_teacher= Depends(get_current_teacher),
+    db: DBSession = Depends(get_db)
+):
+    subjectclass = (
+        db.query(SubjectClass)
+        .filter(
+            SubjectClass.id == subject_class_id,
+            SubjectClass.teacher_id == current_teacher.id
+        )
+        .first()
+    )
+
+    if not subjectclass:
+        raise HTTPException(
+            status_code=400,
+            detail="subject class not found"
+        )
+
+    chapter = (
+        db.query(Chapter)
+        .filter(
+            Chapter.id == chapter_id,
+            Chapter.subject_class_id == subject_class_id
+        )
+        .first()
+    )
+
+    if not chapter:
+        raise HTTPException(
+            status_code=404,
+            detail="Worksheet chapter not found"
+        )
+
+    aicontent = (
+        db.query(AIContent)
+        .filter(AIContent.chapter_id==chapter.id)
+        .first()
+    )
+
+    if not aicontent:
+        raise HTTPException(
+            status_code=404,
+            detail="Worksheet not found"
+        )
+
+    students = (
+        db.query(Student)
+        .filter(Student.class_id==subjectclass.class_id)
+        .all()
+    )
+
+    assignments = []
+
+    for student in students:
+
+        existing = (
+            db.query(Assignment)
+            .filter(
+                Assignment.ai_content_id == aicontent.id,
+                Assignment.student_id == student.id
+            )
+            .first()
+        )
+
+        if existing:
+            continue
+
+        assign = Assignment(
+            ai_content_id=aicontent.id,
+            chapter_id=chapter.id,
+            student_id=student.id,
+            teacher_id=current_teacher.id,
+            status="pending"
+        )
+
+        db.add(assign)
+        assignments.append(assign)
+
+    db.commit()
+
+
+    return {
+        "message": "Worksheet assigned successfully",
+        "assigned_count": len(assignments)
+    }
+    
+
+@router.get("/teacher/your_classes", response_model=TeacherDashboardResponse)
+async def get_classes(
+    db: DBSession = Depends(get_db),
+    current_teacher = Depends(get_current_teacher)
+):
+    classes = (
+        db.query(SubjectClass)
+        .filter(SubjectClass.teacher_id == current_teacher.id)
+        .all()
+    )
+
+    assignments = []
+    for assignment in classes:
+        assignments.append(
+            {
+                "subject_class_id": assignment.id,
+                "class_name": assignment.classroom.class_name,
+                "subject_name": assignment.subject.subject_name
+            }
+        )
+
+    return TeacherDashboardResponse(
+        teacher_name=current_teacher.full_name,
+        assignments=assignments
+    )
 
 @router.get("/student/assignments/subject-class/{subject_class_id}", response_model=list[AssignmentsResponse])
 async def get_assignments(

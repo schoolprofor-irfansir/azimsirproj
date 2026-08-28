@@ -1,5 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
+
     loadNotices();
+
 });
 
 
@@ -12,20 +14,31 @@ async function loadNotices() {
     const token =
         localStorage.getItem("access_token");
 
+
     if (!token) {
-        window.location.href = "/static/index.html";
+
+        window.location.href =
+            "/static/index.html";
+
         return;
+
     }
+
 
     try {
 
-        const response = await fetch("/notices", {
+        const response =
+            await fetch("/notices", {
 
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+                headers: {
 
-        });
+                    Authorization:
+                        `Bearer ${token}`
+
+                }
+
+            });
+
 
         if (!response.ok) {
 
@@ -34,12 +47,18 @@ async function loadNotices() {
             );
 
             return;
+
         }
+
 
         const data =
             await response.json();
 
-        console.log("NOTICE RESPONSE:", data);
+
+        console.log(
+            "NOTICE RESPONSE:",
+            data
+        );
 
 
         if (data.role === "supervisor") {
@@ -52,6 +71,7 @@ async function loadNotices() {
 
         }
 
+
     } catch (error) {
 
         console.error(
@@ -60,6 +80,7 @@ async function loadNotices() {
         );
 
     }
+
 }
 
 
@@ -72,15 +93,50 @@ function showTeacherView(data) {
     document.getElementById(
         "pageSubtitle"
     ).innerText =
-        "View and raise notice requests.";
+        "View and publish your notices.";
+
 
     document.getElementById(
         "raiseNoticeBtn"
     ).style.display = "block";
 
-    document.getElementById(
-        "requestsSection"
-    ).style.display = "none";
+
+    /*
+        We don't need the supervisor
+        request section for teachers.
+    */
+
+    const requestsSection =
+        document.getElementById(
+            "requestsSection"
+        );
+
+
+    if (requestsSection) {
+
+        requestsSection.style.display =
+            "none";
+
+    }
+
+
+    /*
+        We also don't use the old
+        My Requests wording anymore.
+    */
+
+    const myRequestsSection =
+        document.getElementById(
+            "myRequestsSection"
+        );
+
+
+    if (myRequestsSection) {
+
+        myRequestsSection.style.display =
+            "block";
+
+    }
 
 
     renderMyRequests(
@@ -94,31 +150,91 @@ function showTeacherView(data) {
    SUPERVISOR VIEW
 ========================= */
 
+/*
+    Approval has been removed from
+    the notice workflow.
+
+    Keep this function only so the
+    frontend does not break if a
+    supervisor ever opens /notices.
+
+    Supervisors simply don't get
+    the teacher publishing UI.
+*/
+
 function showSupervisorView(data) {
 
     document.getElementById(
         "pageSubtitle"
     ).innerText =
-        "Review notice requests.";
-
-    document.getElementById(
-        "raiseNoticeBtn"
-    ).style.display = "none";
-
-    document.getElementById(
-        "myRequestsSection"
-    ).style.display = "none";
+        "Notice management.";
 
 
-    renderRequests(
-        data.requests || []
-    );
+    const raiseButton =
+        document.getElementById(
+            "raiseNoticeBtn"
+        );
+
+
+    if (raiseButton) {
+
+        raiseButton.style.display =
+            "none";
+
+    }
+
+
+    const requestsSection =
+        document.getElementById(
+            "requestsSection"
+        );
+
+
+    if (requestsSection) {
+
+        requestsSection.style.display =
+            "none";
+
+    }
+
+
+    const myRequestsSection =
+        document.getElementById(
+            "myRequestsSection"
+        );
+
+
+    if (myRequestsSection) {
+
+        myRequestsSection.style.display =
+            "none";
+
+    }
+
+
+    /*
+        There is no longer a supervisor
+        approval interface.
+    */
+
+    const publishedSection =
+        document.getElementById(
+            "publishedSection"
+        );
+
+
+    if (publishedSection) {
+
+        publishedSection.style.display =
+            "none";
+
+    }
 
 }
 
 
 /* =========================
-   TEACHER REQUESTS
+   TEACHER NOTICE HISTORY
 ========================= */
 
 function renderMyRequests(requests) {
@@ -128,22 +244,37 @@ function renderMyRequests(requests) {
             "myRequestsContainer"
         );
 
+
+    if (!container) {
+
+        console.error(
+            "myRequestsContainer not found in HTML"
+        );
+
+        return;
+
+    }
+
+
     if (requests.length === 0) {
 
         container.innerHTML = `
 
             <div class="empty">
 
-                You haven't raised any notices yet.
+                You haven't published any notices yet.
 
             </div>
 
         `;
 
         return;
+
     }
 
+
     container.innerHTML = "";
+
 
     requests.forEach(request => {
 
@@ -153,12 +284,12 @@ function renderMyRequests(requests) {
         if (request.for_class) {
 
             targetText =
-                `Class ID: ${request.class_id}`;
+                `Entire Class — Class ID ${request.class_id}`;
 
         } else {
 
             targetText =
-                `Student ID: ${request.student_id}`;
+                `Student ID ${request.student_id}`;
 
         }
 
@@ -170,7 +301,7 @@ function renderMyRequests(requests) {
                 <div class="notice-top">
 
                     <h3>
-                        Request #${request.request_id}
+                        Notice #${request.request_id}
                     </h3>
 
                     <span
@@ -184,7 +315,9 @@ function renderMyRequests(requests) {
 
 
                 <p>
+
                     ${request.notice_content}
+
                 </p>
 
 
@@ -194,7 +327,7 @@ function renderMyRequests(requests) {
 
                     <br>
 
-                    Requested:
+                    Published:
                     ${formatDate(
                         request.requested_at
                     )}
@@ -210,9 +343,15 @@ function renderMyRequests(requests) {
 
                             <button
                                 class="primary-btn"
-                                onclick="viewComments()"
+                                onclick="
+                                    viewComments(
+                                        ${request.request_id}
+                                    )
+                                "
                             >
+
                                 Parent Comments
+
                             </button>
 
                         </div>
@@ -220,125 +359,6 @@ function renderMyRequests(requests) {
                     `
                     : ""
                 }
-
-            </div>
-
-        `;
-
-    });
-
-}
-/* =========================
-   SUPERVISOR REQUESTS
-========================= */
-function renderRequests(requests) {
-
-    const container =
-        document.getElementById(
-            "requestsContainer"
-        );
-
-    if (requests.length === 0) {
-
-        container.innerHTML = `
-
-            <div class="empty">
-
-                No notice requests.
-
-            </div>
-
-        `;
-
-        return;
-    }
-
-    container.innerHTML = "";
-
-    requests.forEach(request => {
-
-        let targetText;
-
-        if (request.for_class) {
-
-            targetText =
-                `Entire Class — Class ID ${request.class_id}`;
-
-        } else {
-
-            targetText =
-                `Student ID ${request.student_id}`;
-
-        }
-
-        container.innerHTML += `
-
-            <div class="notice-card">
-
-                <div class="notice-top">
-
-                    <h3>
-                        Request #${request.request_id}
-                    </h3>
-
-                    <span
-                        class="status ${request.status.toLowerCase()}">
-
-                        ${request.status}
-
-                    </span>
-
-                </div>
-
-                <p>
-                    ${request.notice_content}
-                </p>
-
-                <div class="notice-meta">
-
-                    Target:
-                    ${targetText}
-
-                    <br>
-
-                    Requested by:
-                    Teacher ID ${request.requested_by}
-
-                    <br>
-
-                    Requested:
-                    ${formatDate(
-                        request.requested_at
-                    )}
-
-                </div>
-
-                <div class="notice-actions">
-
-                    <button
-                        class="danger-btn"
-                        onclick="
-                            rejectNotice(
-                                ${request.request_id}
-                            )
-                        "
-                    >
-                        Reject
-                    </button>
-
-
-                    <button
-                        class="primary-btn"
-                        onclick="
-                            publishNotice(
-                                ${request.request_id}
-                            )
-                        "
-                    >
-                        Publish
-                    </button>
-
-                </div>
 
             </div>
 
@@ -360,7 +380,20 @@ async function showRaiseForm() {
             "noticeForm"
         );
 
-    form.style.display = "block";
+
+    if (!form) {
+
+        console.error(
+            "noticeForm not found."
+        );
+
+        return;
+
+    }
+
+
+    form.style.display =
+        "block";
 
 
     /*
@@ -372,8 +405,12 @@ async function showRaiseForm() {
             'input[name="noticeType"][value="student"]'
         );
 
+
     if (studentRadio) {
-        studentRadio.checked = true;
+
+        studentRadio.checked =
+            true;
+
     }
 
 
@@ -387,16 +424,32 @@ async function showRaiseForm() {
 }
 
 
+/* =========================
+   HIDE NOTICE FORM
+========================= */
+
 function hideRaiseForm() {
 
-    document.getElementById(
-        "noticeForm"
-    ).style.display = "none";
+    const form =
+        document.getElementById(
+            "noticeForm"
+        );
+
+
+    if (form) {
+
+        form.style.display =
+            "none";
+
+    }
 
 }
+
+
 /* =========================
    TOGGLE STUDENT / CLASS
 ========================= */
+
 function toggleNoticeTarget() {
 
     const type =
@@ -404,46 +457,74 @@ function toggleNoticeTarget() {
             'input[name="noticeType"]:checked'
         )?.value;
 
+
     const studentGroup =
         document.getElementById(
             "studentGroup"
         );
+
 
     const classGroup =
         document.getElementById(
             "classGroup"
         );
 
+
+    if (!studentGroup || !classGroup) {
+
+        return;
+
+    }
+
+
     if (type === "class") {
 
-        studentGroup.style.display = "none";
+        studentGroup.style.display =
+            "none";
 
-        classGroup.style.display = "block";
+        classGroup.style.display =
+            "block";
 
     } else {
-        studentGroup.style.display = "block";
 
-        classGroup.style.display = "none";
+        studentGroup.style.display =
+            "block";
+
+        classGroup.style.display =
+            "none";
+
     }
 
 }
+
+
 /* =========================
    LOAD STUDENTS
 ========================= */
+
 async function loadStudents() {
 
     const token =
-        localStorage.getItem("access_token");
+        localStorage.getItem(
+            "access_token"
+        );
+
 
     const response =
-        await fetch("/students", {
+        await fetch(
+            "/students",
+            {
 
-            headers: {
-                Authorization:
-                    `Bearer ${token}`
+                headers: {
+
+                    Authorization:
+                        `Bearer ${token}`
+
+                }
+
             }
+        );
 
-        });
 
     if (!response.ok) {
 
@@ -452,34 +533,46 @@ async function loadStudents() {
         );
 
         return;
+
     }
+
 
     const students =
         await response.json();
+
 
     const select =
         document.getElementById(
             "studentSelect"
         );
 
+
     if (!select) {
+
         return;
+
     }
+
 
     select.innerHTML = `
 
         <option value="">
+
             -- Select Student --
+
         </option>
 
     `;
+
 
     students.forEach(student => {
 
         select.innerHTML += `
 
             <option value="${student.id}">
+
                 ${student.full_name}
+
             </option>
 
         `;
@@ -487,23 +580,35 @@ async function loadStudents() {
     });
 
 }
+
+
 /* =========================
    LOAD CLASSES
 ========================= */
+
 async function loadClasses() {
 
     const token =
-        localStorage.getItem("access_token");
+        localStorage.getItem(
+            "access_token"
+        );
+
 
     const response =
-        await fetch("/classes", {
+        await fetch(
+            "/classes",
+            {
 
-            headers: {
-                Authorization:
-                    `Bearer ${token}`
+                headers: {
+
+                    Authorization:
+                        `Bearer ${token}`
+
+                }
+
             }
+        );
 
-        });
 
     if (!response.ok) {
 
@@ -512,34 +617,46 @@ async function loadClasses() {
         );
 
         return;
+
     }
+
 
     const classes =
         await response.json();
+
 
     const select =
         document.getElementById(
             "classSelect"
         );
 
+
     if (!select) {
+
         return;
+
     }
+
 
     select.innerHTML = `
 
         <option value="">
+
             -- Select Class --
+
         </option>
 
     `;
+
 
     classes.forEach(cls => {
 
         select.innerHTML += `
 
             <option value="${cls.id}">
+
                 ${cls.class_name}
+
             </option>
 
         `;
@@ -547,13 +664,18 @@ async function loadClasses() {
     });
 
 }
+
+
 /* =========================
-   SUBMIT REQUEST
+   SUBMIT NOTICE
 ========================= */
+
 async function submitNotice() {
 
     const token =
-        localStorage.getItem("access_token");
+        localStorage.getItem(
+            "access_token"
+        );
 
 
     const type =
@@ -561,20 +683,31 @@ async function submitNotice() {
             'input[name="noticeType"]:checked'
         )?.value;
 
+
     const content =
         document.getElementById(
             "noticeContent"
         ).value.trim();
 
+
     if (!content) {
-        alert("Please write a notice.");
+
+        alert(
+            "Please write a notice."
+        );
+
         return;
+
     }
 
+
     let body;
+
+
     /* =========================
        INDIVIDUAL STUDENT
     ========================= */
+
     if (type === "student") {
 
         const student =
@@ -582,12 +715,17 @@ async function submitNotice() {
                 "studentSelect"
             ).value;
 
+
         if (!student) {
+
             alert(
                 "Please select a student."
             );
+
             return;
+
         }
+
 
         body = {
 
@@ -606,9 +744,12 @@ async function submitNotice() {
         };
 
     }
+
+
     /* =========================
        ENTIRE CLASS
     ========================= */
+
     else {
 
         const classId =
@@ -624,7 +765,9 @@ async function submitNotice() {
             );
 
             return;
+
         }
+
 
         body = {
 
@@ -652,30 +795,34 @@ async function submitNotice() {
 
 
     const response =
-        await fetch("/notices", {
+        await fetch(
+            "/notices",
+            {
 
-            method: "POST",
+                method:
+                    "POST",
 
-            headers: {
+                headers: {
 
-                "Content-Type":
-                    "application/json",
+                    "Content-Type":
+                        "application/json",
 
-                Authorization:
-                    `Bearer ${token}`
+                    Authorization:
+                        `Bearer ${token}`
 
-            },
+                },
 
-            body:
-                JSON.stringify(body)
+                body:
+                    JSON.stringify(body)
 
-        });
+            }
+        );
 
 
     if (response.ok) {
 
         alert(
-            "Notice request submitted."
+            "Notice published successfully."
         );
 
 
@@ -689,71 +836,13 @@ async function submitNotice() {
 
         loadNotices();
 
-    } else {
-
-        console.error(
-            await response.text()
-        );
-
-
-        alert(
-            "Couldn't submit notice request."
-        );
-
-    }
-
-}
-
-
-/* =========================
-   PUBLISH
-========================= */
-
-async function publishNotice(requestId) {
-
-    const token =
-        localStorage.getItem("access_token");
-
-
-    if (!confirm(
-        "Publish this notice?"
-    )) {
-
-        return;
-    }
-
-
-    const response =
-        await fetch(
-            `/notices/${requestId}/publish`,
-            {
-
-                method: "POST",
-
-                headers: {
-
-                    Authorization:
-                        `Bearer ${token}`
-
-                }
-
-            }
-        );
-
-
-    if (response.ok) {
-
-        alert(
-            "Notice published."
-        );
-
-        loadNotices();
 
     } else {
 
         console.error(
             await response.text()
         );
+
 
         alert(
             "Couldn't publish notice."
@@ -762,76 +851,45 @@ async function publishNotice(requestId) {
     }
 
 }
+
+
 /* =========================
-   REJECT
+   VIEW PARENT COMMENTS
 ========================= */
-async function rejectNotice(requestId) {
 
-    const token =
-        localStorage.getItem("access_token");
+function viewComments(requestId) {
 
-    if (!confirm(
-        "Reject this notice request?"
-    )) {
-
-        return;
-    }
-
-    const response =
-        await fetch(
-            `/notices/${requestId}/reject`,
-            {
-
-                method: "POST",
-
-                headers: {
-
-                    Authorization:
-                        `Bearer ${token}`
-
-                }
-
-            }
-        );
-
-    if (response.ok) {
-
-        alert(
-            "Notice request rejected."
-        );
-
-        loadNotices();
-
-    } else {
+    if (!requestId) {
 
         console.error(
-            await response.text()
+            "No notice request ID provided."
         );
 
-        alert(
-            "Couldn't reject request."
-        );
+        return;
 
     }
 
+
+    window.location.href =
+        `/static/notice_comments.html?request_id=${requestId}`;
+
 }
+
+
 /* =========================
    DATE
 ========================= */
+
 function formatDate(date) {
 
     if (!date) {
+
         return "Unknown";
+
     }
+
 
     return new Date(date)
         .toLocaleString();
-
-}
-
-function viewComments() {
-
-    window.location.href =
-        "/static/notice_comments.html";
 
 }

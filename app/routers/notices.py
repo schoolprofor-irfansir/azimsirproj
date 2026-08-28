@@ -94,7 +94,36 @@ async def publish_req(
 
     db.add(notice_request)
     db.commit()
-    db.refresh(notice_request)
+
+    if notice_request.for_class==True:
+        target_students = (
+            db.query(Student)
+            .filter(Student.class_id==notice_request.class_id)
+            .all()
+        )
+        
+        for student in target_students:
+            publish = NoticeBoard(
+                published_by = notice_request.requested_by,
+                target_student = student.id,
+                content = notice_request.requested_content,
+                notice_request_id = notice_request.id
+            )
+
+            db.add(publish)
+        notice_request.status = "PUBLISHED"
+
+    else:
+        publish = NoticeBoard(
+            published_by = notice_request.requested_by,
+            target_student = notice_request.requested_for,
+            content = notice_request.requested_content,
+            notice_request_id = notice_request.id
+        )
+        db.add(publish)
+        notice_request.status="PUBLISHED"
+    
+    db.commit()
 
     return notice_request
 
@@ -213,33 +242,49 @@ async def submitcomment(
 
     return comment_obj
 
-@router.get("/notices/comments", response_model=list[CommentResp])
+@router.get(
+    "/notices/{request_id}/comments",
+    response_model=list[CommentResp]
+)
 async def show_comments(
+    request_id: int,
     db: DBSession = Depends(get_db),
-    current_teacher = Depends(get_current_teacher)
+    current_teacher=Depends(get_current_teacher)
 ):
-    teacher = (
-        db.query(Teacher)
-        .filter(Teacher.id == current_teacher.id)
+
+    request = (
+        db.query(NoticeRequest)
+        .filter(
+            NoticeRequest.id == request_id,
+            NoticeRequest.requested_by == current_teacher.id
+        )
         .first()
     )
-   
+
+    if not request:
+        raise HTTPException(
+            status_code=404,
+            detail="Notice not found"
+        )
+
     comments = (
         db.query(NoticeResponse)
-        .filter(NoticeResponse.publisher_id == teacher.id)
+        .join(
+            NoticeBoard,
+            NoticeResponse.notice_id == NoticeBoard.id
+        )
+        .filter(
+            NoticeBoard.notice_request_id == request.id
+        )
         .all()
     )
 
-    all_comments = []
-
-    for comment in comments:
-        all_comments.append(
-            CommentResp(
-                parent=comment.parent.full_name,
-                student=comment.student.full_name,
-                comment_content=comment.parent_comment,
-                commented_at=comment.commented_at
-            )
+    return [
+        CommentResp(
+            parent=comment.parent.full_name,
+            student=comment.student.full_name,
+            comment_content=comment.parent_comment,
+            commented_at=comment.commented_at
         )
-
-    return all_comments
+        for comment in comments
+    ]

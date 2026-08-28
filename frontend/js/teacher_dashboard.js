@@ -1,116 +1,157 @@
-document.addEventListener("DOMContentLoaded", () => {
-    loadDashboard();
-});
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
 
-async function loadDashboard() {
+        loadTeacher();
 
-    const token = localStorage.getItem("access_token");
+    }
+);
+
+
+/* =========================
+   TEACHER
+========================= */
+
+function loadTeacher() {
+
+    const token =
+        localStorage.getItem(
+            "access_token"
+        );
+
 
     if (!token) {
-        window.location.href = "/static/index.html";
+
+        window.location.href =
+            "/static/index.html";
+
         return;
+
     }
 
-    const response = await fetch("/teacher/dashboard", {
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
-    });
 
-    if (!response.ok) {
-        console.log(await response.text());
-        return;
+    /*
+        For now we don't need to call
+        the backend just to render the
+        dashboard.
+
+        Later this can load the
+        teacher name and dashboard
+        metrics from an API.
+    */
+
+    const teacherName =
+        localStorage.getItem(
+            "teacher_name"
+        );
+
+
+    if (teacherName) {
+
+        document.getElementById(
+            "teacherName"
+        ).innerText =
+            `Good morning, ${teacherName}`;
+
     }
 
-    const data = await response.json();
-
-    document.getElementById("teacherName").innerText =
-        `Welcome ${data.teacher_name}`;
-
-    const container =
-        document.getElementById("cardsContainer");
-
-    container.innerHTML = "";
-    container.innerHTML += `
-
-        <div class="card">
-
-            <h3>Notices</h3>
-
-            <p>View notices and messages from supervisors.</p>
-
-            <div class="button-group">
-
-                <button onclick="openNotices()">
-                    Notices
-                </button>
-
-            </div>
-
-        </div>
-
-    `;
-    data.assignments.forEach(item => {
-
-        container.innerHTML += `
-
-            <div class="card">
-
-                <h3>${item.class_name}</h3>
-
-                <p>${item.subject_name}</p>
-
-                <div class="button-group">
-
-                    <button
-                        onclick="openChapters(${item.subject_class_id})">
-                        Manage Chapters
-                    </button>
-
-                    <button
-                        onclick="openWorksheets(${item.subject_class_id})">
-                        Worksheets
-                    </button>
-
-                    <button
-                        onclick="openFlashcards(${item.subject_class_id})">
-                        Flashcards
-                    </button>
-
-                </div>
-
-            </div>
-
-        `;
-
-    });
-
 }
 
-function openChapters(subjectClassId){
+
+/* =========================
+   YOUR CLASSES
+========================= */
+
+function openYourClasses() {
 
     window.location.href =
-        `/static/chapters.html?subject_class_id=${subjectClassId}`;
+        "/static/your_classes.html";
 
 }
 
-function openWorksheets(subjectClassId){
 
-    window.location.href =
-        `/static/worksheets.html?subject_class_id=${subjectClassId}`;
+/* =========================
+   QUICK ACTIONS
+========================= */
+
+function createWorksheet() {
+
+    alert(
+        "Create Worksheet will be connected here."
+    );
 
 }
 
-function openFlashcards(subjectClassId){
 
-    window.location.href =
-        `/static/flashcards.html?subject_class_id=${subjectClassId}`;
+function gradeAssignment() {
+
+    alert(
+        "Grade Assignment will be connected here."
+    );
 
 }
 
-function openNotices(){
+
+function sendNote() {
+
+    /*
+        Eventually this will lead
+        to your notice system.
+    */
 
     window.location.href =
         "/static/notices.html";
+
+}
+
+
+function openPermission() {
+
+    alert(
+        "Permission will be connected here."
+    );
+
+}
+
+
+function assignWorksheet() {
+
+    window.location.href = 
+    "/static/assign_worksheets.html"
+
+}
+
+
+/* =========================
+   TODAY'S CLASSES
+========================= */
+
+function openClass() {
+
+    alert(
+        "Class session will be connected here."
+    );
+
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+function openNotifications() {
+
+    alert(
+        "Notifications will be connected here."
+    );
+
+}
+
+
+function openProfile() {
+
+    alert(
+        "Profile will be connected here."
+    );
 
 }
