@@ -192,3 +192,10 @@ class CommentResp(BaseModel):
     student: str       
     comment_content: str
     commented_at: datetime
+
+class SlipPost(BaseModel):
+    content: str
+    target_student: int | None = None
+    for_class: bool 
+    which_class: int | None
+    expiry: datetime

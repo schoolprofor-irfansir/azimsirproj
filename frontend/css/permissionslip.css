@@ -1,0 +1,386 @@
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+
+    margin: 0;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background: #f5f7fb;
+
+    color: #1f2937;
+
+}
+
+
+.container {
+
+    width: 90%;
+
+    max-width: 900px;
+
+    margin: 40px auto;
+
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+.page-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 25px;
+
+}
+
+
+.page-header h1 {
+
+    margin: 0 0 8px;
+
+    font-size: 30px;
+
+}
+
+
+.page-header p {
+
+    margin: 0;
+
+    color: #6b7280;
+
+}
+
+
+/* =========================
+   CARD
+========================= */
+
+.card {
+
+    background: white;
+
+    border-radius: 12px;
+
+    padding: 30px;
+
+    box-shadow:
+        0 4px 18px
+        rgba(0, 0, 0, 0.08);
+
+}
+
+
+.card h2 {
+
+    margin-top: 0;
+
+    margin-bottom: 25px;
+
+}
+
+
+/* =========================
+   FORM
+========================= */
+
+.form-group {
+
+    margin-bottom: 22px;
+
+}
+
+
+.form-group label {
+
+    display: block;
+
+    font-weight: 600;
+
+    margin-bottom: 8px;
+
+}
+
+
+input,
+select,
+textarea {
+
+    width: 100%;
+
+    padding: 12px;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 8px;
+
+    font-size: 15px;
+
+    font-family: inherit;
+
+}
+
+
+textarea {
+
+    resize: vertical;
+
+    min-height: 150px;
+
+}
+
+
+input:focus,
+select:focus,
+textarea:focus {
+
+    outline: none;
+
+    border-color: #4f46e5;
+
+    box-shadow:
+        0 0 0 2px
+        rgba(79, 70, 229, 0.1);
+
+}
+
+
+small {
+
+    display: block;
+
+    margin-top: 7px;
+
+    color: #6b7280;
+
+}
+
+
+/* =========================
+   TARGET OPTIONS
+========================= */
+
+.target-options {
+
+    display: flex;
+
+    gap: 25px;
+
+}
+
+
+.radio-option {
+
+    display: flex !important;
+
+    align-items: center;
+
+    gap: 8px;
+
+    font-weight: normal !important;
+
+    cursor: pointer;
+
+}
+
+
+.radio-option input {
+
+    width: auto;
+
+}
+
+
+/* =========================
+   HIDDEN
+========================= */
+
+.hidden {
+
+    display: none;
+
+}
+
+
+/* =========================
+   BUTTONS
+========================= */
+
+.form-actions {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 12px;
+
+    margin-top: 30px;
+
+}
+
+
+button {
+
+    border: none;
+
+    border-radius: 8px;
+
+    padding: 11px 18px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+}
+
+
+.primary-btn {
+
+    background: #4f46e5;
+
+    color: white;
+
+}
+
+
+.primary-btn:hover {
+
+    background: #4338ca;
+
+}
+
+
+.primary-btn:disabled {
+
+    opacity: 0.6;
+
+    cursor: not-allowed;
+
+}
+
+
+.secondary-btn,
+.back-btn {
+
+    background: #e5e7eb;
+
+    color: #374151;
+
+}
+
+
+.secondary-btn:hover,
+.back-btn:hover {
+
+    background: #d1d5db;
+
+}
+
+
+/* =========================
+   STATUS
+========================= */
+
+.status-message {
+
+    margin-top: 20px;
+
+    text-align: center;
+
+    font-weight: 600;
+
+}
+
+
+.status-message:empty {
+
+    display: none;
+
+}
+
+
+.status-message.success {
+
+    color: #15803d;
+
+}
+
+
+.status-message.error {
+
+    color: #dc2626;
+
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 600px) {
+
+    .container {
+
+        width: 94%;
+
+        margin: 20px auto;
+
+    }
+
+
+    .page-header {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 15px;
+
+    }
+
+
+    .card {
+
+        padding: 20px;
+
+    }
+
+
+    .target-options {
+
+        flex-direction: column;
+
+        gap: 12px;
+
+    }
+
+
+    .form-actions {
+
+        flex-direction: column;
+
+    }
+
+
+    .form-actions button {
+
+        width: 100%;
+
+    }
+
+}

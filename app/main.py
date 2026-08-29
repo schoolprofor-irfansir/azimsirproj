@@ -6,7 +6,7 @@ from app.routers import login, classes, students
 from app.routers import teacher, subjects, teacher_dash
 from app.routers import worksheets, admin_dash, student_dashboard
 from app.routers import chapters, show_chapters, parent
-from app.routers import assignments, notices
+from app.routers import assignments, notices, permissionslip
 from app.database import Base, engine
 
 #creates all missing tables from the db before starting the application
@@ -48,6 +48,7 @@ app.include_router(student_dashboard.router)
 app.include_router(parent.router)
 app.include_router(assignments.router)
 app.include_router(notices.router)
+app.include_router(permissionslip.router)
 
 @app.get("/")
 async def home():

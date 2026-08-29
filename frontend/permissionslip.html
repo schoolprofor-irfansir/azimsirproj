@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Create Permission Slip</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/permissionslip.css"
+    >
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h1>Create Permission Slip</h1>
+
+            <p>
+                Send a permission request to a student or an entire class.
+            </p>
+
+        </div>
+
+        <button
+            class="back-btn"
+            onclick="goBack()"
+        >
+            Back
+        </button>
+
+    </div>
+
+
+    <!-- FORM -->
+
+    <div class="card">
+
+        <h2>Permission Details</h2>
+
+
+        <!-- TARGET TYPE -->
+
+        <div class="form-group">
+
+            <label>
+                Send Permission To
+            </label>
+
+            <div class="target-options">
+
+                <label class="radio-option">
+
+                    <input
+                        type="radio"
+                        name="targetType"
+                        value="student"
+                        checked
+                        onchange="toggleTarget()"
+                    >
+
+                    <span>Individual Student</span>
+
+                </label>
+
+
+                <label class="radio-option">
+
+                    <input
+                        type="radio"
+                        name="targetType"
+                        value="class"
+                        onchange="toggleTarget()"
+                    >
+
+                    <span>Entire Class</span>
+
+                </label>
+
+            </div>
+
+        </div>
+
+
+        <!-- STUDENT -->
+
+        <div
+            id="studentGroup"
+            class="form-group"
+        >
+
+            <label for="studentSelect">
+                Student
+            </label>
+
+            <select id="studentSelect">
+
+                <option value="">
+                    -- Select Student --
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- CLASS -->
+
+        <div
+            id="classGroup"
+            class="form-group hidden"
+        >
+
+            <label for="classSelect">
+                Class
+            </label>
+
+            <select id="classSelect">
+
+                <option value="">
+                    -- Select Class --
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- CONTENT -->
+
+        <div class="form-group">
+
+            <label for="permissionContent">
+                Permission Details
+            </label>
+
+            <textarea
+                id="permissionContent"
+                rows="8"
+                placeholder="Write the permission request..."
+            ></textarea>
+
+        </div>
+
+
+        <!-- EXPIRY -->
+
+        <div class="form-group">
+
+            <label for="expiryDate">
+                Expiry Date
+            </label>
+
+            <input
+                type="datetime-local"
+                id="expiryDate"
+            >
+
+            <small>
+                Parents will not be able to respond after this time.
+            </small>
+
+        </div>
+
+
+        <!-- ACTIONS -->
+
+        <div class="form-actions">
+
+            <button
+                class="secondary-btn"
+                onclick="goBack()"
+            >
+                Cancel
+            </button>
+
+            <button
+                class="primary-btn"
+                id="submitBtn"
+                onclick="submitPermission()"
+            >
+                Send Permission Slip
+            </button>
+
+        </div>
+
+        <p
+            id="statusMessage"
+            class="status-message"
+        ></p>
+
+    </div>
+
+</div>
+
+
+<script src="/static/js/permissionslip.js"></script>
+
+</body>
+
+</html>

@@ -36,6 +36,16 @@ class Student(Base):
         back_populates="student"
     ) #junction relationship between student-parent to simplify querying
 
+    permission_slips = relationship(
+        "PermissionSlip",
+        back_populates="student"
+    )
+
+    permission_boards = relationship(
+        "PermissionBoard",
+        back_populates="student"
+    )
+
 #parent table model
 class Parent(Base):
     __tablename__ = "parents"
@@ -48,6 +58,11 @@ class Parent(Base):
 
     children = relationship(
         "ParentStudent",
+        back_populates="parent"
+    )
+
+    permission_responses = relationship(
+        "PermissionResp",
         back_populates="parent"
     )
 
@@ -88,6 +103,11 @@ class Classes(Base):
         cascade="all, delete-orphan"
     )
 
+    permission_slips = relationship(
+        "PermissionSlip",
+        back_populates="classroom"
+    )
+
 #teacher table model
 class Teacher(Base):
     __tablename__ = "teachers"
@@ -103,10 +123,21 @@ class Teacher(Base):
         back_populates="teacher"
     )
 
+    permission_slips = relationship(
+        "PermissionSlip",
+        back_populates="teacher"
+    )
+
     notice_requests = relationship(
         "NoticeRequest",
         back_populates="teachers_request"
     )
+
+    permission_boards = relationship(
+        "PermissionBoard",
+        back_populates="teacher"
+    )
+
 #subjects table model
 class Subjects(Base):
     __tablename__ = "subjects"
@@ -348,3 +379,112 @@ class NoticeResponse(Base):
     parent = relationship("Parent")
     student = relationship("Student")
 
+class PermissionSlip(Base):
+    __tablename__ = "permissionslip"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    created_by: Mapped[int] = mapped_column(Integer, ForeignKey("teachers.id"))
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    target_student: Mapped[int] = mapped_column(Integer, ForeignKey("students.id"), nullable=True)
+    for_class: Mapped[bool] = mapped_column(Boolean, default=False)
+    which_class: Mapped[int] = mapped_column(Integer, ForeignKey("class.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    teacher = relationship(
+        "Teacher",
+        back_populates="permission_slips"
+    )
+
+    student = relationship(
+        "Student",
+        back_populates="permission_slips"
+    )
+
+    classroom = relationship(
+        "Classes",
+        back_populates="permission_slips"
+    )
+
+    boards = relationship(
+        "PermissionBoard",
+        back_populates="permission_slip",
+        cascade="all, delete-orphan"
+    )
+
+class PermissionBoard(Base):
+    __tablename__ = "permissionboard"
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True
+    )
+
+    target_stud: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("students.id")
+    )
+
+    content: Mapped[str] = mapped_column(
+        Text,
+        nullable=False
+    )
+
+    teacher_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("teachers.id")
+    )
+
+    permission_slip_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("permissionslip.id")
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow
+    )
+
+    expiry: Mapped[datetime | None] = mapped_column(
+        DateTime,
+        nullable=True
+    )
+
+    permission_slip = relationship(
+        "PermissionSlip",
+        back_populates="boards"
+    )
+
+    student = relationship(
+        "Student",
+        back_populates="permission_boards"
+    )
+
+    teacher = relationship(
+        "Teacher",
+        back_populates="permission_boards"
+    )
+
+    responses = relationship(
+        "PermissionResp",
+        back_populates="slip_obj",
+        cascade="all, delete-orphan"
+    )
+
+class PermissionResp(Base):
+    __tablename__ = "permissionresponses"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    slip: Mapped[int] = mapped_column(Integer, ForeignKey("permissionboard.id"))
+    response: Mapped[str] = mapped_column(String, default="WAITING FOR RESPONSE")
+    responded_at: Mapped[datetime] = mapped_column(DateTime, default = datetime.utcnow)
+    parent_id: Mapped[int] = mapped_column(Integer, ForeignKey("parents.id"))
+
+    slip_obj = relationship(
+        "PermissionBoard",
+        back_populates="responses"
+    )
+
+    parent = relationship(
+        "Parent",
+        back_populates="permission_responses"
+    )

@@ -107,9 +107,8 @@ function sendNote() {
 
 function openPermission() {
 
-    alert(
-        "Permission will be connected here."
-    );
+    window.location.href = 
+        "/static/permissionslip.html"
 
 }
 
