@@ -115,8 +115,31 @@ class ChaptersResponse(BaseModel):
     role: str
     chapters: list[ChapterInfo]
 
+class Children(BaseModel):
+    id: int
+    name: str
+    class_name: str
+
+class Attentions(BaseModel):
+    id: int
+    type: str
+    title: str
+    description: str
+    created_at: datetime
+    child_id: int
+    due_label: str | None = None
+    urgent: bool
+
+class ClassesSchema(BaseModel):
+    id: int
+    class_name: str
+    subject_count: int
+
 class ParentDashboardResp(BaseModel):
     parent_name: str
+    child: list[Children]
+    attention: list[Attentions]
+    classes: list[ClassesSchema]
 
 class ChildResp(BaseModel):
 
