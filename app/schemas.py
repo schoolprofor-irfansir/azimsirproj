@@ -222,3 +222,15 @@ class SlipPost(BaseModel):
     for_class: bool 
     which_class: int | None
     expiry: datetime
+
+class ParentPermissionSchema(BaseModel):
+    child_name: str
+    content: str
+    teacher_name: str
+    expiry_date: str
+    posted_at: str
+    class_name: str
+
+class ParentSlipResponse(BaseModel):
+    slip_id: int
+    response: str

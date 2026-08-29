@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends
-from app.models import Student, Classes, PermissionSlip, PermissionBoard
+from app.models import Student, Classes, PermissionSlip, PermissionBoard, Teacher, PermissionResp
 from app.database import DBSession, get_db
-from app.schemas import SlipPost
-from app.auth.jwt_handler import get_current_teacher
+from app.schemas import SlipPost, ParentPermissionSchema, ParentSlipResponse
+from app.auth.jwt_handler import get_current_teacher, get_current_parent
 from datetime import datetime
 
 router = APIRouter()
@@ -68,3 +68,51 @@ async def post_slip(
         db.commit()
 
     return 
+
+@router.get("/parent/permissions/{student_id}/{slip_id}",response_model=ParentPermissionSchema)
+async def load_parent_notice(
+    student_id: int,
+    slip_id: int,
+    db: DBSession = Depends(get_db)
+):
+    permissions = (
+        db.query(PermissionBoard)
+        .filter(PermissionBoard.id==slip_id)
+        .first()
+    )
+
+    teacher = (
+        db.query(Teacher)
+        .filter(Teacher.id==permissions.teacher_id)
+        .first()
+    )
+
+    return ParentPermissionSchema(
+        content=permissions.content,
+        teacher_name=teacher.full_name,
+        expiry_date=str(permissions.expiry),
+        posted_at=str(permissions.created_at),
+        child_name=permissions.student.full_name,
+        class_name=permissions.student.classroom.class_name
+    )
+
+@router.post("/parent/permissions/respond")
+async def slip_respond(
+    data: ParentSlipResponse,
+    current_parent = Depends(get_current_parent),
+    db: DBSession = Depends(get_db)
+):
+    perm_slip = (
+        db.query(PermissionBoard)
+        .filter(PermissionBoard.id == data.slip_id)
+        .first()
+    )
+
+    response = PermissionResp(
+        slip=perm_slip.id,
+        response=data.response,
+        parent_id=current_parent.id
+    )
+
+    db.add(response)
+    db.commit()

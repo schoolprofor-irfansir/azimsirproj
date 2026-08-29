@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Permission Slip</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/parent_permission.css"
+    >
+
+</head>
+
+<body>
+
+    <div class="page">
+
+        <!-- HEADER -->
+
+        <header class="topbar">
+
+            <button
+                class="back-btn"
+                onclick="goBack()"
+            >
+                ←
+            </button>
+
+            <div>
+
+                <h1>
+                    Permission Slip
+                </h1>
+
+                <p>
+                    Parent approval required
+                </p>
+
+            </div>
+
+        </header>
+
+
+        <!-- MAIN -->
+
+        <main>
+
+            <div
+                id="loading"
+                class="state"
+            >
+                Loading permission slip...
+            </div>
+
+
+            <div
+                id="error"
+                class="state error"
+                style="display:none;"
+            >
+            </div>
+
+
+            <div
+                id="permissionContent"
+                style="display:none;"
+            >
+
+                <!-- CHILD -->
+
+                <section class="child-card">
+
+                    <div class="child-avatar">
+                        👤
+                    </div>
+
+                    <div>
+
+                        <span class="label">
+                            Student
+                        </span>
+
+                        <h2 id="studentName">
+                            —
+                        </h2>
+
+                        <p id="studentClass">
+                            —
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- PERMISSION -->
+
+                <section class="permission-card">
+
+                    <div class="permission-header">
+
+                        <div>
+
+                            <span class="status-label">
+                                PERMISSION REQUIRED
+                            </span>
+
+                            <h2>
+                                School Permission
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="details">
+
+                        <div class="detail">
+
+                            <span>
+                                From
+                            </span>
+
+                            <strong id="teacherName">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                        <div class="detail">
+
+                            <span>
+                                Posted
+                            </span>
+
+                            <strong id="createdAt">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                        <div
+                            class="detail"
+                            id="expiryRow"
+                        >
+
+                            <span>
+                                Expires
+                            </span>
+
+                            <strong id="expiry">
+                                —
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="divider"></div>
+
+
+                    <div class="message">
+
+                        <span class="label">
+                            Permission details
+                        </span>
+
+                        <p id="permissionText">
+                            —
+                        </p>
+
+                    </div>
+
+
+                    <!-- RESPONSE -->
+
+                    <div
+                        id="responseSection"
+                        class="response-section"
+                    >
+
+                        <h3>
+                            Your Response
+                        </h3>
+
+                        <p>
+                            Please select whether you approve
+                            or disapprove this request.
+                        </p>
+
+
+                        <div class="response-buttons">
+
+                            <button
+                                id="approveBtn"
+                                class="approve-btn"
+                                onclick="submitResponse('APPROVED')"
+                            >
+                                ✓ Approve
+                            </button>
+
+
+                            <button
+                                id="disapproveBtn"
+                                class="disapprove-btn"
+                                onclick="submitResponse('DISAPPROVED')"
+                            >
+                                ✕ Disapprove
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- EXISTING RESPONSE -->
+
+                    <div
+                        id="existingResponse"
+                        class="existing-response"
+                        style="display:none;"
+                    >
+
+                        <span>
+                            Your response
+                        </span>
+
+                        <strong id="responseText">
+                            —
+                        </strong>
+
+                        <p id="respondedAt">
+                            —
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <script src="/static/js/parent_permission.js"></script>
+
+</body>
+
+</html>

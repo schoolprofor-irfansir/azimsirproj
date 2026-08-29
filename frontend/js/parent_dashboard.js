@@ -77,23 +77,46 @@ async function loadDashboard() {
 
         /*
         ------------------------------
-        CHILD
+        CHILDREN
         ------------------------------
         */
 
-        if (data.child) {
+        const childrenContainer =
+            document.getElementById("childrenContainer");
 
-            document.getElementById(
-                "studentName"
-            ).textContent =
-                data.child.name || "Student";
+        if (childrenContainer) {
 
+            childrenContainer.innerHTML = "";
 
-            document.getElementById(
-                "studentClass"
-            ).textContent =
-                data.child.class_name || "";
+            const children = data.child || [];
 
+            if (children.length === 0) {
+
+                childrenContainer.innerHTML = `
+                    <p>No children linked to this account.</p>
+                `;
+
+            } else {
+
+                children.forEach(child => {
+
+                    childrenContainer.innerHTML += `
+                        <div class="child-info">
+
+                            <div>
+                                <strong>${child.name}</strong>
+                            </div>
+
+                            <div>
+                                ${child.class_name}
+                            </div>
+
+                        </div>
+                    `;
+
+                });
+
+            }
         }
 
 
@@ -131,33 +154,17 @@ async function loadDashboard() {
 
 }
 
-
-/*
-==================================================
-ATTENTION
-==================================================
-*/
-
 function renderAttention(items) {
 
     const container =
-        document.getElementById(
-            "attentionContainer"
-        );
-
+        document.getElementById("attentionContainer");
 
     const count =
-        document.getElementById(
-            "attentionCount"
-        );
+        document.getElementById("attentionCount");
 
-
-    count.textContent =
-        items.length;
-
+    count.textContent = items.length;
 
     container.innerHTML = "";
-
 
     if (items.length === 0) {
 
@@ -182,13 +189,7 @@ function renderAttention(items) {
         `;
 
         return;
-
     }
-
-
-    /*
-    Show newest first
-    */
 
     items
         .sort(
@@ -198,11 +199,12 @@ function renderAttention(items) {
         )
         .forEach(item => {
 
-            container.innerHTML +=
+            const card =
                 createAttentionCard(item);
 
-        });
+            container.appendChild(card);
 
+        });
 }
 
 
@@ -217,108 +219,155 @@ function createAttentionCard(item) {
     const type =
         item.type || "notice";
 
-
     let icon = "📢";
 
     if (type === "permission") {
-
         icon = "☑";
-
     }
 
     else if (type === "assignment") {
-
         icon = "⚗";
-
     }
-
-    else if (type === "notice") {
-
-        icon = "📢";
-
-    }
-
 
     const urgent =
         item.urgent
             ? "urgent"
             : "";
 
+    const card =
+        document.createElement("div");
 
-    const typeLabel =
+    card.className =
+        `attention-card ${urgent}`;
+
+
+    /*
+    ----------------------------------------------
+    CLICK HANDLER
+    ----------------------------------------------
+    */
+
+    card.addEventListener(
+        "click",
+        () => openAttention(item)
+    );
+
+
+    /*
+    ----------------------------------------------
+    ICON
+    ----------------------------------------------
+    */
+
+    const iconDiv =
+        document.createElement("div");
+
+    iconDiv.className =
+        "attention-icon";
+
+    iconDiv.textContent =
+        icon;
+
+
+    /*
+    ----------------------------------------------
+    CONTENT
+    ----------------------------------------------
+    */
+
+    const content =
+        document.createElement("div");
+
+    content.className =
+        "attention-content";
+
+
+    const meta =
+        document.createElement("div");
+
+    meta.className =
+        "attention-meta";
+
+
+    const typeSpan =
+        document.createElement("span");
+
+    typeSpan.className =
+        `attention-type ${type}`;
+
+    typeSpan.textContent =
         type.toUpperCase();
 
 
-    return `
-
-        <div
-            class="attention-card ${urgent}"
-            onclick="openAttention(
-                '${type}',
-                ${item.id}
-            )"
-        >
-
-            <div class="attention-icon">
-
-                ${icon}
-
-            </div>
+    meta.appendChild(typeSpan);
 
 
-            <div class="attention-content">
+    if (item.due_label) {
 
-                <div class="attention-meta">
+        const dueSpan =
+            document.createElement("span");
 
-                    <span
-                        class="attention-type ${type}"
-                    >
-                        ${typeLabel}
-                    </span>
+        dueSpan.textContent =
+            item.due_label;
 
-                    ${
-                        item.due_label
-                            ? `
-                                <span>
-                                    ${item.due_label}
-                                </span>
-                              `
-                            : ""
-                    }
+        meta.appendChild(dueSpan);
 
-                </div>
+    }
 
 
-                <div class="attention-title">
+    const title =
+        document.createElement("div");
 
-                    ${escapeHtml(
-                        item.title
-                    )}
+    title.className =
+        "attention-title";
 
-                </div>
-
-
-                <div class="attention-description">
-
-                    ${escapeHtml(
-                        item.description || ""
-                    )}
-
-                </div>
-
-            </div>
+    title.textContent =
+        item.title || "";
 
 
-            <div class="attention-arrow">
+    const description =
+        document.createElement("div");
 
-                ›
+    description.className =
+        "attention-description";
 
-            </div>
+    description.textContent =
+        item.description || "";
 
-        </div>
 
-    `;
+    content.appendChild(meta);
+    content.appendChild(title);
+    content.appendChild(description);
 
+
+    /*
+    ----------------------------------------------
+    ARROW
+    ----------------------------------------------
+    */
+
+    const arrow =
+        document.createElement("div");
+
+    arrow.className =
+        "attention-arrow";
+
+    arrow.textContent =
+        "›";
+
+
+    /*
+    ----------------------------------------------
+    BUILD CARD
+    ----------------------------------------------
+    */
+
+    card.appendChild(iconDiv);
+    card.appendChild(content);
+    card.appendChild(arrow);
+
+
+    return card;
 }
 
 
@@ -328,47 +377,31 @@ OPEN ATTENTION ITEM
 ==================================================
 */
 
-function openAttention(type, id) {
+function openAttention(item) {
 
-    if (type === "permission") {
-
-        window.location.href =
-            `/static/parent_permissions.html?id=${id}`;
-
-        return;
-
-    }
-
-
-    if (type === "notice") {
-
-        localStorage.setItem(
-            "parent_destination",
-            "notices"
-        );
+    if (item.type === "notice") {
 
         window.location.href =
-            "/static/which_child.html";
+            `/static/parent_notices.html?student_id=${item.child_id}&notice_id=${item.id}`;
 
         return;
-
     }
 
-
-    if (type === "assignment") {
-
-        localStorage.setItem(
-            "parent_destination",
-            "worksheets"
-        );
+    if (item.type === "permission") {
 
         window.location.href =
-            "/static/which_child.html";
+            `/static/parent_permission.html?student_id=${item.child_id}&slip_id=${item.id}`;
 
         return;
-
     }
 
+    if (item.type === "assignment") {
+
+        window.location.href =
+            `/static/parent_assignment.html?student_id=${item.child_id}&assignment_id=${item.id}`;
+
+        return;
+    }
 }
 
 
@@ -525,13 +558,6 @@ function switchPage(pageId, button) {
 
 }
 
-
-/*
-==================================================
-NOTIFICATIONS
-==================================================
-*/
-
 function openNotifications() {
 
     alert(
@@ -539,13 +565,6 @@ function openNotifications() {
     );
 
 }
-
-
-/*
-==================================================
-LOGOUT
-==================================================
-*/
 
 function logout() {
 
@@ -556,13 +575,6 @@ function logout() {
     window.location.href = "/";
 
 }
-
-
-/*
-==================================================
-HTML ESCAPE
-==================================================
-*/
 
 function escapeHtml(value) {
 
