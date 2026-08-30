@@ -122,7 +122,8 @@ async def get_classes(
 
     return TeacherDashboardResponse(
         teacher_name=current_teacher.full_name,
-        assignments=assignments
+        assignments=assignments,
+        parent_actions=[]
     )
 
 @router.get("/student/assignments/subject-class/{subject_class_id}", response_model=list[AssignmentsResponse])

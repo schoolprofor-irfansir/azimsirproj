@@ -3,6 +3,7 @@ document.addEventListener(
     () => {
 
         loadTeacher();
+        loadParentActions();
 
     }
 );
@@ -57,6 +58,54 @@ function loadTeacher() {
 
 }
 
+async function loadParentActions() {
+
+    const token =
+        localStorage.getItem("access_token");
+
+    try {
+
+        const response =
+            await fetch(
+                "/teacher/dashboard/actions",
+                {
+                    headers: {
+                        Authorization:
+                            `Bearer ${token}`
+                    }
+                }
+            );
+
+        if (!response.ok) {
+
+            console.error(
+                await response.text()
+            );
+
+            return;
+
+        }
+
+        const actions =
+            await response.json();
+
+        document.getElementById(
+            "parentActionsCount"
+        ).innerText =
+            actions.length;
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Failed to load parent actions:",
+            error
+        );
+
+    }
+
+}
 
 /* =========================
    YOUR CLASSES
@@ -152,5 +201,12 @@ function openProfile() {
     alert(
         "Profile will be connected here."
     );
+
+}
+
+function openParentResponses() {
+
+    window.location.href =
+        "/static/parent_responses.html";
 
 }

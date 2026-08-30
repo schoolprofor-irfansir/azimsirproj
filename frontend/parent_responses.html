@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Parent Responses</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/parent_responses.css"
+    >
+
+</head>
+
+<body>
+
+<div class="page-container">
+
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+
+    <header class="page-header">
+
+        <div>
+
+            <h1>
+                Parent Responses
+            </h1>
+
+            <p>
+                Responses to your permission slips.
+            </p>
+
+        </div>
+
+
+        <button
+            class="back-btn"
+            onclick="goBack()"
+        >
+            ← Back
+        </button>
+
+    </header>
+
+
+
+    <!-- =========================
+         SUMMARY
+    ========================== -->
+
+    <section class="summary-card">
+
+        <div class="summary-icon">
+            ✓
+        </div>
+
+        <div>
+
+            <strong id="responseCount">
+                0
+            </strong>
+
+            <span>
+                Parent Responses
+            </span>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         RESPONSES
+    ========================== -->
+
+    <section class="responses-section">
+
+        <div
+            id="responsesContainer"
+            class="responses-container"
+        >
+
+            <div class="loading">
+                Loading responses...
+            </div>
+
+        </div>
+
+    </section>
+
+
+</div>
+
+
+<script
+    src="/static/js/parent_responses.js"
+></script>
+
+</body>
+
+</html>

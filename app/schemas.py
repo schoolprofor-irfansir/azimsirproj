@@ -76,8 +76,16 @@ class TeacherDashboardAssignment(BaseModel):
     class_name: str
     subject_name: str
 
+class ParentAction(BaseModel):
+    id: int
+    student_name: str
+    content: str
+    response: str
+    created_at: datetime
+
 class TeacherDashboardResponse(BaseModel):
     teacher_name: str
+    parent_actions: list[ParentAction]
     assignments: list[TeacherDashboardAssignment]
 
 class CreateChapter(BaseModel):

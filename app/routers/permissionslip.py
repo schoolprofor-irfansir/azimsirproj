@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from app.models import Student, Classes, PermissionSlip, PermissionBoard, Teacher, PermissionResp
 from app.database import DBSession, get_db
 from app.schemas import SlipPost, ParentPermissionSchema, ParentSlipResponse
@@ -108,11 +108,25 @@ async def slip_respond(
         .first()
     )
 
-    response = PermissionResp(
-        slip=perm_slip.id,
-        response=data.response,
-        parent_id=current_parent.id
+    chk_Response = (
+        db.query(PermissionResp)
+        .filter(PermissionResp.slip==perm_slip.id)
+        .first()
     )
+
+    if not chk_Response:
+        
+        response = PermissionResp(
+            slip=perm_slip.id,
+            response=data.response,
+            parent_id=current_parent.id
+        )
+
+    else:
+        raise HTTPException(
+            status_code=409,
+            detail="You have already responded"
+        )
 
     db.add(response)
     db.commit()
