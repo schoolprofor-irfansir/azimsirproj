@@ -24,15 +24,22 @@ class AssignmentState(TypedDict):
     assignment_id: int
     ai_content_id: int
 
-    submission_file: list[str]
+    worksheet_json: dict
 
-    ocr_text: list[str]
+    worksheet_layout_json: dict
 
-    question_answers: list[dict]
+    submission_files: list[str]
 
-    evaluation_results: list[str]
+    normalized_pages: list[str]
 
-    ai_decision: str
-    ai_feedback: str
+    question_crops: list[dict]
 
-    status: str
+    ocr_results: list[dict]
+
+    student_answers: list[dict]
+
+    evaluation_results: list[dict]
+
+    total_marks: int
+    obtained_marks: int
+    percentage: float

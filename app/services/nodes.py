@@ -103,16 +103,8 @@ def marksheet(state: ProcessState):
 
 def flashcard(state: ProcessState):
 
-    text = state["summary"]
-
-    output = generate_flashcards(text)
-
-    flashcard_json = json.loads(
-        output.choices[0].message.content
-    )
-
     return {
-        "flashcard": flashcard_json
+        "flashcard":{}
     }
 
 def save_content(state:ProcessState):

@@ -19,29 +19,47 @@ Each question must contain:
 - section
 - question
 - options
+- reference_answer
 - max_marks
 
 For non-multiple-choice questions, set "options" to null.
 
-Sections must be one of:
-- multiple_choice
-- fill_in_the_blanks
-- true_or_false
-- short_answer
-- long_answer
+The "reference_answer" is the correct answer used internally by
+the automated grading system. It will NOT be shown to the student.
 
-You MUST generate exactly 26 questions:
-7 multiple_choice
-7 fill_in_the_blanks
-7 short_answer
-5 long_answer
+Reference answers must:
+- use ONLY information supported by the provided summary
+- be directly relevant to the question
+- be concise and contextual
+- contain only the key information needed for a correct answer
+- match the expected answer for the question
+- not contain unnecessary explanations
+- not contain grading instructions or commentary
+
+For multiple-choice questions, reference_answer must contain the
+correct option or its exact answer.
+
+Generate EXACTLY 12 questions:
+
+4 multiple_choice
+3 fill_in_the_blanks
+3 short_answer
+2 long_answer
 
 Do not generate any other sections.
-The final "questions" array MUST contain exactly 26 questions.
-Question IDs must be sequential from 1 to 26.
+
+Question IDs must be sequential from 1 to 12.
+
+Keep questions concise and focused on important information
+from the provided summary.
+
+Keep reference_answer especially short. Prefer one sentence,
+a phrase, or a few key terms where appropriate.
 
 Use ONLY information supported by the provided summary.
-Do not include answers.
+
+Do not invent facts, answers, examples, or information that is
+not supported by the summary.
 
 Return JSON only.
 """

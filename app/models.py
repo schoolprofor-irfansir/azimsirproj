@@ -235,6 +235,11 @@ class AIContent(Base):
     worksheet_json = Column(JSONB, nullable=True)
     flashcard_json = Column(JSONB, nullable=True)
 
+    worksheet_layout_json: Mapped[dict | None] = mapped_column(
+        JSONB,
+        nullable=True
+    )
+
     which_chapter = relationship(
         "Chapter",
         back_populates="ai_content"

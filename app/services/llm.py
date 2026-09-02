@@ -77,6 +77,9 @@ def generate_marksheet(text: str):
                                 "type": "string"
                             }
                         },
+                        "reference_answer": {
+                            "type": "string"
+                        },
                         "max_marks": {
                             "type": "integer"
                         }
@@ -86,6 +89,7 @@ def generate_marksheet(text: str):
                         "section",
                         "question",
                         "options",
+                        "reference_answer",
                         "max_marks"
                     ],
                     "additionalProperties": False
@@ -112,6 +116,8 @@ def generate_marksheet(text: str):
                 "content": text
             }
         ],
+
+        max_tokens=5000,
 
         response_format={
             "type": "json_schema",

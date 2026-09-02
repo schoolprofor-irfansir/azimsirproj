@@ -172,7 +172,8 @@ class QuestionItem(BaseModel):
     question_id: int
     section: str
     question: str
-    options: Optional[list[str]] 
+    options: Optional[list[str]]
+    reference_answer: str
     max_marks: int
 
 class Worksheet(BaseModel):
