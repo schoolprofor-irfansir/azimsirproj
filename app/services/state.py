@@ -20,26 +20,20 @@ class ProcessState(TypedDict):
 
 
 class AssignmentState(TypedDict):
-
     assignment_id: int
     ai_content_id: int
-
     worksheet_json: dict
-
     worksheet_layout_json: dict
-
-    submission_files: list[str]
+    submission_file: list[str]
 
     normalized_pages: list[str]
-
     question_crops: list[dict]
-
     ocr_results: list[dict]
-
     student_answers: list[dict]
-
     evaluation_results: list[dict]
+    debug_page_paths: list[str]
 
-    total_marks: int
-    obtained_marks: int
-    percentage: float
+    ai_feedback: str
+
+    status: str
+    error: str | None

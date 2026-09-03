@@ -1001,7 +1001,7 @@ async def download_worksheet(
                 # LINE SPACING
                 # =========================================
 
-                line_spacing = 13
+                line_spacing = 20
 
 
                 answer_height = (

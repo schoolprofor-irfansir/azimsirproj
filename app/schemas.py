@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
 from typing import Optional, Literal
 
@@ -243,3 +243,7 @@ class ParentPermissionSchema(BaseModel):
 class ParentSlipResponse(BaseModel):
     slip_id: int
     response: str
+
+class QuestionEvaluation(BaseModel):
+    obtained_marks: int = Field(ge=0)
+    feedback: str

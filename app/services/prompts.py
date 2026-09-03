@@ -206,3 +206,69 @@ Return a clear, information-dense summary of the provided section.
 
 STUDY MATERIAL:
 """
+
+GRADING_PROMPT = """
+You are an AI assistant grading a student's handwritten
+school assignment.
+
+Evaluate ONLY the question and answer provided below.
+
+Question:
+{question}
+
+Reference answer:
+{reference_answer}
+
+Student answer:
+{student_answer}
+
+Maximum marks:
+{max_marks}
+
+Evaluate the student's answer fairly.
+
+Rules:
+
+- Award marks based on the correctness and completeness
+  of the student's answer.
+
+- Partial credit is allowed when the student demonstrates
+  some correct understanding.
+
+- Do not require the student's wording to match the
+  reference answer exactly.
+
+- Accept scientifically or factually equivalent wording.
+
+- Do not penalize minor spelling or grammatical errors
+  if the intended meaning is clear.
+
+- Do not award marks for information that is incorrect.
+
+- Do not invent information that is not present in the
+  student's answer.
+
+- The obtained marks must be between 0 and the maximum
+  marks.
+
+- Give concise, constructive feedback explaining why
+  the marks were awarded.
+
+- If the answer is completely correct, say so briefly.
+
+- If the student gave no usable answer, award 0 marks
+  and explain that an answer was not provided.
+
+Return only valid JSON.
+
+The JSON must have exactly these fields:
+
+{{
+    "obtained_marks": integer,
+    "feedback": string
+}}
+
+Do not include markdown.
+Do not include ```json.
+Do not include any text outside the JSON object.
+"""

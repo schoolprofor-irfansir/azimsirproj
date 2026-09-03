@@ -10,7 +10,15 @@ from .nodes import (
     flashcard,
     save_content,
     summarizer_node,
-    assignment_ocr,
+)
+from .nodes import (
+    preprocess_submitted_imgs,
+    extract_question_regions,
+    ocr_questions,
+    build_student_answers,
+    evaluate_answers,
+    generate_feedback,
+    save_assignment_result
 )
 
 builder = StateGraph(ProcessState)
@@ -36,3 +44,85 @@ builder.add_edge("flashcard", "save_content")
 builder.add_edge("save_content", END)
 
 graph = builder.compile()
+
+assignment_graph = StateGraph(AssignmentState)
+
+
+assignment_graph.add_node(
+    "preprocess_images",
+    preprocess_submitted_imgs
+)
+
+assignment_graph.add_node(
+    "extract_question_regions",
+    extract_question_regions
+)
+
+assignment_graph.add_node(
+    "ocr_questions",
+    ocr_questions
+)
+
+assignment_graph.add_node(
+    "build_student_answers",
+    build_student_answers
+)
+
+assignment_graph.add_node(
+    "evaluate_answers",
+    evaluate_answers
+)
+
+assignment_graph.add_node(
+    "generate_feedback",
+    generate_feedback
+)
+
+assignment_graph.add_node(
+    "save_assignment_result",
+    save_assignment_result
+)
+
+
+assignment_graph.add_edge(
+    START,
+    "preprocess_images"
+)
+
+assignment_graph.add_edge(
+    "preprocess_images",
+    "extract_question_regions"
+)
+
+assignment_graph.add_edge(
+    "extract_question_regions",
+    "ocr_questions"
+)
+
+assignment_graph.add_edge(
+    "ocr_questions",
+    "build_student_answers"
+)
+
+assignment_graph.add_edge(
+    "build_student_answers",
+    "evaluate_answers"
+)
+
+assignment_graph.add_edge(
+    "evaluate_answers",
+    "generate_feedback"
+)
+
+assignment_graph.add_edge(
+    "generate_feedback",
+    "save_assignment_result"
+)
+
+assignment_graph.add_edge(
+    "save_assignment_result",
+    END
+)
+
+
+assignment_check = assignment_graph.compile()
