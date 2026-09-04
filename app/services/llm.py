@@ -66,7 +66,13 @@ def generate_marksheet(text: str):
                             "type": "integer"
                         },
                         "section": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "Multiple Choice Questions",
+                                "Fill in the Blanks",
+                                "Short Answer Questions",
+                                "Long Answer Questions"
+                            ]
                         },
                         "question": {
                             "type": "string"
@@ -134,6 +140,83 @@ def generate_marksheet(text: str):
     worksheet = Worksheet.model_validate(
         json.loads(raw_json)
     )
+
+    # =================================================
+    # VALIDATE WORKSHEET STRUCTURE
+    # =================================================
+
+    questions = worksheet.questions
+
+    if len(questions) != 18:
+        raise ValueError(
+            f"Expected 18 questions, got {len(questions)}"
+        )
+
+    expected_sections = [
+        ("Multiple Choice Questions", 6, 1),
+        ("Fill in the Blanks", 6, 1),
+        ("Short Answer Questions", 4, 2),
+        ("Long Answer Questions", 2, 5)
+    ]
+
+    for section, expected_count, expected_marks in expected_sections:
+
+        section_questions = [
+            q for q in questions
+            if q.section == section
+        ]
+
+        if len(section_questions) != expected_count:
+            raise ValueError(
+                f"{section}: expected "
+                f"{expected_count} questions, got "
+                f"{len(section_questions)}"
+            )
+
+        for q in section_questions:
+
+            if q.max_marks != expected_marks:
+                raise ValueError(
+                    f"Question {q.question_id} in "
+                    f"{section} must be worth "
+                    f"{expected_marks} mark(s)"
+                )
+
+    # =================================================
+    # VALIDATE QUESTION IDS
+    # =================================================
+
+    question_ids = [
+        q.question_id
+        for q in questions
+    ]
+
+    if question_ids != list(range(1, 19)):
+        raise ValueError(
+            "Question IDs must be sequential from 1 to 18"
+        )
+
+    # =================================================
+    # VALIDATE OPTIONS
+    # =================================================
+
+    for q in questions:
+
+        if q.section == "Multiple Choice Questions":
+
+            if not q.options or len(q.options) != 4:
+                raise ValueError(
+                    f"MCQ {q.question_id} must have "
+                    f"exactly 4 options"
+                )
+
+        else:
+
+            if q.options is not None:
+                raise ValueError(
+                    f"Question {q.question_id} must have "
+                    f"options set to null"
+                )
 
     return worksheet
 

@@ -247,3 +247,14 @@ class ParentSlipResponse(BaseModel):
 class QuestionEvaluation(BaseModel):
     obtained_marks: int = Field(ge=0)
     feedback: str
+
+class TeacherSlips(BaseModel):
+    slip_id: int
+    slip_content: str
+    upload_date: str
+
+class slipResponses(BaseModel):
+    parent_name: str
+    student_name: str
+    response: str
+    responded_at: str

@@ -2,64 +2,64 @@ from langchain_core.prompts import ChatPromptTemplate
 
 
 MARKSHEET_PROMPT = """
-You generate a worksheet from the provided study-material summary.
+Generate a worksheet from the provided study-material summary.
 
-Return ONLY valid JSON matching the required schema.
-
-The output must contain:
+Return ONLY valid JSON with:
 - title
 - questions
 
-Do NOT create a "sections" field.
-
-Put every question directly inside the "questions" array.
-
 Each question must contain:
-- question_id
-- section
-- question
-- options
-- reference_answer
-- max_marks
+question_id, section, question, options, reference_answer, max_marks
 
-For non-multiple-choice questions, set "options" to null.
+Generate exactly 18 questions in these 4 sections:
 
-The "reference_answer" is the correct answer used internally by
-the automated grading system. It will NOT be shown to the student.
+1. Multiple Choice Questions
+- 6 questions
+- 1 mark each
+- exactly 4 options
+- exactly one correct answer
 
-Reference answers must:
-- use ONLY information supported by the provided summary
-- be directly relevant to the question
-- be concise and contextual
-- contain only the key information needed for a correct answer
-- match the expected answer for the question
-- not contain unnecessary explanations
-- not contain grading instructions or commentary
+2. Fill in the Blanks
+- 6 questions
+- 1 mark each
+- options: null
+- short missing word/phrase
 
-For multiple-choice questions, reference_answer must contain the
-correct option or its exact answer.
+3. Short Answer Questions
+- 4 questions
+- 2 marks each
+- options: null
+- require a short explanation or a few points
 
-Generate EXACTLY 12 questions:
+4. Long Answer Questions
+- 2 questions
+- 5 marks each
+- options: null
+- require a detailed explanation/discussion
 
-4 multiple_choice
-3 fill_in_the_blanks
-3 short_answer
-2 long_answer
+Total: 18 questions, 30 marks.
 
-Do not generate any other sections.
+Question IDs must be sequential from 1 to 18.
 
-Question IDs must be sequential from 1 to 12.
+Use exactly these section names:
+- Multiple Choice Questions
+- Fill in the Blanks
+- Short Answer Questions
+- Long Answer Questions
 
-Keep questions concise and focused on important information
-from the provided summary.
+Reference answers are used internally for automated grading.
+They must contain only information supported by the summary,
+be correct, relevant, and concise.
 
-Keep reference_answer especially short. Prefer one sentence,
-a phrase, or a few key terms where appropriate.
+Do not invent information.
+Do not duplicate questions.
+Every question must be answerable from the summary.
 
-Use ONLY information supported by the provided summary.
+For MCQs, reference_answer must identify the correct option.
+For fill-ups, reference_answer must contain the missing word/phrase.
+For short/long answers, include the key points expected in a correct answer.
 
-Do not invent facts, answers, examples, or information that is
-not supported by the summary.
+Only MCQs have options. All others must have options: null.
 
 Return JSON only.
 """

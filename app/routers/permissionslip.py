@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from app.models import Student, Classes, PermissionSlip, PermissionBoard, Teacher, PermissionResp
 from app.database import DBSession, get_db
-from app.schemas import SlipPost, ParentPermissionSchema, ParentSlipResponse
+from app.schemas import SlipPost, ParentPermissionSchema, slipResponses, ParentSlipResponse, TeacherSlips
 from app.auth.jwt_handler import get_current_teacher, get_current_parent
 from datetime import datetime
 
@@ -130,3 +130,122 @@ async def slip_respond(
 
     db.add(response)
     db.commit()
+
+@router.post("/teacher/dashboard/actions/mark-seen")
+async def mark_parent_action_seen(
+    current_teacher = Depends(get_current_teacher),
+    db: DBSession = Depends(get_db)
+):
+    now = datetime.utcnow()
+
+    responses = (
+        db.query(PermissionResp)
+        .join(
+            PermissionBoard,
+            PermissionResp.slip == PermissionBoard.id
+        )
+        .filter(
+            PermissionBoard.teacher_id ==
+            current_teacher.id,
+            PermissionResp.seen_at.is_(None)
+        )
+        .all()
+    )
+
+    for response in responses:
+
+        response.seen_at = now
+
+    db.commit()
+
+    return {
+        "message":"parent actions marked seen",
+        "count": len(responses)
+    }
+
+@router.get("/teacher/permissionslips", response_model=list[TeacherSlips])
+async def show_prev_slips(
+    current_teacher = Depends(get_current_teacher),
+    db: DBSession = Depends(get_db)
+):
+
+    slips = (
+        db.query(PermissionSlip)
+        .filter(PermissionSlip.created_by==current_teacher.id)
+        .all()
+    )
+
+    if not slips:
+        raise HTTPException(
+            status_code=400,
+            detail="no slips uploaded until now"
+        )
+
+    list_o_slips = []
+
+    for slip in slips:
+        list_o_slips.append(
+            TeacherSlips(
+                slip_id=slip.id,
+                slip_content=slip.content,
+                upload_date=str(slip.created_at)
+            )
+        )
+
+    return list_o_slips
+
+@router.get("/teacher/{slip_id}/responses", response_model=list[slipResponses])
+async def responses(
+    slip_id: int,
+    current_teacher = Depends(get_current_teacher),
+    db: DBSession = Depends(get_db)
+):
+
+    permission_slip = (
+        db.query(PermissionSlip)
+        .filter(
+            PermissionSlip.id == slip_id,
+            PermissionSlip.created_by == current_teacher.id
+        )
+        .first()
+    )
+
+    if not permission_slip:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Permission slip not found"
+        )
+
+    boards = (
+        db.query(PermissionBoard)
+        .filter(
+            PermissionBoard.permission_slip_id == slip_id
+        )
+        .all()
+    )
+
+    responses_list = []
+
+    for board in boards:
+
+        responses = (
+            db.query(PermissionResp)
+            .filter(
+                PermissionResp.slip == board.id
+            )
+            .all()
+        )
+
+        for response in responses:
+
+            responses_list.append(
+                slipResponses(
+                    parent_name=response.parent.full_name,
+                    student_name=response.slip_obj.student.full_name,
+                    response=response.response,
+                    responded_at=str(response.responded_at)
+                )
+            )
+
+    return responses_list

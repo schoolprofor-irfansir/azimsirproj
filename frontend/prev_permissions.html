@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Previous Permission Slips</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/prev_permissions.css"
+    >
+
+</head>
+
+
+<body>
+
+<div class="page-container">
+
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+
+    <header class="page-header">
+
+        <div>
+
+            <h1>
+                Previous Permission Slips
+            </h1>
+
+            <p>
+                View permission slips you have previously created.
+            </p>
+
+        </div>
+
+
+        <button
+            class="back-btn"
+            onclick="goBack()"
+        >
+            ← Back
+        </button>
+
+    </header>
+
+
+
+    <!-- =========================
+         SLIPS
+    ========================== -->
+
+    <section class="slips-section">
+
+        <div
+            id="slipsContainer"
+            class="slips-container"
+        >
+
+            <div class="loading">
+                Loading permission slips...
+            </div>
+
+        </div>
+
+    </section>
+
+
+</div>
+
+
+<script
+    src="/static/js/prev_permissions.js"
+></script>
+
+</body>
+
+</html>

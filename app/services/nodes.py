@@ -1260,45 +1260,265 @@ def extract_question_regions(state: AssignmentState):
 
 
 def ocr_questions(state: AssignmentState):
+
     crops = state["question_crops"]
+
     print(">>> NODE 3: ocr_questions")
+
     results = []
 
     for crop in crops:
+
         question_id = crop["question_id"]
         image_path = crop["image_path"]
 
-        ocr_result = ocr.predict(image_path)
+        # =================================================
+        # DETERMINE QUESTION TYPE
+        # =================================================
 
-        detected_text = []
-        confidence_scores = []
+        question_type = crop.get("type", "written")
 
-        for page_result in ocr_result:
-            data = page_result.json
+        print(
+            f"OCR Q{question_id} "
+            f"({question_type})..."
+        )
 
-            detected_text.extend(
-                data["res"]["rec_texts"]
+        # =================================================
+        # MCQ OCR
+        # =================================================
+
+        if question_type == "mcq":
+
+            image = cv2.imread(image_path)
+
+            if image is None:
+                raise RuntimeError(
+                    f"Could not read image for Q{question_id}: "
+                    f"{image_path}"
+                )
+
+            # ---------------------------------------------
+            # ADD VERTICAL PADDING
+            # ---------------------------------------------
+
+            image = cv2.copyMakeBorder(
+                image,
+                15,
+                15,
+                10,
+                10,
+                cv2.BORDER_CONSTANT,
+                value=(255, 255, 255)
             )
 
-            confidence_scores.extend(
-                data["res"]["rec_scores"]
+            # ---------------------------------------------
+            # UPSCALE
+            # ---------------------------------------------
+
+            image = cv2.resize(
+                image,
+                None,
+                fx=4,
+                fy=4,
+                interpolation=cv2.INTER_CUBIC
             )
 
-        full_text = "\n".join(detected_text).strip()
+            # ---------------------------------------------
+            # GRAYSCALE
+            # ---------------------------------------------
 
-        average_confidence = (
-            sum(confidence_scores) / len(confidence_scores)
-            if confidence_scores
-            else 0.0
+            gray = cv2.cvtColor(
+                image,
+                cv2.COLOR_BGR2GRAY
+            )
+
+            # ---------------------------------------------
+            # OCR PASS 1
+            # ---------------------------------------------
+
+            ocr_results = ocr.predict(
+                image
+            )
+
+            texts_1 = []
+            scores_1 = []
+
+            for page_result in ocr_results:
+
+                data = page_result.json
+
+                texts_1.extend(
+                    data["res"]["rec_texts"]
+                )
+
+                scores_1.extend(
+                    data["res"]["rec_scores"]
+                )
+
+            # ---------------------------------------------
+            # OCR PASS 2 - THRESHOLDED
+            # ---------------------------------------------
+
+            thresholded = cv2.threshold(
+                gray,
+                0,
+                255,
+                cv2.THRESH_BINARY
+                + cv2.THRESH_OTSU
+            )[1]
+
+            ocr_results = ocr.predict(
+                thresholded
+            )
+
+            texts_2 = []
+            scores_2 = []
+
+            for page_result in ocr_results:
+
+                data = page_result.json
+
+                texts_2.extend(
+                    data["res"]["rec_texts"]
+                )
+
+                scores_2.extend(
+                    data["res"]["rec_scores"]
+                )
+
+            # ---------------------------------------------
+            # COMBINE OCR RESULTS
+            # ---------------------------------------------
+
+            candidates = []
+
+            for text, score in zip(
+                texts_1,
+                scores_1
+            ):
+
+                if text.strip():
+
+                    candidates.append(
+                        (
+                            text.strip(),
+                            float(score)
+                        )
+                    )
+
+            for text, score in zip(
+                texts_2,
+                scores_2
+            ):
+
+                if text.strip():
+
+                    candidates.append(
+                        (
+                            text.strip(),
+                            float(score)
+                        )
+                    )
+
+            # ---------------------------------------------
+            # SELECT BEST RESULT
+            # ---------------------------------------------
+
+            if candidates:
+
+                candidates.sort(
+                    key=lambda item: item[1],
+                    reverse=True
+                )
+
+                best_text = candidates[0][0]
+                best_confidence = candidates[0][1]
+
+            else:
+
+                best_text = ""
+                best_confidence = 0.0
+
+            full_text = best_text
+
+        # =================================================
+        # WRITTEN ANSWER OCR
+        # =================================================
+
+        else:
+
+            ocr_result = ocr.predict(
+                image_path
+            )
+
+            detected_text = []
+            confidence_scores = []
+
+            for page_result in ocr_result:
+
+                data = page_result.json
+
+                detected_text.extend(
+                    data["res"]["rec_texts"]
+                )
+
+                confidence_scores.extend(
+                    data["res"]["rec_scores"]
+                )
+
+            full_text = "\n".join(
+                detected_text
+            ).strip()
+
+            best_confidence = (
+                sum(confidence_scores)
+                / len(confidence_scores)
+                if confidence_scores
+                else 0.0
+            )
+
+        # =================================================
+        # STORE RESULT
+        # =================================================
+
+        print(
+            f"Q{question_id} OCR:"
+        )
+
+        print(
+            f"Text: {full_text}"
+        )
+
+        print(
+            f"Confidence: "
+            f"{best_confidence}"
         )
 
         results.append({
-            "question_id": question_id,
-            "page": crop["page"],
-            "image_path": image_path,
-            "text": full_text,
-            "confidence": average_confidence
+
+            "question_id":
+                question_id,
+
+            "page":
+                crop["page"],
+
+            "image_path":
+                image_path,
+
+            "text":
+                full_text,
+
+            "confidence":
+                best_confidence
         })
+
+    # =====================================================
+    # FINISHED
+    # =====================================================
+
+    print(
+        ">>> NODE 3 FINISHED"
+    )
 
     return {
         "ocr_results": results

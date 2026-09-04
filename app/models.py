@@ -484,6 +484,8 @@ class PermissionResp(Base):
     responded_at: Mapped[datetime] = mapped_column(DateTime, default = datetime.utcnow)
     parent_id: Mapped[int] = mapped_column(Integer, ForeignKey("parents.id"))
 
+    seen_at: Mapped[datetime|None] = mapped_column(DateTime, nullable=True)
+
     slip_obj = relationship(
         "PermissionBoard",
         back_populates="responses"

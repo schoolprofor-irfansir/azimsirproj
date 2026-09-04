@@ -4,8 +4,110 @@ document.addEventListener(
 
         loadResponses();
 
+        /*
+        Give the teacher 5 seconds to actually
+        view the parent actions before marking
+        them as seen.
+        */
+        startSeenTimer();
+
     }
 );
+
+
+/*
+==================================================
+SEEN TIMER
+==================================================
+*/
+
+let seenTimer = null;
+let responsesMarkedSeen = false;
+
+
+function startSeenTimer() {
+
+    seenTimer = setTimeout(
+        () => {
+
+            markResponsesSeen();
+
+        },
+        5000
+    );
+
+}
+
+
+/*
+==================================================
+MARK RESPONSES AS SEEN
+==================================================
+*/
+
+async function markResponsesSeen() {
+
+    if (responsesMarkedSeen) {
+        return;
+    }
+
+    const token =
+        localStorage.getItem(
+            "access_token"
+        );
+
+
+    if (!token) {
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/teacher/dashboard/actions/mark-seen",
+                {
+                    method: "POST",
+
+                    headers: {
+                        Authorization:
+                            `Bearer ${token}`
+                    }
+                }
+            );
+
+
+        if (!response.ok) {
+
+            console.error(
+                "Failed to mark parent responses as seen:",
+                await response.text()
+            );
+
+            return;
+
+        }
+
+
+        responsesMarkedSeen = true;
+
+        console.log(
+            "Parent responses marked as seen."
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Failed to mark parent responses as seen:",
+            error
+        );
+
+    }
+
+}
 
 
 /*
@@ -61,6 +163,7 @@ async function loadResponses() {
 
             container.innerHTML = `
                 <div class="error-state">
+
                     <h3>
                         Unable to load responses
                     </h3>
@@ -68,6 +171,7 @@ async function loadResponses() {
                     <p>
                         Please try again later.
                     </p>
+
                 </div>
             `;
 
@@ -155,12 +259,12 @@ function renderResponses(responses) {
                 </div>
 
                 <h3>
-                    No parent responses yet
+                    You are all set
                 </h3>
 
                 <p>
-                    Responses to your permission
-                    slips will appear here.
+                    For previous slip responses,
+                    click the button on the top right.
                 </p>
 
             </div>
@@ -211,7 +315,10 @@ function createResponseCard(response) {
             .toLowerCase();
 
     let decisionClass = "waiting";
-    let decisionLabel = response.response || "Waiting for response";
+
+    let decisionLabel =
+        response.response ||
+        "Waiting for response";
 
 
     if (
@@ -223,6 +330,7 @@ function createResponseCard(response) {
         decisionLabel = "APPROVED";
 
     }
+
     else if (
         decision === "disapproved" ||
         decision === "disapprove"
@@ -238,9 +346,7 @@ function createResponseCard(response) {
 
         <div class="response-card">
 
-
             <div class="response-header">
-
 
                 <div class="student-info">
 
@@ -285,9 +391,7 @@ function createResponseCard(response) {
 
                 </div>
 
-
             </div>
-
 
 
             <div class="permission-content">
@@ -307,7 +411,6 @@ function createResponseCard(response) {
             </div>
 
 
-
             <div class="response-footer">
 
                 <span>
@@ -319,9 +422,7 @@ function createResponseCard(response) {
 
                 </span>
 
-
             </div>
-
 
         </div>
 
@@ -428,6 +529,26 @@ BACK
 
 function goBack() {
 
+    /*
+    Stop the timer if the teacher leaves
+    before the 5-second threshold.
+    */
+
+    if (seenTimer) {
+
+        clearTimeout(
+            seenTimer
+        );
+
+    }
+
+
     window.history.back();
+
+}
+function goToPermissionSlips() {
+
+    window.location.href =
+        "/static/prev_permissions.html";
 
 }

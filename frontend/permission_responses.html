@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Permission Slip Responses</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/permission_responses.css"
+    >
+
+</head>
+
+
+<body>
+
+<div class="page-container">
+
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+
+    <header class="page-header">
+
+        <div>
+
+            <h1>
+                Permission Slip Responses
+            </h1>
+
+            <p>
+                View all parent responses for this permission slip.
+            </p>
+
+        </div>
+
+
+        <button
+            class="back-btn"
+            onclick="goBack()"
+        >
+            ← Back
+        </button>
+
+    </header>
+
+
+
+    <!-- =========================
+         RESPONSES
+    ========================== -->
+
+    <section class="responses-section">
+
+        <div
+            id="responsesContainer"
+            class="responses-container"
+        >
+
+            <div class="loading">
+                Loading responses...
+            </div>
+
+        </div>
+
+    </section>
+
+
+</div>
+
+
+<script
+    src="/static/js/permission_responses.js"
+></script>
+
+</body>
+
+</html>

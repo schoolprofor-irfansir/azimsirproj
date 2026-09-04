@@ -40,7 +40,8 @@ async def get_parent_actions(
             PermissionResp.slip == PermissionBoard.id
         )
         .filter(
-            PermissionBoard.teacher_id == current_teacher.id
+            PermissionBoard.teacher_id == current_teacher.id,
+            PermissionResp.seen_at.is_(None)
         )
         .all()
     )

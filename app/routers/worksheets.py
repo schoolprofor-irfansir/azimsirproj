@@ -171,201 +171,75 @@ class AnswerRegionFlowable(Flowable):
         max_marks,
         height,
         questions_metadata,
-        region_type,
-        number_of_lines=0
+        region_type
     ):
 
         Flowable.__init__(self)
 
-
         # =================================================
-        # QUESTION INFORMATION
+        # QUESTION INFO
         # =================================================
 
         self.question_id = question_id
-
         self.question_text = question_text
-
         self.section = section
-
         self.max_marks = max_marks
 
-
         # =================================================
-        # REGION INFORMATION
+        # REGION INFO
         # =================================================
 
         self.region_height = height
-
         self.region_width = 0
-
         self.region_type = region_type
 
-        self.number_of_lines = number_of_lines
-
-
         # =================================================
-        # METADATA LIST
+        # METADATA
         # =================================================
 
         self.questions_metadata = questions_metadata
 
-
     # =====================================================
-    # WRAP
+    # REPORTLAB LAYOUT
     # =====================================================
 
-    def wrap(
-        self,
-        available_width,
-        available_height
-    ):
+    def wrap(self, available_width, available_height):
 
         self.region_width = available_width
 
-        return (
-            available_width,
-            self.region_height
-        )
-
+        return available_width, self.region_height
 
     # =====================================================
-    # DRAW
+    # DRAW ANSWER BOX
     # =====================================================
 
     def draw(self):
 
+        self.canv.setStrokeColor(colors.black)
+        self.canv.setLineWidth(1)
 
-        # =================================================
-        # MULTIPLE CHOICE
-        # =================================================
-
-        if self.region_type == "mcq":
-
-            self.canv.setFont(
-                "Helvetica",
-                10
-            )
-
-            self.canv.drawString(
-                0,
-                self.region_height - 10,
-                "Answer: ________________________________"
-            )
-
-            return
-
-
-        # =================================================
-        # WRITTEN ANSWER
-        # =================================================
-
-        if self.region_type == "written":
-
-            line_spacing = (
-                self.region_height /
-                self.number_of_lines
-            )
-
-
-            for index in range(
-                self.number_of_lines
-            ):
-
-                y = (
-                    self.region_height
-                    - (index + 1) * line_spacing
-                    + 3
-                )
-
-
-                self.canv.setStrokeColor(
-                    colors.grey
-                )
-
-
-                self.canv.setLineWidth(
-                    0.5
-                )
-
-
-                self.canv.line(
-                    0,
-                    y,
-                    self.region_width,
-                    y
-                )
-
+        self.canv.rect(
+            0,
+            0,
+            self.region_width,
+            self.region_height,
+            stroke=1,
+            fill=0
+        )
 
     # =====================================================
-    # DRAW ON
-    # =====================================================
-    #
-    # This is where ReportLab gives us the REAL position
-    # of the Flowable.
-    #
+    # SAVE REAL PDF COORDINATES
     # =====================================================
 
-    def drawOn(
-        self,
-        canv,
-        x,
-        y,
-        _sW=0
-    ):
-
-
-        # =================================================
-        # CONTEXT REGION PADDING
-        # =================================================
-        #
-        # We intentionally make this larger than the
-        # answer region.
-        #
-        # The eventual OCR crop can therefore contain:
-        #
-        # - question text
-        # - answer text
-        # - handwriting
-        # - answer lines
-        # - some surrounding whitespace
-        #
-        # This is intentional.
-        #
-        # =================================================
+    def drawOn(self, canv, x, y, _sW=0):
 
         padding_left = 10
-
         padding_right = 10
-
         padding_bottom = 10
-
         padding_top = 60
 
-
-        # =================================================
-        # CONTEXT X
-        # =================================================
-
-        context_x = max(
-            0,
-            x - padding_left
-        )
-
-
-        # =================================================
-        # CONTEXT Y
-        # =================================================
-
-        context_y = max(
-            0,
-            y - padding_bottom
-        )
-
-
-        # =================================================
-        # CONTEXT WIDTH
-        # =================================================
+        context_x = max(0, x - padding_left)
+        context_y = max(0, y - padding_bottom)
 
         context_width = (
             self.region_width
@@ -373,67 +247,19 @@ class AnswerRegionFlowable(Flowable):
             + padding_right
         )
 
-
-        # =================================================
-        # CONTEXT HEIGHT
-        # =================================================
-
         context_height = (
             self.region_height
             + padding_bottom
             + padding_top
         )
 
-
-        # =================================================
-        # PAGE BOUNDARY
-        # =================================================
-
         page_width, page_height = A4
 
+        if context_x + context_width > page_width:
+            context_width = page_width - context_x
 
-        # Don't allow the context region to extend beyond
-        # the right side of the page.
-
-        if (
-            context_x
-            + context_width
-            > page_width
-        ):
-
-            context_width = (
-                page_width
-                - context_x
-            )
-
-
-        # Don't allow the context region to extend beyond
-        # the top of the page.
-
-        if (
-            context_y
-            + context_height
-            > page_height
-        ):
-
-            context_height = (
-                page_height
-                - context_y
-            )
-
-
-        # =================================================
-        # STORE METADATA
-        # =================================================
-        #
-        # IMPORTANT:
-        #
-        # This happens during PDF generation.
-        #
-        # x/y/page are therefore the actual values selected
-        # by ReportLab.
-        #
-        # =================================================
+        if context_y + context_height > page_height:
+            context_height = page_height - context_y
 
         self.questions_metadata.append({
 
@@ -449,30 +275,16 @@ class AnswerRegionFlowable(Flowable):
 
             "max_marks": self.max_marks,
 
-
-            # =============================================
-            # ACTUAL ANSWER REGION
-            # =============================================
-
             "answer_region": {
 
                 "x": float(x),
 
                 "y": float(y),
 
-                "width": float(
-                    self.region_width
-                ),
+                "width": float(self.region_width),
 
-                "height": float(
-                    self.region_height
-                )
+                "height": float(self.region_height)
             },
-
-
-            # =============================================
-            # EXPANDED CONTEXT REGION
-            # =============================================
 
             "context_region": {
 
@@ -480,28 +292,14 @@ class AnswerRegionFlowable(Flowable):
 
                 "y": float(context_y),
 
-                "width": float(
-                    context_width
-                ),
+                "width": float(context_width),
 
-                "height": float(
-                    context_height
-                )
+                "height": float(context_height)
             }
+
         })
 
-
-        # =================================================
-        # ACTUALLY DRAW THE FLOWABLE
-        # =================================================
-
-        Flowable.drawOn(
-            self,
-            canv,
-            x,
-            y,
-            _sW
-        )
+        Flowable.drawOn(self, canv, x, y, _sW)
 
 
 # =========================================================
@@ -516,10 +314,10 @@ async def download_worksheet(
     chapter_id: int,
 
     db: DBSession = Depends(get_db)
+
 ):
 
     try:
-
 
         # =================================================
         # GET WORKSHEET
@@ -642,8 +440,8 @@ async def download_worksheet(
         #
         # This begins empty.
         #
-        # It will be populated by AnswerRegionFlowable
-        # during doc.build().
+        # AnswerRegionFlowable will populate it during
+        # doc.build() with the REAL page coordinates.
         #
         # =================================================
 
@@ -889,16 +687,55 @@ async def download_worksheet(
 
 
             # =================================================
-            # MULTIPLE CHOICE
+            # DETERMINE QUESTION TYPE
+            # =================================================
+            #
+            # For now:
+            #
+            # options present
+            #       -> MCQ
+            #
+            # 1 mark
+            #       -> fill blank / very short
+            #
+            # 2-3 marks
+            #       -> short answer
+            #
+            # 4+ marks
+            #       -> long answer
+            #
+            # We will refine this classification and sizing
+            # later.
+            #
             # =================================================
 
             if options:
+
+                question_type = "mcq"
+
+            elif max_marks == 1:
+
+                question_type = "fill_blank"
+
+            elif max_marks <= 3:
+
+                question_type = "short_answer"
+
+            else:
+
+                question_type = "long_answer"
+
+
+            # =================================================
+            # MCQ OPTIONS
+            # =================================================
+
+            if question_type == "mcq":
 
 
                 for index, option in enumerate(
                     options
                 ):
-
 
                     letter = chr(
                         ord("A") + index
@@ -922,9 +759,31 @@ async def download_worksheet(
 
                         Spacer(
                             1,
-                            0.06 * cm
+                            0.08 * cm
                         )
                     )
+
+
+                # =============================================
+                # ANSWER LABEL
+                # =============================================
+
+                story.append(
+
+                    Spacer(
+                        1,
+                        0.08 * cm
+                    )
+                )
+
+
+                story.append(
+
+                    Paragraph(
+                        "<b>Your Answer</b>",
+                        option_style
+                    )
+                )
 
 
                 story.append(
@@ -936,109 +795,89 @@ async def download_worksheet(
                 )
 
 
-                # =========================================
-                # MCQ ANSWER REGION
-                # =========================================
-
-                answer_flowable = AnswerRegionFlowable(
-
-                    question_id=question_id,
-
-                    question_text=question_text,
-
-                    section=section,
-
-                    max_marks=max_marks,
-
-                    height=18,
-
-                    questions_metadata=(
-                        layout_metadata["questions"]
-                    ),
-
-                    region_type="mcq"
-                )
-
-
-                story.append(
-                    answer_flowable
-                )
-
-
             # =================================================
-            # WRITTEN ANSWER
+            # NON-MCQ ANSWER LABEL
             # =================================================
 
             else:
 
+                story.append(
 
-                # =========================================
-                # NUMBER OF ANSWER LINES
-                # =========================================
-
-                if max_marks <= 1:
-
-                    number_of_lines = 2
-
-                elif max_marks == 2:
-
-                    number_of_lines = 4
-
-                elif max_marks == 3:
-
-                    number_of_lines = 6
-
-                elif max_marks == 4:
-
-                    number_of_lines = 8
-
-                else:
-
-                    number_of_lines = 10
-
-
-                # =========================================
-                # LINE SPACING
-                # =========================================
-
-                line_spacing = 20
-
-
-                answer_height = (
-                    number_of_lines
-                    * line_spacing
-                )
-
-
-                # =========================================
-                # WRITTEN ANSWER REGION
-                # =========================================
-
-                answer_flowable = AnswerRegionFlowable(
-
-                    question_id=question_id,
-
-                    question_text=question_text,
-
-                    section=section,
-
-                    max_marks=max_marks,
-
-                    height=answer_height,
-
-                    questions_metadata=(
-                        layout_metadata["questions"]
-                    ),
-
-                    region_type="written",
-
-                    number_of_lines=number_of_lines
+                    Paragraph(
+                        "<b>Your Answer</b>",
+                        option_style
+                    )
                 )
 
 
                 story.append(
-                    answer_flowable
+
+                    Spacer(
+                        1,
+                        0.08 * cm
+                    )
                 )
+
+
+            # =================================================
+            # ANSWER BOX SIZE
+            # =================================================
+            #
+            # These are intentionally temporary.
+            #
+            # We will tune these later based on the actual
+            # expected answer length.
+            #
+            # =================================================
+
+            if question_type == "mcq":
+
+                answer_box_height = 40
+
+
+            elif question_type == "fill_blank":
+
+                answer_box_height = 40
+
+
+            elif question_type == "short_answer":
+
+                answer_box_height = 90
+
+
+            else:
+
+                answer_box_height = 180
+
+
+            # =================================================
+            # ANSWER BOX
+            # =================================================
+
+            answer_flowable = AnswerRegionFlowable(
+
+                question_id=question_id,
+
+                question_text=question_text,
+
+                section=section,
+
+                max_marks=max_marks,
+
+                height=answer_box_height,
+
+                questions_metadata=(
+                    layout_metadata["questions"]
+                ),
+
+                region_type=question_type
+            )
+
+
+            story.append(
+
+                answer_flowable
+            )
 
 
             # =================================================
@@ -1049,7 +888,7 @@ async def download_worksheet(
 
                 Spacer(
                     1,
-                    0.25 * cm
+                    0.30 * cm
                 )
             )
 
@@ -1058,17 +897,15 @@ async def download_worksheet(
         # BUILD PDF
         # =================================================
         #
-        # THIS MUST HAPPEN BEFORE THE DATABASE COMMIT.
+        # ReportLab now performs the actual layout.
         #
-        # ReportLab now determines the actual:
+        # AnswerRegionFlowable.drawOn() captures:
         #
         #     page
         #     x
         #     y
         #     width
         #     height
-        #
-        # AnswerRegionFlowable.drawOn() records them.
         #
         # =================================================
 
@@ -1083,26 +920,11 @@ async def download_worksheet(
 
 
         # =================================================
-        # PDF IS NOW COMPLETE
-        # =================================================
-        #
-        # layout_metadata now contains the actual positions
-        # generated during PDF layout.
-        #
-        # =================================================
-
-
-        # =================================================
         # SORT QUESTIONS
-        # =================================================
-        #
-        # This ensures the database JSON remains in
-        # question order even if ReportLab ever causes
-        # unusual Flowable ordering.
-        #
         # =================================================
 
         layout_metadata["questions"].sort(
+
             key=lambda item: item["question_id"]
         )
 
@@ -1112,6 +934,7 @@ async def download_worksheet(
         # =================================================
 
         content.worksheet_layout_json = (
+
             layout_metadata
         )
 

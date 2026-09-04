@@ -1,450 +1,157 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
 
-    checkTeacher();
+        loadResponses();
 
-    loadStudents();
-    loadClasses();
-
-});
-
-function getToken() {
-
-    return localStorage.getItem("access_token");
-
-}
-
-function checkTeacher() {
-
-    const token = getToken();
-
-    if (!token) {
-
-        window.location.href =
-            "/static/index.html";
-
-        return false;
+        /*
+        Give the teacher 5 seconds to actually
+        view the parent actions before marking
+        them as seen.
+        */
+        startSeenTimer();
 
     }
-
-    return true;
-
-}
-
-async function loadStudents() {
-
-    const token = getToken();
-
-    try {
-
-        const response = await fetch(
-            "/students",
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
-        );
-
-
-        if (!response.ok) {
-
-            console.error(
-                "Failed to load students:",
-                await response.text()
-            );
-
-            return;
-
-        }
-
-
-        const students =
-            await response.json();
-
-
-        const select =
-            document.getElementById(
-                "studentSelect"
-            );
-
-
-        select.innerHTML = `
-            <option value="">
-                -- Select Student --
-            </option>
-        `;
-
-
-        students.forEach(student => {
-
-            const option =
-                document.createElement("option");
-
-
-            option.value =
-                student.id;
-
-
-            option.textContent =
-                `${student.full_name} (Roll ${student.roll_no})`;
-
-
-            select.appendChild(option);
-
-        });
-
-    }
-
-    catch (error) {
-
-        console.error(
-            "Error loading students:",
-            error
-        );
-
-    }
-
-}
-
-
-async function loadClasses() {
-
-    const token = getToken();
-
-    try {
-
-        const response = await fetch(
-            "/classes",
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
-        );
-
-
-        if (!response.ok) {
-
-            console.error(
-                "Failed to load classes:",
-                await response.text()
-            );
-
-            return;
-
-        }
-
-
-        const classes =
-            await response.json();
-
-
-        const select =
-            document.getElementById(
-                "classSelect"
-            );
-
-
-        select.innerHTML = `
-            <option value="">
-                -- Select Class --
-            </option>
-        `;
-
-
-        classes.forEach(classItem => {
-
-            const option =
-                document.createElement("option");
-
-
-            option.value =
-                classItem.id;
-
-
-            option.textContent =
-                classItem.class_name;
-
-
-            select.appendChild(option);
-
-        });
-
-    }
-
-    catch (error) {
-
-        console.error(
-            "Error loading classes:",
-            error
-        );
-
-    }
-
-}
+);
 
 
 /*
 ==================================================
-TARGET TOGGLE
+SEEN TIMER
 ==================================================
 */
 
-function toggleTarget() {
+let seenTimer = null;
+let responsesMarkedSeen = false;
 
-    const target =
-        document.querySelector(
-            'input[name="targetType"]:checked'
-        ).value;
 
+function startSeenTimer() {
 
-    const studentGroup =
-        document.getElementById(
-            "studentGroup"
-        );
+    seenTimer = setTimeout(
+        () => {
 
+            markResponsesSeen();
 
-    const classGroup =
-        document.getElementById(
-            "classGroup"
-        );
-
-
-    if (target === "student") {
-
-        studentGroup.classList.remove(
-            "hidden"
-        );
-
-        classGroup.classList.add(
-            "hidden"
-        );
-
-    }
-
-    else {
-
-        studentGroup.classList.add(
-            "hidden"
-        );
-
-        classGroup.classList.remove(
-            "hidden"
-        );
-
-    }
-
-}
-
-
-/*
-==================================================
-SUBMIT PERMISSION
-==================================================
-*/
-
-async function submitPermission() {
-
-    const token = getToken();
-
-    if (!token) {
-
-        window.location.href =
-            "/static/index.html";
-
-        return;
-
-    }
-
-
-    const target =
-        document.querySelector(
-            'input[name="targetType"]:checked'
-        ).value;
-
-
-    const content =
-        document.getElementById(
-            "permissionContent"
-        ).value.trim();
-
-
-    const expiry =
-        document.getElementById(
-            "expiryDate"
-        ).value;
-
-
-    const studentSelect =
-        document.getElementById(
-            "studentSelect"
-        );
-
-
-    const classSelect =
-        document.getElementById(
-            "classSelect"
-        );
-
-
-    /*
-    ------------------------------
-    BASIC VALIDATION
-    ------------------------------
-    */
-
-    if (!content) {
-
-        showStatus(
-            "Please enter the permission details.",
-            true
-        );
-
-        return;
-
-    }
-
-
-    if (!expiry) {
-
-        showStatus(
-            "Please select an expiry date.",
-            true
-        );
-
-        return;
-
-    }
-
-
-    /*
-    ------------------------------
-    BUILD REQUEST
-    ------------------------------
-    */
-
-    let studentId = null;
-    let classId = null;
-    let forClass = false;
-
-
-    if (target === "student") {
-
-        studentId =
-            studentSelect.value;
-
-
-        if (!studentId) {
-
-            showStatus(
-                "Please select a student.",
-                true
-            );
-
-            return;
-
-        }
-
-    }
-
-
-    if (target === "class") {
-
-        forClass = true;
-
-        classId =
-            classSelect.value;
-
-
-        if (!classId) {
-
-            showStatus(
-                "Please select a class.",
-                true
-            );
-
-            return;
-
-        }
-
-    }
-
-
-    /*
-    ------------------------------
-    REQUEST BODY
-    ------------------------------
-    */
-
-    const requestBody = {
-
-        target_student:
-            studentId
-                ? Number(studentId)
-                : null,
-
-        content: content,
-
-        for_class:
-            forClass,
-
-        which_class:
-            classId
-                ? Number(classId)
-                : null,
-
-        expiry:
-            expiry
-
-    };
-
-
-    console.log(
-        "PERMISSION REQUEST BODY:",
-        requestBody
+        },
+        5000
     );
 
+}
 
-    /*
-    ------------------------------
-    SEND
-    ------------------------------
-    */
 
-    const submitButton =
-        document.getElementById(
-            "submitBtn"
+/*
+==================================================
+MARK RESPONSES AS SEEN
+==================================================
+*/
+
+async function markResponsesSeen() {
+
+    if (responsesMarkedSeen) {
+        return;
+    }
+
+    const token =
+        localStorage.getItem(
+            "access_token"
         );
 
 
-    submitButton.disabled = true;
-
-    submitButton.innerText =
-        "Sending...";
+    if (!token) {
+        return;
+    }
 
 
     try {
 
-        const response = await fetch(
-            "/permission-slips",
-            {
-                method: "POST",
+        const response =
+            await fetch(
+                "/teacher/dashboard/actions/mark-seen",
+                {
+                    method: "POST",
 
-                headers: {
+                    headers: {
+                        Authorization:
+                            `Bearer ${token}`
+                    }
+                }
+            );
 
-                    "Content-Type":
-                        "application/json",
 
-                    Authorization:
-                        `Bearer ${token}`
+        if (!response.ok) {
 
-                },
+            console.error(
+                "Failed to mark parent responses as seen:",
+                await response.text()
+            );
 
-                body:
-                    JSON.stringify(requestBody)
+            return;
 
-            }
+        }
+
+
+        responsesMarkedSeen = true;
+
+        console.log(
+            "Parent responses marked as seen."
         );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Failed to mark parent responses as seen:",
+            error
+        );
+
+    }
+
+}
+
+
+/*
+==================================================
+LOAD RESPONSES
+==================================================
+*/
+
+async function loadResponses() {
+
+    const token =
+        localStorage.getItem(
+            "access_token"
+        );
+
+
+    if (!token) {
+
+        window.location.href =
+            "/";
+
+        return;
+
+    }
+
+
+    const container =
+        document.getElementById(
+            "responsesContainer"
+        );
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/teacher/dashboard/actions",
+                {
+                    headers: {
+                        Authorization:
+                            `Bearer ${token}`
+                    }
+                }
+            );
 
 
         if (!response.ok) {
@@ -452,18 +159,21 @@ async function submitPermission() {
             const error =
                 await response.text();
 
+            console.error(error);
 
-            console.error(
-                "Permission error:",
-                error
-            );
+            container.innerHTML = `
+                <div class="error-state">
 
+                    <h3>
+                        Unable to load responses
+                    </h3>
 
-            showStatus(
-                "Failed to send permission slip.",
-                true
-            );
+                    <p>
+                        Please try again later.
+                    </p>
 
+                </div>
+            `;
 
             return;
 
@@ -475,60 +185,36 @@ async function submitPermission() {
 
 
         console.log(
-            "PERMISSION RESPONSE:",
+            "PARENT RESPONSES:",
             data
         );
 
 
-        showStatus(
-            "Permission slip sent successfully.",
-            false
-        );
-
-
-        /*
-        Clear form
-        */
-
-        document.getElementById(
-            "permissionContent"
-        ).value = "";
-
-
-        document.getElementById(
-            "expiryDate"
-        ).value = "";
-
-
-        studentSelect.value = "";
-
-        classSelect.value = "";
-
+        renderResponses(data);
 
     }
 
     catch (error) {
 
         console.error(
-            "Permission request failed:",
+            "Failed to load parent responses:",
             error
         );
 
 
-        showStatus(
-            "Something went wrong while sending the permission slip.",
-            true
-        );
+        container.innerHTML = `
+            <div class="error-state">
 
-    }
+                <h3>
+                    Something went wrong
+                </h3>
 
-    finally {
+                <p>
+                    Unable to load parent responses.
+                </p>
 
-        submitButton.disabled =
-            false;
-
-        submitButton.innerText =
-            "Send Permission Slip";
+            </div>
+        `;
 
     }
 
@@ -537,43 +223,300 @@ async function submitPermission() {
 
 /*
 ==================================================
-STATUS MESSAGE
+RENDER RESPONSES
 ==================================================
 */
 
-function showStatus(message, isError) {
+function renderResponses(responses) {
 
-    const status =
+    const container =
         document.getElementById(
-            "statusMessage"
+            "responsesContainer"
         );
 
 
-    status.textContent =
-        message;
+    const count =
+        document.getElementById(
+            "responseCount"
+        );
 
 
-    status.classList.remove(
-        "error",
-        "success"
+    count.textContent =
+        responses.length;
+
+
+    container.innerHTML = "";
+
+
+    if (responses.length === 0) {
+
+        container.innerHTML = `
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    ✓
+                </div>
+
+                <h3>
+                    You are all set
+                </h3>
+
+                <p>
+                    For previous slip responses,
+                    click the button on the top right.
+                </p>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    /*
+    Newest response first
+    */
+
+    responses.sort(
+        (a, b) =>
+            new Date(b.created_at) -
+            new Date(a.created_at)
     );
 
 
-    if (isError) {
+    responses.forEach(
+        response => {
 
-        status.classList.add(
-            "error"
-        );
+            container.innerHTML +=
+                createResponseCard(
+                    response
+                );
+
+        }
+    );
+
+}
+
+
+/*
+==================================================
+CREATE RESPONSE CARD
+==================================================
+*/
+
+function createResponseCard(response) {
+
+    const decision =
+        (response.response || "")
+            .trim()
+            .toLowerCase();
+
+    let decisionClass = "waiting";
+
+    let decisionLabel =
+        response.response ||
+        "Waiting for response";
+
+
+    if (
+        decision === "approved" ||
+        decision === "approve"
+    ) {
+
+        decisionClass = "approved";
+        decisionLabel = "APPROVED";
 
     }
 
-    else {
+    else if (
+        decision === "disapproved" ||
+        decision === "disapprove"
+    ) {
 
-        status.classList.add(
-            "success"
-        );
+        decisionClass = "disapproved";
+        decisionLabel = "DISAPPROVED";
 
     }
+
+
+    return `
+
+        <div class="response-card">
+
+            <div class="response-header">
+
+                <div class="student-info">
+
+                    <div class="student-avatar">
+
+                        ${getInitial(
+                            response.student_name
+                        )}
+
+                    </div>
+
+
+                    <div>
+
+                        <h3>
+
+                            ${escapeHtml(
+                                response.student_name
+                            )}
+
+                        </h3>
+
+                        <span>
+                            Permission Slip
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="
+                        decision-badge
+                        ${decisionClass}
+                    "
+                >
+
+                    ${escapeHtml(
+                        decisionLabel
+                    )}
+
+                </div>
+
+            </div>
+
+
+            <div class="permission-content">
+
+                <div class="label">
+                    Permission Slip
+                </div>
+
+                <p>
+
+                    ${escapeHtml(
+                        response.content
+                    )}
+
+                </p>
+
+            </div>
+
+
+            <div class="response-footer">
+
+                <span>
+
+                    Responded
+                    ${formatDate(
+                        response.created_at
+                    )}
+
+                </span>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+/*
+==================================================
+INITIAL
+==================================================
+*/
+
+function getInitial(name) {
+
+    if (!name) {
+
+        return "?";
+
+    }
+
+
+    return name
+        .trim()
+        .charAt(0)
+        .toUpperCase();
+
+}
+
+
+/*
+==================================================
+DATE
+==================================================
+*/
+
+function formatDate(value) {
+
+    if (!value) {
+
+        return "—";
+
+    }
+
+
+    const date =
+        new Date(value);
+
+
+    if (
+        Number.isNaN(
+            date.getTime()
+        )
+    ) {
+
+        return value;
+
+    }
+
+
+    return date.toLocaleString(
+        undefined,
+        {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+        }
+    );
+
+}
+
+
+/*
+==================================================
+ESCAPE HTML
+==================================================
+*/
+
+function escapeHtml(value) {
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+
+    div.textContent =
+        value ?? "";
+
+
+    return div.innerHTML;
 
 }
 
@@ -586,7 +529,20 @@ BACK
 
 function goBack() {
 
-    window.location.href =
-        "/static/teacher_dashboard.html";
+    /*
+    Stop the timer if the teacher leaves
+    before the 5-second threshold.
+    */
+
+    if (seenTimer) {
+
+        clearTimeout(
+            seenTimer
+        );
+
+    }
+
+
+    window.history.back();
 
 }
