@@ -46,6 +46,11 @@ class Student(Base):
         back_populates="student"
     )
 
+    user_student = relationship(
+        "Users",
+        back_populates="student"
+    )
+
 #parent table model
 class Parent(Base):
     __tablename__ = "parents"
@@ -63,6 +68,11 @@ class Parent(Base):
 
     permission_responses = relationship(
         "PermissionResp",
+        back_populates="parent"
+    )
+
+    user_parent = relationship(
+        "Users",
         back_populates="parent"
     )
 
@@ -135,6 +145,11 @@ class Teacher(Base):
 
     permission_boards = relationship(
         "PermissionBoard",
+        back_populates="teacher"
+    )
+
+    user_teacher = relationship(
+        "Users",
         back_populates="teacher"
     )
 
@@ -494,4 +509,63 @@ class PermissionResp(Base):
     parent = relationship(
         "Parent",
         back_populates="permission_responses"
+    )
+
+class Users(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    role: Mapped[str] = mapped_column(String)
+    student_id: Mapped[int] = mapped_column(
+        Integer, 
+        ForeignKey("students.id"),
+        nullable=True
+    )
+
+    teacher_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("teachers.id"),
+        nullable=True
+    )
+
+    parent_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("parents.id"),
+        nullable=True
+    )
+
+    student = relationship(
+        "Student",
+        back_populates="user_student"
+    )
+
+    parent = relationship(
+        "Parent",
+        back_populates="user_parent"
+    )
+
+    teacher = relationship(
+        "Teacher",
+        back_populates="user_teacher"
+    )
+
+    notifications = relationship(
+        "Users",
+        back_populates="recipient"
+    )
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    recipient_type: Mapped[str] = mapped_column(String)
+    recipient_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"))
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    recipient = relationship(
+        "Users",
+        back_populates="notifications"
     )
