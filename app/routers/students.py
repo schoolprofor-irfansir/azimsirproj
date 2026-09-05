@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from app.schemas import StudentResponse, CreateStudentRequest, UpdateStudentRequest
 from typing import List
 from app.database import Session
-from app.models import Student, Parent, ParentStudent
+from app.models import Student, Parent, ParentStudent, Users
 from passlib.context import CryptContext
 
 pwd_context = CryptContext(
@@ -57,8 +57,18 @@ async def create_student(
             class_id=class_id
         )
 
+
+
         db.add(new_student)
+        db.commit()
         db.flush()
+
+        new_user = Users(
+            role = "STUDENT",
+            student_id = new_student.id
+        )
+
+        db.add(new_user)
 
         paren = (
             db.query(Parent)
@@ -93,10 +103,17 @@ async def create_student(
             )
 
             db.add(new_parent_link)
-        
-        
-        db.commit()
+            db.commit()
 
+            new_parent_user = Users(
+                role="PARENT",
+                parent_id=new_parent.id
+            )
+
+            db.add(new_parent_user)
+            
+        db.commit()
+        
         return {
             "message":"student created succesfully"
         }
@@ -118,6 +135,44 @@ async def delete_student(student_id: int):
             return {
                 "message":"student dont exist"
             }
+
+        user = (
+            db.query(Users)
+            .filter(Users.student_id==student_id)
+            .first()
+        )
+
+        db.delete(user)
+
+        parent_student_relo = (
+            db.query(ParentStudent)
+            .filter(
+                ParentStudent.student_id == student_id
+            )
+            .first()
+        )
+
+        parent_id = parent_student_relo.parent_id
+
+        db.delete(parent_student_relo)
+        db.commit()
+
+        check_parent = (
+            db.query(ParentStudent)
+            .filter(ParentStudent.parent_id==parent_id)
+            .all()
+        )
+
+        if not check_parent:
+            parent = (
+                db.query(Parent)
+                .filter(Parent.id==parent_id)
+                .first()
+            )
+
+            db.delete(db.query(Users).filter(Users.parent_id==parent_id).first())
+            db.delete(parent)
+            db.commit()
 
         db.delete(student)
         db.commit()

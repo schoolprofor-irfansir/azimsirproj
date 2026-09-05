@@ -550,7 +550,7 @@ class Users(Base):
     )
 
     notifications = relationship(
-        "Users",
+        "Notification",
         back_populates="recipient"
     )
 

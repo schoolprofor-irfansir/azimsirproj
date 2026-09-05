@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Depends
 from app.auth.jwt_handler import get_current_teacher
 from app.database import Session
-from app.models import Teacher, SubjectClass
+from app.models import Teacher, SubjectClass, Users
 from app.schemas import TeacherResponse, CreateTeacherRequest
 from passlib.context import CryptContext
 
@@ -64,7 +64,16 @@ async def create_teacher(data: CreateTeacherRequest):
 
         db.add(new_teacher)
         db.commit()
+
         db.refresh(new_teacher)
+
+        new_teacher_user = Users(
+            role = "TEACHER",
+            teacher_id = new_teacher.id
+        )
+
+        db.add(new_teacher_user)
+        db.commit()
 
         for assignment in data.assignments:
             subject_class = (
@@ -104,7 +113,14 @@ async def delete_teacher(teacher_id: int):
 
         for assignment in teach.assignments:
             assignment.teacher_id = None
-        
+
+        teacher_user = (
+            db.query(Users)
+            .filter(Users.teacher_id == teach.id)
+            .first()
+        )
+
+        db.delete(teacher_user)
         db.delete(teach)
         db.commit()
         return {

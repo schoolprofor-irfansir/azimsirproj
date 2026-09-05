@@ -1,4 +1,4 @@
-from .models import Admin
+from .models import Admin, Users
 from .database import Session
 from passlib.context import CryptContext
 
@@ -19,6 +19,12 @@ adm = Admin(
     hashed_pass=hashed
 )
 
+user = Users(
+    role="ADMIN"
+)
+
+
 db.add(adm)
+db.add(user)
 db.commit()
 db.close()
