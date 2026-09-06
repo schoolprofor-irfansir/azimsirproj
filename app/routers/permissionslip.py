@@ -4,6 +4,7 @@ from app.database import DBSession, get_db
 from app.schemas import SlipPost, ParentPermissionSchema, slipResponses, ParentSlipResponse, TeacherSlips
 from app.auth.jwt_handler import get_current_teacher, get_current_parent
 from datetime import datetime
+from app.services.notifications import create_notification
 
 router = APIRouter()
 
@@ -26,8 +27,6 @@ async def post_slip(
         db.commit()
         db.refresh(slip)
 
-
-
         students = (
             db.query(Student)
             .filter(Student.class_id == data.which_class)
@@ -35,12 +34,22 @@ async def post_slip(
         )
         
         for student in students:
+            parent_user_for_class = student.parents[0].parent.user_parent
             submission = PermissionBoard(
                 teacher_id = current_teacher.id,
                 target_stud = student.id,
                 content = data.content,
                 permission_slip_id = slip.id,
-                expiry = data.expiry
+                expiry = data.expiry,
+                user_id = parent_user_for_class[0].id
+            )
+
+            create_notification(
+                db=db,
+                user_id=submission.user_id,
+                passed_title="PERMISSION SLIP",
+                passed_message=data.content,
+                passed_type="PERMISSION SLIP"
             )
 
             db.add(submission)
@@ -56,12 +65,35 @@ async def post_slip(
         db.add(slip)
         db.commit()
 
+        student = (
+            db.query(Student)
+            .filter(Student.id==data.target_student)
+            .first()
+        )
+
+        if not student:
+            raise HTTPException(
+                status_code=404,
+                detail="Student not found"
+            )
+
+        parent_user = student.parents[0].parent.user_parent
+
         submission = PermissionBoard(
             target_stud = data.target_student,
+            user_id = parent_user[0].id,
             content = data.content,
             teacher_id = current_teacher.id,
             permission_slip_id = slip.id,
             expiry = data.expiry
+        )
+
+        create_notification(
+            db=db,
+            user_id=submission.user_id,
+            passed_title="PERMISSION_SLIP",
+            passed_message=data.content,
+            passed_type="PERMISSION SLIP"
         )
 
         db.add(submission)

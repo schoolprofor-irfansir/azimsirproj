@@ -469,6 +469,15 @@ class PermissionBoard(Base):
         nullable=True
     )
 
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id")
+    )
+
+    user = relationship(
+        "Users",
+        back_populates="permissionslip"
+    )
+
     permission_slip = relationship(
         "PermissionSlip",
         back_populates="boards"
@@ -554,12 +563,17 @@ class Users(Base):
         back_populates="recipient"
     )
 
+    permissionslip = relationship(
+        "PermissionBoard",
+        back_populates="user"
+    )
+
 class Notification(Base):
     __tablename__ = "notifications"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    recipient_type: Mapped[str] = mapped_column(String)
     recipient_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"))
+    type: Mapped[String] = mapped_column(String)
     title: Mapped[str] = mapped_column(String, nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
