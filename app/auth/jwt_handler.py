@@ -3,7 +3,6 @@ from jose import jwt, JWTError
 from fastapi import Depends, HTTPException, status
 from dotenv import load_dotenv
 import os
-from sqlalchemy.orm import joinedload
 from typing import Dict
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session as DBSession
@@ -15,7 +14,7 @@ load_dotenv()
 KEY = os.getenv("SECRET_KEY")
 
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+ACCESS_TOKEN_EXPIRE_MINUTES = 1440
 
 def create_access_token(data: Dict):
 
@@ -59,8 +58,6 @@ def get_current_user(
             algorithms=[ALGORITHM]
         )
 
-        print(payload)
-
         user_id = payload.get("id")
         role = payload.get("role")
 
@@ -72,7 +69,6 @@ def get_current_user(
                 .first()
             )
 
-            teacher.assignments
             if not teacher:
                 raise credentials_exception
             return teacher

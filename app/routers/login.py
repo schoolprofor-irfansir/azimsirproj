@@ -20,7 +20,7 @@ async def login(data: LoginRequest, db: DBSession = Depends(get_db)):
         admin = db.query(Admin).filter(Admin.name == data.username).first()
         if not admin:
             return {
-                "message":"admin doesnt exist"
+                "message":"Invalid username or password"
             }
         passcheck = pwd_context.verify(
             data.password,
@@ -28,7 +28,7 @@ async def login(data: LoginRequest, db: DBSession = Depends(get_db)):
         )
         if not passcheck:
             return {
-                "message":"wrong pass"
+                "message":"Invalid username or password"
             }
         token = create_access_token(
             {
@@ -46,7 +46,7 @@ async def login(data: LoginRequest, db: DBSession = Depends(get_db)):
         teacher = db.query(Teacher).filter(Teacher.username==data.username).first()
         if not teacher:
             return {
-                "message":"teacher doesnt exist"
+                "message":"Invalid username or password"
             }
         passcheck = pwd_context.verify(
             data.password,
@@ -54,7 +54,7 @@ async def login(data: LoginRequest, db: DBSession = Depends(get_db)):
         )
         if not passcheck:
             return {
-                "message":"wrong pass"
+                "message":"Invalid username or password"
             }
         token = create_access_token(
             {
@@ -72,7 +72,7 @@ async def login(data: LoginRequest, db: DBSession = Depends(get_db)):
         student = db.query(Student).filter(Student.username==data.username).first()
         if not student:
             return {
-                "message":"invalid username"
+                "message":"Invalid username or password"
             }
         passchk = pwd_context.verify(
             data.password,
@@ -80,7 +80,7 @@ async def login(data: LoginRequest, db: DBSession = Depends(get_db)):
         )
         if not passchk:
             return {
-                "message":"wrong pass"
+                "message":"Invalid username or password"
             }
         token = create_access_token(
             {
@@ -103,7 +103,7 @@ async def login(data: LoginRequest, db: DBSession = Depends(get_db)):
 
         if not parent:
             return {
-                "message":"invalid username"
+                "message":"Invalid username or password"
             }
 
         passcheck = pwd_context.verify(
@@ -112,7 +112,7 @@ async def login(data: LoginRequest, db: DBSession = Depends(get_db)):
         )
         if not passcheck:
             return {
-                "message":"incorrect password"
+                "message":"Invalid username or password"
             }
 
         token = create_access_token(
@@ -131,4 +131,3 @@ async def login(data: LoginRequest, db: DBSession = Depends(get_db)):
         return {
             "message":f"{data.role}s dont exist yet"
         }
-
