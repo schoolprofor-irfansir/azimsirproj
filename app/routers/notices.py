@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from app.schemas import NoticeResp, NoticeRequestSchema, CommentResp, NoticeRequestResponse, ParentNoticeResp, ParentRespPost
 from app.auth.jwt_handler import get_current_teacher, get_current_parent
 from app.database import DBSession, get_db
-from app.models import NoticeBoard, Teacher, SubjectClass, Student, NoticeRequest, NoticeResponse
+from app.models import NoticeBoard, ParentStudent, Teacher, SubjectClass, Student, NoticeRequest, NoticeResponse
 from datetime import datetime
 
 router = APIRouter()
@@ -83,6 +83,21 @@ async def publish_req(
         .filter(Teacher.id == current_teacher.id)
         .first()
     )
+
+    if teacher.role == "supervisor":
+        pass
+
+    else:
+        assignment = db.query(SubjectClass).filter(
+            SubjectClass.teacher_id==teacher.id,
+            SubjectClass.class_id == data.which_class
+        ).first()
+
+        if not assignment:
+            raise HTTPException(
+                status_code=403,
+                detail="unauthorized access denied."
+            )
 
     notice_request = NoticeRequest(
         requested_by=teacher.id,
@@ -176,6 +191,7 @@ async def publish_approval(
 @router.get("/parent/notices/{student_id}", response_model=list[ParentNoticeResp])
 async def parents_notice(
     student_id: int,
+    current_parent =  Depends(get_current_parent),
     db: DBSession = Depends(get_db)
 ):
     notices = (
@@ -184,9 +200,14 @@ async def parents_notice(
             Teacher,
             Teacher.id == NoticeBoard.published_by
         )
-        .filter(
-            NoticeBoard.target_student == student_id
+        .join(
+            ParentStudent,
+            ParentStudent.student_id == NoticeBoard.target_student
         )
+        .filter(
+            NoticeBoard.target_student == student_id,
+            ParentStudent.parent_id == current_parent.id
+        )   
         .all()
     )
 
@@ -209,7 +230,7 @@ async def parents_notice(
 async def submitcomment(
     data: ParentRespPost,
     db: DBSession = Depends(get_db),
-    current_parent = Depends(get_current_parent)
+    current_parent=Depends(get_current_parent)
 ):
     notice = (
         db.query(NoticeBoard)
@@ -217,9 +238,33 @@ async def submitcomment(
         .first()
     )
 
+    if not notice:
+        raise HTTPException(
+            status_code=404,
+            detail="Notice not found"
+        )
+
+    child = (
+        db.query(ParentStudent)
+        .filter(
+            ParentStudent.parent_id == current_parent.id,
+            ParentStudent.student_id == notice.target_student
+        )
+        .first()
+    )
+
+    if not child:
+        raise HTTPException(
+            status_code=403,
+            detail="You do not have access to this notice"
+        )
+
     check_resp = (
         db.query(NoticeResponse)
-        .filter(NoticeResponse.notice_id==notice.id)
+        .filter(
+            NoticeResponse.notice_id == notice.id,
+            NoticeResponse.parent_id == current_parent.id
+        )
         .first()
     )
 
@@ -228,7 +273,7 @@ async def submitcomment(
             status_code=400,
             detail="You have already commented"
         )
-    
+
     comment_obj = NoticeResponse(
         publisher_id=notice.published_by,
         notice_id=notice.id,

@@ -61,15 +61,9 @@ async function loadNotices() {
         );
 
 
-        if (data.role === "supervisor") {
 
-            showSupervisorView(data);
+        showTeacherView(data);
 
-        } else {
-
-            showTeacherView(data);
-
-        }
 
 
     } catch (error) {
@@ -90,59 +84,33 @@ async function loadNotices() {
 
 function showTeacherView(data) {
 
-    document.getElementById(
-        "pageSubtitle"
-    ).innerText =
-        "View and publish your notices.";
+    document.getElementById("pageSubtitle").innerText =
+        data.role === "supervisor"
+            ? "Publish notices to any class or student."
+            : "View and publish your notices.";
 
+    const raiseButton =
+        document.getElementById("raiseNoticeBtn");
 
-    document.getElementById(
-        "raiseNoticeBtn"
-    ).style.display = "block";
-
-
-    /*
-        We don't need the supervisor
-        request section for teachers.
-    */
+    if (raiseButton) {
+        raiseButton.style.display = "block";
+    }
 
     const requestsSection =
-        document.getElementById(
-            "requestsSection"
-        );
-
+        document.getElementById("requestsSection");
 
     if (requestsSection) {
-
-        requestsSection.style.display =
-            "none";
-
+        requestsSection.style.display = "none";
     }
-
-
-    /*
-        We also don't use the old
-        My Requests wording anymore.
-    */
 
     const myRequestsSection =
-        document.getElementById(
-            "myRequestsSection"
-        );
-
+        document.getElementById("myRequestsSection");
 
     if (myRequestsSection) {
-
-        myRequestsSection.style.display =
-            "block";
-
+        myRequestsSection.style.display = "block";
     }
 
-
-    renderMyRequests(
-        data.requests || []
-    );
-
+    renderMyRequests(data.requests || []);
 }
 
 

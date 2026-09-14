@@ -2,14 +2,40 @@ let allSubjects = [];
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-    const response = await fetch("/subjects");
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+        alert("You are not logged in.");
+        window.location.href = "/static/index.html";
+        return;
+    }
+
+    const response = await fetch("/subjects", {
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    if (response.status === 401 || response.status === 403) {
+        alert("Your session has expired or you are not authorized.");
+        localStorage.removeItem("access_token");
+        window.location.href = "/static/index.html";
+        return;
+    }
+
+    if (!response.ok) {
+        alert("Failed to load subjects.");
+        return;
+    }
+
     allSubjects = await response.json();
 
     loadClasses();
 
 });
 
-function subjectCheckboxes(){
+
+function subjectCheckboxes() {
 
     let html = "";
 
@@ -41,7 +67,34 @@ function subjectCheckboxes(){
 
 async function loadClasses() {
 
-    const response = await fetch("/classes");
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+        alert("You are not logged in.");
+        window.location.href = "/static/index.html";
+        return;
+    }
+
+    const response = await fetch("/classes", {
+
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+
+    });
+
+    if (response.status === 401 || response.status === 403) {
+        alert("Your session has expired or you are not authorized.");
+        localStorage.removeItem("access_token");
+        window.location.href = "/static/index.html";
+        return;
+    }
+
+    if (!response.ok) {
+        alert("Failed to load classes.");
+        return;
+    }
+
     const classes = await response.json();
 
     const content = document.getElementById("content");
@@ -69,6 +122,7 @@ async function loadClasses() {
         `;
 
         return;
+
     }
 
     let html = `
@@ -95,6 +149,7 @@ async function loadClasses() {
         `;
 
     });
+
 
     html += "</div>";
 
@@ -130,6 +185,14 @@ function showAddClassForm() {
 
 async function addClass() {
 
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+        alert("You are not logged in.");
+        window.location.href = "/static/index.html";
+        return;
+    }
+
     const className =
         document.getElementById("className").value;
 
@@ -155,7 +218,8 @@ async function addClass() {
         method: "POST",
 
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
         },
 
         body: JSON.stringify({
@@ -167,20 +231,26 @@ async function addClass() {
 
     });
 
+    if (response.status === 401 || response.status === 403) {
+
+        alert("Your session has expired or you are not authorized.");
+        localStorage.removeItem("access_token");
+        window.location.href = "/static/index.html";
+        return;
+
+    }
+
     if (response.ok) {
-
         loadClasses();
-
     }
     else {
 
         alert("Failed to create class");
 
     }
-
 }
 
-function openClass(id){
+function openClass(id) {
 
     window.location.href =
         `/static/show_students.html?class_id=${id}`;
