@@ -2,47 +2,322 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet" href="/static/css/student_dashboard.css">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-    <title>Student Dashboard</title>
+    <link
+        rel="stylesheet"
+        href="/static/css/student_dashboard.css"
+    >
+
+    <title>BrightLoop — Student Dashboard</title>
+
 </head>
 
 <body>
 
-    <header>
+<div class="app">
 
-        <h1>Student Dashboard</h1>
 
-        <button id="logoutBtn" onclick="logout()">
-            Logout
-        </button><br>
-        <h2 id="studentName"></h2>
-    </header>
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
 
-    <main>
+    <aside class="sidebar">
 
-        <div class="card" onclick="goToNotes()">
-            <h2>📚 Notes</h2>
-            <p>View chapter notes uploaded by your teacher.</p>
+        <div class="brand">
+
+            <div class="brand-mark">
+                B
+            </div>
+
+            <span>brightloop</span>
+
         </div>
 
-        <div class="card" onclick="goToWorksheets()">
-            <h2>📝 Worksheets</h2>
-            <p>Download AI-generated worksheets.</p>
+
+        <div class="sidebar-section">
+
+            <span class="sidebar-label">
+                LEARNING
+            </span>
+
+            <nav>
+
+                <button
+                    class="nav-item active"
+                    type="button"
+                >
+
+                    <span class="nav-icon">
+                        ◈
+                    </span>
+
+                    Dashboard
+
+                </button>
+
+            </nav>
+
         </div>
 
-        <div class="card" onclick="goToAssignments()">
-            <h2>📋 Assignments</h2>
-            <p>View worksheets assigned by your teachers.</p>
+
+        <div class="sidebar-bottom">
+
+            <button
+                id="logoutBtn"
+                class="logout-btn"
+                onclick="logout()"
+            >
+
+                <span class="logout-icon">
+                    ↪
+                </span>
+
+                Logout
+
+            </button>
+
         </div>
-        
+
+    </aside>
+
+
+    <!-- =========================
+         MAIN
+    ========================== -->
+
+    <main class="main">
+
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+
+            <div class="mobile-brand">
+
+                <div class="brand-mark">
+                    B
+                </div>
+
+                <span>brightloop</span>
+
+            </div>
+
+        </header>
+
+
+        <!-- CONTENT -->
+
+        <section class="content">
+
+
+            <!-- WELCOME -->
+
+            <div class="welcome">
+
+                <div>
+
+                    <span class="eyebrow">
+                        STUDENT DASHBOARD
+                    </span>
+
+                    <h1 id="studentName">
+                        Welcome
+                    </h1>
+
+                    <p>
+                        Continue your learning journey
+                        and keep making progress.
+                    </p>
+
+                </div>
+
+
+                <div class="welcome-decoration">
+
+                    <div class="decoration-circle"></div>
+
+                    <span>✦</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- LEARNING CARDS -->
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>
+                        Your learning
+                    </h2>
+
+                    <p>
+                        Access your study materials and assignments.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="cards">
+
+
+                <!-- NOTES -->
+
+                <div
+                    class="card"
+                    onclick="goToNotes()"
+                >
+
+                    <div class="card-top">
+
+                        <div class="card-icon notes-icon">
+                            ◫
+                        </div>
+
+                        <span class="card-arrow">
+                            →
+                        </span>
+
+                    </div>
+
+
+                    <div class="card-content">
+
+                        <h3>
+                            Notes
+                        </h3>
+
+                        <p>
+                            View chapter notes uploaded
+                            by your teachers.
+                        </p>
+
+                    </div>
+
+
+                    <div class="card-footer">
+
+                        <span>
+                            Study materials
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- WORKSHEETS -->
+
+                <div
+                    class="card"
+                    onclick="goToWorksheets()"
+                >
+
+                    <div class="card-top">
+
+                        <div class="card-icon worksheet-icon">
+                            □
+                        </div>
+
+                        <span class="card-arrow">
+                            →
+                        </span>
+
+                    </div>
+
+
+                    <div class="card-content">
+
+                        <h3>
+                            Worksheets
+                        </h3>
+
+                        <p>
+                            Practice with AI-generated
+                            worksheets for your subjects.
+                        </p>
+
+                    </div>
+
+
+                    <div class="card-footer">
+
+                        <span>
+                            Practice & revision
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ASSIGNMENTS -->
+
+                <div
+                    class="card"
+                    onclick="goToAssignments()"
+                >
+
+                    <div class="card-top">
+
+                        <div class="card-icon assignment-icon">
+                            ✓
+                        </div>
+
+                        <span class="card-arrow">
+                            →
+                        </span>
+
+                    </div>
+
+
+                    <div class="card-content">
+
+                        <h3>
+                            Assignments
+                        </h3>
+
+                        <p>
+                            View worksheets assigned
+                            by your teachers.
+                        </p>
+
+                    </div>
+
+
+                    <div class="card-footer">
+
+                        <span>
+                            Assigned work
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
     </main>
 
-    <script src="/static/js/student_dashboard.js"></script>
+</div>
+
+
+<script src="/static/js/student_dashboard.js"></script>
 
 </body>
 
-</html>
+</html>+

@@ -2,34 +2,77 @@ document.addEventListener("DOMContentLoaded", () => {
     loadDashboard();
 });
 
+
+// =================================
+// LOAD DASHBOARD
+// =================================
+
 async function loadDashboard() {
 
-    const token = localStorage.getItem("access_token");
+    const token =
+        localStorage.getItem("access_token");
+
 
     if (!token) {
+
         window.location.href = "/";
+
         return;
     }
 
-    const response = await fetch("/student/dashboard", {
-        headers: {
-            Authorization: `Bearer ${token}`
+
+    try {
+
+        const response =
+            await fetch("/student/dashboard", {
+
+                headers: {
+                    Authorization:
+                        `Bearer ${token}`
+                }
+
+            });
+
+
+        if (!response.ok) {
+
+            localStorage.removeItem(
+                "access_token"
+            );
+
+            window.location.href = "/";
+
+            return;
         }
-    });
 
-    if (!response.ok) {
-        localStorage.removeItem("access_token");
-        window.location.href = "/";
-        return;
+
+        const data =
+            await response.json();
+
+
+        document
+            .getElementById("studentName")
+            .innerText =
+                `Welcome, ${data.student_name}`;
+
+
+    } catch (error) {
+
+        console.error(
+            "Dashboard loading error:",
+            error
+        );
+
     }
 
-    const data = await response.json();
-
-    document.getElementById("studentName").innerText =
-        `Welcome ${data.student_name}`;
 }
 
-function goToNotes(){
+
+// =================================
+// NOTES
+// =================================
+
+function goToNotes() {
 
     localStorage.setItem(
         "subjects_destination",
@@ -41,7 +84,12 @@ function goToNotes(){
 
 }
 
-function goToWorksheets(){
+
+// =================================
+// WORKSHEETS
+// =================================
+
+function goToWorksheets() {
 
     localStorage.setItem(
         "subjects_destination",
@@ -53,7 +101,12 @@ function goToWorksheets(){
 
 }
 
-function goToAssignments(){
+
+// =================================
+// ASSIGNMENTS
+// =================================
+
+function goToAssignments() {
 
     localStorage.setItem(
         "subjects_destination",
@@ -65,9 +118,16 @@ function goToAssignments(){
 
 }
 
+
+// =================================
+// LOGOUT
+// =================================
+
 function logout() {
 
-    localStorage.removeItem("access_token");
+    localStorage.removeItem(
+        "access_token"
+    );
 
     window.location.href = "/";
 

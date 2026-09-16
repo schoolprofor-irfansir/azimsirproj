@@ -69,10 +69,20 @@ async function loadDashboard() {
         ------------------------------
         */
 
+        const parentName =
+            data.parent_name || "Parent";
+
         document.getElementById(
             "parentName"
-        ).textContent =
-            data.parent_name || "Parent";
+        ).textContent = parentName;
+
+
+        const profileName =
+            document.getElementById("profileParentName");
+
+        if (profileName) {
+            profileName.textContent = parentName;
+        }
 
 
         /*

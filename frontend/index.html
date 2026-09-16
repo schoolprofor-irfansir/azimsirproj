@@ -1,56 +1,323 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 
     <meta charset="UTF-8">
 
-    <title>School SaaS Login</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-    <link rel="stylesheet" href="/static/css/style.css">
+    <title>BrightLoop — Login</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/style.css"
+    >
 
 </head>
 
 <body>
 
-<div class="login-box">
+<div class="page">
 
-    <h1>School SaaS</h1>
+    <div class="login-container">
 
-    <select id="role">
+        <!-- =========================
+             LEFT SIDE
+        ========================== -->
 
-        <option value="admin">Admin</option>
+        <section class="visual-side">
 
-        <option value="teacher">Teacher</option>
+            <div class="brand">
+                <div class="brand-mark">
+                    B
+                </div>
 
-        <option value="student">Student</option>
+                <span>brightloop</span>
+            </div>
 
-        <option value="parent">Parent</option>
 
-    </select>
+            <div class="visual-content">
 
-    <input
-        type="text"
-        id="username"
-        placeholder="Username"
-    >
+                <span class="small-label">
+                    SCHOOL • LEARNING • PROGRESS
+                </span>
 
-    <input
-        type="password"
-        id="password"
-        placeholder="Password"
-    >
+                <h1>
+                    Keep learning.
+                    <br>
+                    Keep moving
+                    <span>forward.</span>
+                </h1>
 
-    <button id="loginBtn">
+                <p>
+                    A simple space for schools to connect
+                    teachers, students and parents while
+                    keeping learning organized.
+                </p>
 
-        Login
 
-    </button>
+                <!-- Illustration -->
 
-    <p id="message"></p>
+                <div class="illustration">
+
+                    <!-- Decorative circles -->
+
+                    <div class="circle circle-one"></div>
+                    <div class="circle circle-two"></div>
+                    <div class="circle circle-three"></div>
+
+
+                    <!-- Floating card -->
+
+                    <div class="floating-card card-one">
+                        <div class="mini-icon">✓</div>
+
+                        <div>
+                            <strong>Assignment</strong>
+                            <span>Completed</span>
+                        </div>
+                    </div>
+
+
+                    <!-- Floating card -->
+
+                    <div class="floating-card card-two">
+
+                        <div class="mini-bar">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+
+                        <strong>Learning</strong>
+
+                    </div>
+
+
+                    <!-- Main laptop -->
+
+                    <div class="laptop">
+
+                        <div class="laptop-screen">
+
+                            <div class="screen-top">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                            <div class="screen-content">
+
+                                <div class="screen-title">
+                                    Your progress
+                                </div>
+
+                                <div class="progress-row">
+
+                                    <div class="progress-card">
+                                        <span></span>
+                                        <strong>Notes</strong>
+                                    </div>
+
+                                    <div class="progress-card">
+                                        <span></span>
+                                        <strong>Tasks</strong>
+                                    </div>
+
+                                    <div class="progress-card">
+                                        <span></span>
+                                        <strong>Classes</strong>
+                                    </div>
+
+                                </div>
+
+                                <div class="progress-line">
+
+                                    <div class="line-label">
+                                        Weekly progress
+                                    </div>
+
+                                    <div class="line">
+                                        <span></span>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="laptop-base"></div>
+
+                    </div>
+
+
+                    <!-- Floating book -->
+
+                    <div class="book">
+
+                        <div class="book-page"></div>
+                        <div class="book-cover"></div>
+
+                    </div>
+
+
+                    <!-- Small floating dots -->
+
+                    <div class="dot dot-one"></div>
+                    <div class="dot dot-two"></div>
+                    <div class="dot dot-three"></div>
+
+                </div>
+
+            </div>
+
+
+            <div class="visual-footer">
+                © 2026 BrightLoop
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             RIGHT SIDE
+        ========================== -->
+
+        <section class="form-side">
+
+            <div class="login-card">
+
+                <div class="login-heading">
+
+                    <h2>
+                        Welcome back
+                    </h2>
+
+                    <p>
+                        Sign in to continue to BrightLoop.
+                    </p>
+
+                </div>
+
+
+                <!-- ROLE SELECTOR -->
+
+                <div class="role-selector">
+
+                    <button
+                        type="button"
+                        class="role-btn active"
+                        data-role="admin"
+                    >
+                        Admin
+                    </button>
+
+                    <button
+                        type="button"
+                        class="role-btn"
+                        data-role="teacher"
+                    >
+                        Teacher
+                    </button>
+
+                    <button
+                        type="button"
+                        class="role-btn"
+                        data-role="student"
+                    >
+                        Student
+                    </button>
+
+                    <button
+                        type="button"
+                        class="role-btn"
+                        data-role="parent"
+                    >
+                        Parent
+                    </button>
+
+                </div>
+
+
+                <!-- LOGIN FORM -->
+
+                <form id="loginForm">
+
+                    <div class="input-group">
+
+                        <label for="username">
+                            Username
+                        </label>
+
+                        <input
+                            type="text"
+                            id="username"
+                            placeholder="Enter your username"
+                            autocomplete="username"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                    </div>
+
+
+                    <button
+                        type="submit"
+                        id="loginBtn"
+                        class="login-btn"
+                    >
+                        Sign in
+                    </button>
+
+                </form>
+
+
+                <p
+                    id="message"
+                    class="login-message"
+                ></p>
+
+
+                <div class="login-footer">
+
+                    <span>
+                        Secure access to your school workspace
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
 
 </div>
+
 
 <script src="/static/js/login.js"></script>
 
 </body>
+
 </html>

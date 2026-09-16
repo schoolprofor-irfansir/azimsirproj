@@ -10,7 +10,7 @@
         content="width=device-width, initial-scale=1.0"
     >
 
-    <title>Parent Dashboard</title>
+    <title>BrightLoop — Parent Dashboard</title>
 
     <link
         rel="stylesheet"
@@ -19,263 +19,524 @@
 
 </head>
 
-
 <body>
 
+<div class="app">
 
-<!-- =========================================
-     TOP HEADER
-========================================= -->
 
-<header class="top-header">
+    <!-- =================================
+         SIDEBAR
+    ================================== -->
 
-    <div class="profile-summary">
+    <aside class="sidebar">
 
-        <div class="avatar">
+        <div class="brand">
 
-            <span>👨‍🎓</span>
-
-        </div>
-
-        <div class="student-info">
-
-            <div
-                id="studentName"
-                class="student-name"
-            >
-                Student
+            <div class="brand-mark">
+                B
             </div>
 
-            <div
-                id="studentClass"
-                class="student-class"
+            <span>brightloop</span>
+
+        </div>
+
+
+        <div class="sidebar-section">
+
+            <span class="sidebar-label">
+                OVERVIEW
+            </span>
+
+
+            <nav>
+
+                <button
+                    class="nav-item active"
+                    onclick="switchPage('homePage', this)"
+                >
+
+                    <span class="nav-icon">
+                        ◈
+                    </span>
+
+                    Home
+
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    onclick="switchPage('learnPage', this)"
+                >
+
+                    <span class="nav-icon">
+                        ✦
+                    </span>
+
+                    Learn
+
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    onclick="switchPage('schoolPage', this)"
+                >
+
+                    <span class="nav-icon">
+                        □
+                    </span>
+
+                    School
+
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    onclick="switchPage('walletPage', this)"
+                >
+
+                    <span class="nav-icon">
+                        ▣
+                    </span>
+
+                    Wallet
+
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    onclick="switchPage('profilePage', this)"
+                >
+
+                    <span class="nav-icon">
+                        ○
+                    </span>
+
+                    Profile
+
+                </button>
+
+            </nav>
+
+        </div>
+
+
+        <div class="sidebar-bottom">
+
+            <button
+                class="logout-btn"
+                onclick="logout()"
             >
-                Grade 5A
+
+                <span class="logout-icon">
+                    ↪
+                </span>
+
+                Logout
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =================================
+         MAIN
+    ================================== -->
+
+    <main class="main">
+
+
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+
+            <div class="mobile-brand">
+
+                <div class="brand-mark">
+                    B
+                </div>
+
+                <span>brightloop</span>
+
             </div>
 
-        </div>
 
-    </div>
+            <div class="topbar-right">
 
+                <button
+                    class="notification-button"
+                    onclick="openNotifications()"
+                >
 
-    <div class="brand">
+                    <span class="notification-icon">
+                        ♢
+                    </span>
 
-        <span>BRIGHT</span>
-        <span>LOOP</span>
+                    <span class="notification-dot"></span>
 
-    </div>
+                </button>
 
+            </div>
 
-    <button
-        class="notification-button"
-        onclick="openNotifications()"
-    >
-
-        🔔
-
-        <span class="notification-dot"></span>
-
-    </button>
-
-</header>
+        </header>
 
 
+        <!-- =================================
+             HOME
+        ================================== -->
 
-<!-- =========================================
-     MAIN CONTENT
-========================================= -->
-
-<main id="homePage" class="page active">
-
-
-    <section class="greeting">
-
-        <h1>
-            Good morning,
-            <span id="parentName">Parent</span>
-        </h1>
-
-        <p>
-            Here is your daily digest.
-        </p>
-
-    </section>
-
-
-
-    <!-- =====================================
-         ATTENTION
-    ====================================== -->
-
-    <section class="attention-section">
-
-        <div class="section-title-row">
-
-            <h2>
-                <span id="attentionCount">0</span>
-                things need your attention
-            </h2>
-
-        </div>
-
-
-        <div
-            id="attentionContainer"
-            class="attention-container"
+        <main
+            id="homePage"
+            class="page active"
         >
 
-            <div class="loading">
-
-                Loading...
-
-            </div>
-
-        </div>
-
-    </section>
-
-</main>
+            <section class="content">
 
 
+                <!-- WELCOME -->
 
-<!-- =========================================
-     LEARN PAGE
-========================================= -->
+                <section class="welcome">
 
-<main
-    id="learnPage"
-    class="page"
->
+                    <div class="welcome-content">
 
-    <div class="placeholder-page">
+                        <span class="eyebrow">
+                            PARENT DASHBOARD
+                        </span>
 
-        <div class="placeholder-icon">
-            ✨
-        </div>
+                        <h1>
+                            Good morning,
+                            <span id="parentName">
+                                Parent
+                            </span>
+                        </h1>
 
-        <h2>Learn</h2>
+                        <p>
+                            Stay updated with your child's
+                            learning and school activities.
+                        </p>
 
-        <p>
-            Learning tools will appear here.
-        </p>
-
-    </div>
-
-</main>
+                    </div>
 
 
+                    <div class="welcome-decoration">
 
-<!-- =========================================
-     SCHOOL PAGE
-========================================= -->
+                        <div class="welcome-circle circle-one"></div>
 
-<main
-    id="schoolPage"
-    class="page"
->
+                        <div class="welcome-circle circle-two"></div>
 
-    <section class="school-header">
+                        <span>✦</span>
 
-        <h1>School</h1>
+                    </div>
 
-        <p>
-            View your child's classes and learning material.
-        </p>
-
-    </section>
+                </section>
 
 
-    <div
-        id="classesContainer"
-        class="classes-container"
-    >
+                <!-- CHILD -->
 
-        <div class="loading">
-            Loading classes...
-        </div>
+                <section class="child-section">
 
-    </div>
+                    <div class="section-heading">
 
-</main>
+                        <div>
 
+                            <h2>
+                                Your child
+                            </h2>
 
+                            <p>
+                                Current student information
+                            </p>
 
-<!-- =========================================
-     WALLET PAGE
-========================================= -->
+                        </div>
 
-<main
-    id="walletPage"
-    class="page"
->
-
-    <div class="placeholder-page">
-
-        <div class="placeholder-icon">
-            💳
-        </div>
-
-        <h2>Wallet</h2>
-
-        <p>
-            Wallet features are coming soon.
-        </p>
-
-    </div>
-
-</main>
+                    </div>
 
 
+                    <div
+                        id="childrenContainer"
+                        class="children-container"
+                    >
 
-<!-- =========================================
-     PROFILE PAGE
-========================================= -->
+                        <div class="loading">
+                            Loading...
+                        </div>
 
-<main
-    id="profilePage"
-    class="page"
->
+                    </div>
 
-    <div class="placeholder-page">
+                </section>
 
-        <div class="placeholder-icon">
-            👤
-        </div>
 
-        <h2>Profile</h2>
+                <!-- ATTENTION -->
 
-        <p>
-            Profile settings are coming soon.
-        </p>
+                <section class="attention-section">
 
-        <button
-            class="logout-button"
-            onclick="logout()"
+                    <div class="section-heading">
+
+                        <div>
+
+                            <h2>
+
+                                <span id="attentionCount">
+                                    0
+                                </span>
+
+                                things need your attention
+
+                            </h2>
+
+                            <p>
+                                Important updates and actions
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        id="attentionContainer"
+                        class="attention-container"
+                    >
+
+                        <div class="loading">
+                            Loading...
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+        </main>
+
+
+        <!-- =================================
+             LEARN
+        ================================== -->
+
+        <main
+            id="learnPage"
+            class="page"
         >
-            Logout
-        </button>
 
-    </div>
+            <section class="content">
 
-</main>
+                <div class="page-header">
+
+                    <span class="eyebrow">
+                        LEARNING
+                    </span>
+
+                    <h1>
+                        Learn
+                    </h1>
+
+                    <p>
+                        Learning tools and resources for your child.
+                    </p>
+
+                </div>
 
 
+                <div class="placeholder-page">
 
-<!-- =========================================
-     BOTTOM NAVIGATION
-========================================= -->
+                    <div class="placeholder-icon">
+                        ✦
+                    </div>
+
+                    <h2>
+                        Learning tools
+                    </h2>
+
+                    <p>
+                        Learning tools will appear here.
+                    </p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <!-- =================================
+             SCHOOL
+        ================================== -->
+
+        <main
+            id="schoolPage"
+            class="page"
+        >
+
+            <section class="content">
+
+                <div class="page-header">
+
+                    <span class="eyebrow">
+                        SCHOOL
+                    </span>
+
+                    <h1>
+                        School
+                    </h1>
+
+                    <p>
+                        View your child's classes and learning material.
+                    </p>
+
+                </div>
+
+
+                <div
+                    id="classesContainer"
+                    class="classes-container"
+                >
+
+                    <div class="loading">
+                        Loading classes...
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <!-- =================================
+             WALLET
+        ================================== -->
+
+        <main
+            id="walletPage"
+            class="page"
+        >
+
+            <section class="content">
+
+                <div class="page-header">
+
+                    <span class="eyebrow">
+                        WALLET
+                    </span>
+
+                    <h1>
+                        Wallet
+                    </h1>
+
+                    <p>
+                        Manage school-related payments and balances.
+                    </p>
+
+                </div>
+
+
+                <div class="placeholder-page">
+
+                    <div class="placeholder-icon">
+                        ▣
+                    </div>
+
+                    <h2>
+                        Wallet
+                    </h2>
+
+                    <p>
+                        Wallet features are coming soon.
+                    </p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <!-- =================================
+             PROFILE
+        ================================== -->
+
+        <main
+            id="profilePage"
+            class="page"
+        >
+
+            <section class="content">
+
+                <div class="page-header">
+
+                    <span class="eyebrow">
+                        ACCOUNT
+                    </span>
+
+                    <h1>
+                        Profile
+                    </h1>
+
+                    <p>
+                        Manage your BrightLoop account.
+                    </p>
+
+                </div>
+
+
+                <div class="profile-card">
+
+                    <div class="profile-avatar">
+                        P
+                    </div>
+
+                    <div>
+
+                        <h2 id="profileParentName">
+                            Parent
+                        </h2>
+
+                        <p>
+                            Parent account
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    class="profile-logout"
+                    onclick="logout()"
+                >
+                    Logout
+                </button>
+
+            </section>
+
+        </main>
+
+
+    </main>
+
+</div>
+
+
+<!-- =================================
+     MOBILE NAV
+================================== -->
 
 <nav class="bottom-nav">
 
-
     <button
         class="nav-item active"
-        data-page="homePage"
         onclick="switchPage('homePage', this)"
     >
 
         <span class="nav-icon">
-            🏠
+            ◈
         </span>
 
         <span>
@@ -285,15 +546,13 @@
     </button>
 
 
-
     <button
         class="nav-item"
-        data-page="learnPage"
         onclick="switchPage('learnPage', this)"
     >
 
         <span class="nav-icon">
-            ✨
+            ✦
         </span>
 
         <span>
@@ -303,15 +562,13 @@
     </button>
 
 
-
     <button
         class="nav-item"
-        data-page="schoolPage"
         onclick="switchPage('schoolPage', this)"
     >
 
         <span class="nav-icon">
-            🎓
+            □
         </span>
 
         <span>
@@ -321,10 +578,8 @@
     </button>
 
 
-
     <button
         class="nav-item"
-        data-page="walletPage"
         onclick="switchPage('walletPage', this)"
     >
 
@@ -339,15 +594,13 @@
     </button>
 
 
-
     <button
         class="nav-item"
-        data-page="profilePage"
         onclick="switchPage('profilePage', this)"
     >
 
         <span class="nav-icon">
-            ♙
+            ○
         </span>
 
         <span>
@@ -356,15 +609,10 @@
 
     </button>
 
-
 </nav>
 
 
-
-<script
-    src="/static/js/parent_dashboard.js"
-></script>
-
+<script src="/static/js/parent_dashboard.js"></script>
 
 </body>
 

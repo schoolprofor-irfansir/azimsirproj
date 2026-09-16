@@ -5,9 +5,12 @@
 
     <meta charset="UTF-8">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-    <title>Notices</title>
+    <title>BrightLoop — Notices</title>
 
     <link
         rel="stylesheet"
@@ -18,261 +21,510 @@
 
 <body>
 
-<div class="container">
+<div class="app">
 
 
-    <!-- =========================
-         PAGE HEADER
-    ========================== -->
+    <!-- =================================
+         SIDEBAR
+    ================================== -->
 
-    <div class="page-header">
+    <aside class="sidebar">
 
-        <div>
+        <div class="brand">
 
-            <h1>Notices</h1>
+            <div class="brand-mark">
+                B
+            </div>
 
-            <p id="pageSubtitle"></p>
+            <span>brightloop</span>
 
         </div>
 
 
-        <button
-            id="raiseNoticeBtn"
-            class="primary-btn"
-            onclick="showRaiseForm()"
-        >
-            + Raise Notice
-        </button>
+        <div class="sidebar-section">
 
-    </div>
+            <span class="sidebar-label">
+                TEACHING
+            </span>
 
 
+            <nav>
 
-    <!-- =========================
-         RAISE NOTICE FORM
-    ========================== -->
-
-    <div
-        id="noticeForm"
-        class="card form-card"
-        style="display:none;"
-    >
-
-        <h2>Raise a Notice</h2>
-
-
-        <!-- Notice Target -->
-
-        <label>
-            Notice For
-        </label>
-
-
-        <div class="notice-type">
-
-
-            <!-- Student -->
-
-            <label>
-
-                <input
-                    type="radio"
-                    name="noticeType"
-                    value="student"
-                    checked
-                    onchange="toggleNoticeTarget()"
+                <button
+                    class="nav-item"
+                    onclick="goDashboard()"
+                    type="button"
                 >
 
-                Student
+                    <span class="nav-icon">
+                        ◈
+                    </span>
 
-            </label>
+                    Dashboard
+
+                </button>
 
 
-            <!-- Entire Class -->
-
-            <label>
-
-                <input
-                    type="radio"
-                    name="noticeType"
-                    value="class"
-                    onchange="toggleNoticeTarget()"
+                <button
+                    class="nav-item"
+                    onclick="goClasses()"
+                    type="button"
                 >
 
-                Entire Class
+                    <span class="nav-icon">
+                        □
+                    </span>
 
-            </label>
+                    Your Classes
 
-
-        </div>
-
-
-
-        <!-- =========================
-             STUDENT TARGET
-        ========================== -->
-
-        <div id="studentGroup">
-
-            <label>
-                Student
-            </label>
+                </button>
 
 
-            <select id="studentSelect">
+                <button
+                    class="nav-item active"
+                    type="button"
+                >
 
-                <option value="">
-                    -- Select Student --
-                </option>
+                    <span class="nav-icon">
+                        ↗
+                    </span>
 
-            </select>
+                    Notices
+
+                </button>
+
+            </nav>
 
         </div>
 
 
-
-        <!-- =========================
-             CLASS TARGET
-        ========================== -->
-
-        <div
-            id="classGroup"
-            style="display:none;"
-        >
-
-            <label>
-                Class
-            </label>
-
-
-            <select id="classSelect">
-
-                <option value="">
-                    -- Select Class --
-                </option>
-
-            </select>
-
-        </div>
-
-
-
-        <!-- =========================
-             NOTICE CONTENT
-        ========================== -->
-
-        <label>
-            Notice
-        </label>
-
-
-        <textarea
-            id="noticeContent"
-            placeholder="Write your notice..."
-        ></textarea>
-
-
-
-        <!-- =========================
-             FORM ACTIONS
-        ========================== -->
-
-        <div class="form-actions">
-
+        <div class="sidebar-bottom">
 
             <button
-                class="secondary-btn"
-                onclick="hideRaiseForm()"
+                class="logout-btn"
+                onclick="logout()"
+                type="button"
             >
-                Cancel
+
+                <span class="logout-icon">
+                    ↪
+                </span>
+
+                Logout
+
             </button>
 
+        </div>
 
-            <button
-                class="primary-btn"
-                onclick="submitNotice()"
+    </aside>
+
+
+    <!-- =================================
+         MAIN
+    ================================== -->
+
+    <main class="main">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div class="mobile-brand">
+
+                <div class="brand-mark">
+                    B
+                </div>
+
+                <span>brightloop</span>
+
+            </div>
+
+
+            <div class="topbar-actions">
+
+                <button
+                    class="back-btn"
+                    onclick="goDashboard()"
+                    type="button"
+                >
+                    ← Dashboard
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- =================================
+             CONTENT
+        ================================== -->
+
+        <section class="content">
+
+
+            <!-- PAGE HEADER -->
+
+            <div class="page-header">
+
+                <div>
+
+                    <span class="eyebrow">
+                        TEACHER TOOLS
+                    </span>
+
+                    <h1>
+                        Notices
+                    </h1>
+
+                    <p id="pageSubtitle">
+                        View and publish your notices.
+                    </p>
+
+                </div>
+
+
+                <button
+                    id="raiseNoticeBtn"
+                    class="primary-btn"
+                    onclick="showRaiseForm()"
+                    type="button"
+                >
+
+                    <span>
+                        +
+                    </span>
+
+                    Raise Notice
+
+                </button>
+
+            </div>
+
+
+            <!-- =================================
+                 RAISE NOTICE FORM
+            ================================== -->
+
+            <div
+                id="noticeForm"
+                class="notice-form"
+                style="display:none;"
             >
-                Submit for Review
-            </button>
+
+                <div class="form-header">
+
+                    <div>
+
+                        <span class="eyebrow">
+                            NEW NOTICE
+                        </span>
+
+                        <h2>
+                            Raise a Notice
+                        </h2>
+
+                    </div>
 
 
-        </div>
+                    <button
+                        class="close-btn"
+                        onclick="hideRaiseForm()"
+                        type="button"
+                    >
+                        ×
+                    </button>
 
-    </div>
-
-
-
-    <!-- =========================
-         SUPERVISOR REQUESTS
-    ========================== -->
-
-    <section id="requestsSection">
-
-        <div class="section-header">
-
-            <h2>
-                Notice Requests
-            </h2>
-
-        </div>
+                </div>
 
 
-        <div id="requestsContainer"></div>
+                <!-- TARGET -->
 
-    </section>
+                <div class="form-section">
 
-
-
-    <!-- =========================
-         MY REQUESTS
-    ========================== -->
-
-    <section id="myRequestsSection">
-
-        <div class="section-header">
-
-            <h2>
-                My Requests
-            </h2>
-
-        </div>
+                    <label class="form-label">
+                        Notice for
+                    </label>
 
 
-        <div id="myRequestsContainer"></div>
-
-    </section>
+                    <div class="target-selector">
 
 
+                        <label class="target-option">
 
-    <!-- =========================
-         PUBLISHED NOTICES
-    ========================== -->
+                            <input
+                                type="radio"
+                                name="noticeType"
+                                value="student"
+                                checked
+                                onchange="toggleNoticeTarget()"
+                            >
 
-    <section id="publishedSection">
+                            <span class="target-box">
 
-        <div class="section-header">
+                                <span class="target-icon">
+                                    ○
+                                </span>
 
-            <h2>
-                Published Notices
-            </h2>
+                                <span>
 
-        </div>
+                                    <strong>
+                                        Individual Student
+                                    </strong>
+
+                                    <small>
+                                        Send directly to one student's parent.
+                                    </small>
+
+                                </span>
+
+                            </span>
+
+                        </label>
 
 
-        <div id="publishedContainer"></div>
+                        <label class="target-option">
 
-    </section>
+                            <input
+                                type="radio"
+                                name="noticeType"
+                                value="class"
+                                onchange="toggleNoticeTarget()"
+                            >
 
+                            <span class="target-box">
+
+                                <span class="target-icon">
+                                    □
+                                </span>
+
+                                <span>
+
+                                    <strong>
+                                        Entire Class
+                                    </strong>
+
+                                    <small>
+                                        Send to all students in a class.
+                                    </small>
+
+                                </span>
+
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STUDENT -->
+
+                <div
+                    id="studentGroup"
+                    class="form-group"
+                >
+
+                    <label for="studentSelect">
+                        Student
+                    </label>
+
+                    <select id="studentSelect">
+
+                        <option value="">
+                            -- Select Student --
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- CLASS -->
+
+                <div
+                    id="classGroup"
+                    class="form-group"
+                    style="display:none;"
+                >
+
+                    <label for="classSelect">
+                        Class
+                    </label>
+
+                    <select id="classSelect">
+
+                        <option value="">
+                            -- Select Class --
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- CONTENT -->
+
+                <div class="form-group">
+
+                    <label for="noticeContent">
+                        Notice
+                    </label>
+
+                    <textarea
+                        id="noticeContent"
+                        placeholder="Write your notice..."
+                    ></textarea>
+
+                    <span class="character-hint">
+                        Keep your message clear and concise.
+                    </span>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+
+                <div class="form-actions">
+
+                    <button
+                        class="secondary-btn"
+                        onclick="hideRaiseForm()"
+                        type="button"
+                    >
+                        Cancel
+                    </button>
+
+
+                    <button
+                        class="primary-btn"
+                        onclick="submitNotice()"
+                        type="button"
+                    >
+                        Publish Notice
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================
+                 NOTICE HISTORY
+            ================================== -->
+
+            <section
+                id="myRequestsSection"
+                class="notice-section"
+            >
+
+                <div class="section-heading">
+
+                    <div>
+
+                        <h2>
+                            Your Notices
+                        </h2>
+
+                        <p>
+                            Notices you've published.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="myRequestsContainer"
+                    class="notices-container"
+                >
+
+                    <div class="loading">
+                        Loading notices...
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================
+                 HIDDEN OLD REQUEST SECTION
+            ================================== -->
+
+            <section
+                id="requestsSection"
+                style="display:none;"
+            >
+
+                <div
+                    id="requestsContainer"
+                ></div>
+
+            </section>
+
+
+            <!-- =================================
+                 HIDDEN PUBLISHED SECTION
+            ================================== -->
+
+            <section
+                id="publishedSection"
+                style="display:none;"
+            >
+
+                <div
+                    id="publishedContainer"
+                ></div>
+
+            </section>
+
+
+        </section>
+
+    </main>
 
 </div>
 
 
-
-<!-- =========================
-     JAVASCRIPT
-========================== -->
-
 <script src="/static/js/notices.js"></script>
+
+
+<script>
+
+function goDashboard() {
+
+    window.location.href =
+        "/static/teacher_dashboard.html";
+
+}
+
+
+function goClasses() {
+
+    window.location.href =
+        "/static/your_classes.html";
+
+}
+
+
+function logout() {
+
+    localStorage.removeItem(
+        "access_token"
+    );
+
+    localStorage.removeItem(
+        "teacher_name"
+    );
+
+    window.location.href = "/";
+
+}
+
+</script>
 
 </body>
 

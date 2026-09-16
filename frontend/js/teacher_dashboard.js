@@ -16,35 +16,20 @@ document.addEventListener(
 function loadTeacher() {
 
     const token =
-        localStorage.getItem(
-            "access_token"
-        );
+        localStorage.getItem("access_token");
 
 
     if (!token) {
 
-        window.location.href =
-            "/static/index.html";
+        window.location.href = "/";
 
         return;
 
     }
 
 
-    /*
-        For now we don't need to call
-        the backend just to render the
-        dashboard.
-
-        Later this can load the
-        teacher name and dashboard
-        metrics from an API.
-    */
-
     const teacherName =
-        localStorage.getItem(
-            "teacher_name"
-        );
+        localStorage.getItem("teacher_name");
 
 
     if (teacherName) {
@@ -58,10 +43,23 @@ function loadTeacher() {
 
 }
 
+
+/* =========================
+   PARENT ACTIONS
+========================= */
+
 async function loadParentActions() {
 
     const token =
         localStorage.getItem("access_token");
+
+
+    if (!token) {
+
+        return;
+
+    }
+
 
     try {
 
@@ -76,6 +74,7 @@ async function loadParentActions() {
                 }
             );
 
+
         if (!response.ok) {
 
             console.error(
@@ -86,17 +85,18 @@ async function loadParentActions() {
 
         }
 
+
         const actions =
             await response.json();
+
 
         document.getElementById(
             "parentActionsCount"
         ).innerText =
             actions.length;
 
-    }
 
-    catch (error) {
+    } catch (error) {
 
         console.error(
             "Failed to load parent actions:",
@@ -106,6 +106,7 @@ async function loadParentActions() {
     }
 
 }
+
 
 /* =========================
    YOUR CLASSES
@@ -143,11 +144,6 @@ function gradeAssignment() {
 
 function sendNote() {
 
-    /*
-        Eventually this will lead
-        to your notice system.
-    */
-
     window.location.href =
         "/static/notices.html";
 
@@ -156,16 +152,16 @@ function sendNote() {
 
 function openPermission() {
 
-    window.location.href = 
-        "/static/permissionslip.html"
+    window.location.href =
+        "/static/permissionslip.html";
 
 }
 
 
 function assignWorksheet() {
 
-    window.location.href = 
-    "/static/assign_worksheets.html"
+    window.location.href =
+        "/static/assign_worksheets.html";
 
 }
 
@@ -204,9 +200,29 @@ function openProfile() {
 
 }
 
+
 function openParentResponses() {
 
     window.location.href =
         "/static/parent_responses.html";
+
+}
+
+
+/* =========================
+   LOGOUT
+========================= */
+
+function logout() {
+
+    localStorage.removeItem(
+        "access_token"
+    );
+
+    localStorage.removeItem(
+        "teacher_name"
+    );
+
+    window.location.href = "/";
 
 }
