@@ -26,7 +26,7 @@ async def assign_work(
 
     if not subjectclass:
         raise HTTPException(
-            status_code=400,
+            status_code=403,
             detail="subject class not found"
         )
 
@@ -34,7 +34,7 @@ async def assign_work(
         db.query(Chapter)
         .filter(
             Chapter.id == chapter_id,
-            Chapter.subject_class_id == subject_class_id
+            Chapter.subject_class_id == subjectclass.id
         )
         .first()
     )
@@ -134,6 +134,7 @@ async def get_assignments(
 ):
     assignments = (
         db.query(Assignment)
+        .join(Chapter, Assignment.chapter_id == Chapter.id)
         .filter(
             Assignment.student_id==current_student.id,
             Chapter.subject_class_id == subject_class_id

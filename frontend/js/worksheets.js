@@ -12,14 +12,11 @@ async function loadWorksheets() {
             window.location.search
         );
 
-
     const subjectClassId =
         params.get("subject_class_id");
 
-
     const mode =
         params.get("mode");
-
 
     if (!subjectClassId) {
 
@@ -28,13 +25,33 @@ async function loadWorksheets() {
         );
 
         return;
+    }
 
+
+    const token =
+        localStorage.getItem(
+            "access_token"
+        );
+
+
+    if (!token) {
+
+        window.location.href =
+            "/static/index.html";
+
+        return;
     }
 
 
     const response =
         await fetch(
-            `/subject-class/${subjectClassId}/worksheets`
+            `/subject-class/${subjectClassId}/worksheets`,
+            {
+                headers: {
+                    Authorization:
+                        `Bearer ${token}`
+                }
+            }
         );
 
 
@@ -45,7 +62,6 @@ async function loadWorksheets() {
         );
 
         return;
-
     }
 
 
@@ -57,7 +73,6 @@ async function loadWorksheets() {
         document.getElementById(
             "worksheetsContainer"
         );
-
 
     container.innerHTML = "";
 
@@ -82,7 +97,6 @@ async function loadWorksheets() {
         `;
 
         return;
-
     }
 
 
@@ -90,13 +104,6 @@ async function loadWorksheets() {
 
         let actionButton = "";
 
-
-        /*
-         * ASSIGN MODE
-         *
-         * Teacher arrived from
-         * Assign Worksheets.
-         */
 
         if (mode === "assign") {
 
@@ -111,24 +118,12 @@ async function loadWorksheets() {
                         )
                     "
                 >
-
                     Assign Worksheet
-
                 </button>
 
             `;
 
-        }
-
-
-        /*
-         * NORMAL MODE
-         *
-         * Teacher arrived through
-         * the normal Worksheets page.
-         */
-
-        else {
+        } else {
 
             actionButton = `
 
@@ -140,13 +135,10 @@ async function loadWorksheets() {
                         )
                     "
                 >
-
                     Download Worksheet
-
                 </button>
 
             `;
-
         }
 
 
@@ -165,7 +157,6 @@ async function loadWorksheets() {
         `;
 
     });
-
 }
 
 
@@ -173,11 +164,78 @@ async function loadWorksheets() {
    DOWNLOAD WORKSHEET
 ========================= */
 
-function downloadWorksheet(chapterId) {
+async function downloadWorksheet(chapterId) {
 
-    window.location.href =
-        `/chapter/${chapterId}/worksheet/download`;
+    const token =
+        localStorage.getItem(
+            "access_token"
+        );
 
+    if (!token) {
+        window.location.href =
+            "/static/index.html";
+        return;
+    }
+
+    try {
+
+        const response =
+            await fetch(
+                `/chapter/${chapterId}/worksheet/download`,
+                {
+                    headers: {
+                        Authorization:
+                            `Bearer ${token}`
+                    }
+                }
+            );
+
+        if (!response.ok) {
+
+            console.error(
+                await response.text()
+            );
+
+            alert(
+                "You are not authorized to download this worksheet."
+            );
+
+            return;
+        }
+
+        const blob =
+            await response.blob();
+
+        const url =
+            window.URL.createObjectURL(blob);
+
+        const a =
+            document.createElement("a");
+
+        a.href = url;
+
+        a.download =
+            `worksheet_${chapterId}.pdf`;
+
+        document.body.appendChild(a);
+
+        a.click();
+
+        a.remove();
+
+        window.URL.revokeObjectURL(url);
+
+    } catch (error) {
+
+        console.error(
+            "Download error:",
+            error
+        );
+
+        alert(
+            "Something went wrong while downloading the worksheet."
+        );
+    }
 }
 
 
@@ -290,7 +348,6 @@ function goBack() {
             window.location.search
         );
 
-
     const mode =
         params.get("mode");
 
@@ -300,11 +357,65 @@ function goBack() {
         window.location.href =
             "/static/assign_worksheets.html";
 
-    } else {
-
-        window.location.href =
-            "/static/teacher_dashboard.html";
-
+        return;
     }
 
+
+    const token =
+        localStorage.getItem(
+            "access_token"
+        );
+
+
+    if (!token) {
+
+        window.location.href =
+            "/static/index.html";
+
+        return;
+    }
+
+
+    try {
+
+        const payload =
+            JSON.parse(
+                atob(
+                    token.split(".")[1]
+                )
+            );
+
+
+        if (payload.role === "student") {
+
+            window.location.href =
+                "/static/student_dashboard.html";
+
+            return;
+        }
+
+
+        if (payload.role === "teacher") {
+
+            window.location.href =
+                "/static/teacher_dashboard.html";
+
+            return;
+        }
+
+
+        // Anything unexpected
+        window.location.href =
+            "/static/index.html";
+
+    } catch (error) {
+
+        console.error(
+            "Failed to read token:",
+            error
+        );
+
+        window.location.href =
+            "/static/index.html";
+    }
 }

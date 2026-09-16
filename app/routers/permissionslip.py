@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from app.models import Student, Classes, PermissionSlip, PermissionBoard, Teacher, PermissionResp
+from app.models import Student, ParentStudent, SubjectClass, PermissionSlip, PermissionBoard, Teacher, PermissionResp
 from app.database import DBSession, get_db
 from app.schemas import SlipPost, ParentPermissionSchema, slipResponses, ParentSlipResponse, TeacherSlips
 from app.auth.jwt_handler import get_current_teacher, get_current_parent
@@ -11,16 +11,32 @@ router = APIRouter()
 @router.post("/permission-slips")
 async def post_slip(
     data: SlipPost,
-    current_teacher = Depends(get_current_teacher),
+    current_teacher=Depends(get_current_teacher),
     db: DBSession = Depends(get_db)
 ):
-    if data.for_class == True:
+    if data.for_class:
+        # Make sure this teacher is actually assigned to this class
+        assignment = (
+            db.query(SubjectClass)
+            .filter(
+                SubjectClass.teacher_id == current_teacher.id,
+                SubjectClass.class_id == data.which_class
+            )
+            .first()
+        )
+
+        if not assignment:
+            raise HTTPException(
+                status_code=403,
+                detail="You are not assigned to this class"
+            )
+
         slip = PermissionSlip(
             created_by=current_teacher.id,
-            content = data.content,
-            which_class = data.which_class,
-            created_at = datetime.utcnow(),
-            for_class = True
+            content=data.content,
+            which_class=data.which_class,
+            created_at=datetime.utcnow(),
+            for_class=True
         )
 
         db.add(slip)
@@ -32,16 +48,23 @@ async def post_slip(
             .filter(Student.class_id == data.which_class)
             .all()
         )
-        
+
         for student in students:
+            if not student.parents:
+                continue
+
             parent_user_for_class = student.parents[0].parent.user_parent
+
+            if not parent_user_for_class:
+                continue
+
             submission = PermissionBoard(
-                teacher_id = current_teacher.id,
-                target_stud = student.id,
-                content = data.content,
-                permission_slip_id = slip.id,
-                expiry = data.expiry,
-                user_id = parent_user_for_class[0].id
+                teacher_id=current_teacher.id,
+                target_stud=student.id,
+                content=data.content,
+                permission_slip_id=slip.id,
+                expiry=data.expiry,
+                user_id=parent_user_for_class[0].id
             )
 
             create_notification(
@@ -53,21 +76,14 @@ async def post_slip(
             )
 
             db.add(submission)
+
         db.commit()
-        return 
+        return
+
     else:
-        slip = PermissionSlip(
-            created_by = current_teacher.id,
-            content = data.content,
-            target_student = data.target_student,
-        )
-
-        db.add(slip)
-        db.commit()
-
         student = (
             db.query(Student)
-            .filter(Student.id==data.target_student)
+            .filter(Student.id == data.target_student)
             .first()
         )
 
@@ -77,21 +93,60 @@ async def post_slip(
                 detail="Student not found"
             )
 
+        # Make sure this teacher teaches the student's class
+        assignment = (
+            db.query(SubjectClass)
+            .filter(
+                SubjectClass.teacher_id == current_teacher.id,
+                SubjectClass.class_id == student.class_id
+            )
+            .first()
+        )
+
+        if not assignment:
+            raise HTTPException(
+                status_code=403,
+                detail="You are not assigned to this student's class"
+            )
+
+        if not student.parents:
+            raise HTTPException(
+                status_code=400,
+                detail="Student has no parent linked"
+            )
+
         parent_user = student.parents[0].parent.user_parent
 
+        if not parent_user:
+            raise HTTPException(
+                status_code=400,
+                detail="Parent has no user account"
+            )
+
+        slip = PermissionSlip(
+            created_by=current_teacher.id,
+            content=data.content,
+            target_student=data.target_student,
+            for_class=False
+        )
+
+        db.add(slip)
+        db.commit()
+        db.refresh(slip)
+
         submission = PermissionBoard(
-            target_stud = data.target_student,
-            user_id = parent_user[0].id,
-            content = data.content,
-            teacher_id = current_teacher.id,
-            permission_slip_id = slip.id,
-            expiry = data.expiry
+            target_stud=data.target_student,
+            user_id=parent_user[0].id,
+            content=data.content,
+            teacher_id=current_teacher.id,
+            permission_slip_id=slip.id,
+            expiry=data.expiry
         )
 
         create_notification(
             db=db,
             user_id=submission.user_id,
-            passed_title="PERMISSION_SLIP",
+            passed_title="PERMISSION SLIP",
             passed_message=data.content,
             passed_type="PERMISSION SLIP"
         )
@@ -99,19 +154,34 @@ async def post_slip(
         db.add(submission)
         db.commit()
 
-    return 
+        return
 
 @router.get("/parent/permissions/{student_id}/{slip_id}",response_model=ParentPermissionSchema)
 async def load_parent_notice(
     student_id: int,
     slip_id: int,
+    current_parent = Depends(get_current_parent),
     db: DBSession = Depends(get_db)
 ):
     permissions = (
         db.query(PermissionBoard)
-        .filter(PermissionBoard.id==slip_id)
+        .join(
+            ParentStudent,
+            ParentStudent.student_id == PermissionBoard.target_stud
+        )
+        .filter(
+            PermissionBoard.id==slip_id,
+            PermissionBoard.target_stud == student_id,
+            ParentStudent.parent_id == current_parent.id
+        )
         .first()
     )
+
+    if not permissions:
+        raise HTTPException(
+            status_code=404,
+            detail="Permission slip not found"
+        )
 
     teacher = (
         db.query(Teacher)
@@ -131,37 +201,55 @@ async def load_parent_notice(
 @router.post("/parent/permissions/respond")
 async def slip_respond(
     data: ParentSlipResponse,
-    current_parent = Depends(get_current_parent),
+    current_parent=Depends(get_current_parent),
     db: DBSession = Depends(get_db)
 ):
     perm_slip = (
         db.query(PermissionBoard)
-        .filter(PermissionBoard.id == data.slip_id)
+        .join(
+            ParentStudent,
+            ParentStudent.student_id == PermissionBoard.target_stud
+        )
+        .filter(
+            PermissionBoard.id == data.slip_id,
+            ParentStudent.parent_id == current_parent.id
+        )
         .first()
     )
 
-    chk_Response = (
-        db.query(PermissionResp)
-        .filter(PermissionResp.slip==perm_slip.id)
-        .first()
-    )
-
-    if not chk_Response:
-        
-        response = PermissionResp(
-            slip=perm_slip.id,
-            response=data.response,
-            parent_id=current_parent.id
+    if not perm_slip:
+        raise HTTPException(
+            status_code=404,
+            detail="Permission slip not found"
         )
 
-    else:
+    chk_response = (
+        db.query(PermissionResp)
+        .filter(
+            PermissionResp.slip == perm_slip.id,
+            PermissionResp.parent_id == current_parent.id
+        )
+        .first()
+    )
+
+    if chk_response:
         raise HTTPException(
             status_code=409,
             detail="You have already responded"
         )
 
+    response = PermissionResp(
+        slip=perm_slip.id,
+        response=data.response,
+        parent_id=current_parent.id
+    )
+
     db.add(response)
     db.commit()
+
+    return {
+        "message": "Response submitted successfully"
+    }
 
 @router.post("/teacher/dashboard/actions/mark-seen")
 async def mark_parent_action_seen(

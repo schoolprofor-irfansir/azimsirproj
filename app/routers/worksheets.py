@@ -2,8 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 
 from app.database import DBSession, get_db
-from app.models import AIContent, Chapter
+from app.models import AIContent, Chapter, SubjectClass, Student, Teacher
 from app.schemas import WorksheerResponse
+from app.auth.jwt_handler import get_current_user
 
 from reportlab.platypus import (
     SimpleDocTemplate,
@@ -31,34 +32,73 @@ router = APIRouter()
 )
 async def show_worksheets(
     chapter_id: int,
+    current_user = Depends(get_current_user),
     db: DBSession = Depends(get_db)
 ):
 
-    try:
+    subject_class = (
+        db.query(SubjectClass)
+        .filter(SubjectClass.id == chapter_id)
+        .first()
+    )
 
-        worksheets = (
-            db.query(AIContent)
-            .join(
-                Chapter,
-                AIContent.chapter_id == Chapter.id
-            )
-            .filter(
-                Chapter.subject_class_id == chapter_id
-            )
-            .all()
+    if not subject_class:
+        raise HTTPException(
+            status_code=404,
+            detail="Subject class not found"
         )
 
-        return [
-            WorksheerResponse(
-                id=worksheet.chapter_id,
-                chapter_name=worksheet.which_chapter.chapter_name
+    # -----------------------------
+    # TEACHER
+    # -----------------------------
+
+    if isinstance(current_user, Teacher):
+
+        if subject_class.teacher_id != current_user.id:
+            raise HTTPException(
+                status_code=403,
+                detail="You do not have access to these worksheets"
             )
-            for worksheet in worksheets
-        ]
 
-    finally:
+    # -----------------------------
+    # STUDENT
+    # -----------------------------
 
-        db.close()
+    elif isinstance(current_user, Student):
+
+        if subject_class.class_id != current_user.class_id:
+            raise HTTPException(
+                status_code=403,
+                detail="You do not have access to these worksheets"
+            )
+
+    else:
+        raise HTTPException(
+            status_code=403,
+            detail="You do not have access to these worksheets"
+        )
+
+    worksheets = (
+        db.query(AIContent)
+        .join(
+            Chapter,
+            AIContent.chapter_id == Chapter.id
+        )
+        .filter(
+            Chapter.subject_class_id == chapter_id
+        )
+        .all()
+    )
+
+    return [
+        WorksheerResponse(
+            id=worksheet.chapter_id,
+            chapter_name=worksheet.which_chapter.chapter_name
+        )
+        for worksheet in worksheets
+    ]
+
+
 
 
 # =========================================================

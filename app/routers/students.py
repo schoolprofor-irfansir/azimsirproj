@@ -1,7 +1,8 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from app.schemas import StudentResponse, CreateStudentRequest, UpdateStudentRequest
 from typing import List
 from app.database import Session
+from app.auth.jwt_handler import get_current_admin
 from app.models import Student, Parent, ParentStudent, Users
 from passlib.context import CryptContext
 
@@ -16,7 +17,10 @@ router = APIRouter()
     "/classes/{class_id}/students",
     response_model=List[StudentResponse]
 )
-async def show_students(class_id:int):
+async def show_students(
+    class_id:int, 
+    current_admin=Depends(get_current_admin)
+):
     db = Session()
     try:
         students = (
@@ -30,7 +34,8 @@ async def show_students(class_id:int):
 @router.post("/classes/{class_id}/students")
 async def create_student(
     class_id: int,
-    data: CreateStudentRequest
+    data: CreateStudentRequest,
+    current_admin = Depends(get_current_admin)
 ):
     db = Session()
 
@@ -121,7 +126,10 @@ async def create_student(
         db.close()
 
 @router.delete("/students/{student_id}")
-async def delete_student(student_id: int):
+async def delete_student(
+    student_id: int, 
+    current_admin = Depends(get_current_admin)
+):
     db = Session()
 
     try:
@@ -180,7 +188,10 @@ async def delete_student(student_id: int):
         db.close()
 
 @router.put("/students/{student_id}")
-async def update_student(student_id: int, data: UpdateStudentRequest):
+async def update_student(
+    student_id: int, data: UpdateStudentRequest, 
+    current_admin = Depends(get_current_admin)
+):
     db = Session()
 
     try:

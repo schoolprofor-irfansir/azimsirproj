@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, Depends
-from app.auth.jwt_handler import get_current_teacher
 from app.database import Session
 from app.models import Teacher, SubjectClass, Users
 from app.schemas import TeacherResponse, CreateTeacherRequest
+from app.auth.jwt_handler import get_current_admin
 from passlib.context import CryptContext
 
 router = APIRouter()
@@ -13,7 +13,9 @@ pwd_context = CryptContext(
 )
 
 @router.get("/teachers", response_model=list[TeacherResponse])
-async def get_teachers():
+async def get_teachers(
+    current_admin = Depends(get_current_admin)
+):
     db = Session()
 
     try:
@@ -41,7 +43,10 @@ async def get_teachers():
         db.close()
 
 @router.post("/teachers")
-async def create_teacher(data: CreateTeacherRequest):
+async def create_teacher(
+    data: CreateTeacherRequest,
+    current_admin = Depends(get_current_admin)
+):
 
     db = Session()
     try:
@@ -96,7 +101,10 @@ async def create_teacher(data: CreateTeacherRequest):
         db.close()
 
 @router.delete("/teachers/{teacher_id}")
-async def delete_teacher(teacher_id: int):
+async def delete_teacher(
+    teacher_id: int,
+    current_admin = Depends(get_current_admin)
+):
     db = Session()
 
     try:
