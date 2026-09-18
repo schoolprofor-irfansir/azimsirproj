@@ -5,6 +5,7 @@ from app.database import DBSession, get_db
 from app.models import Assignment, Chapter, SubjectClass, Student, AIContent
 import os
 from app.services.submission import start_submission
+from datetime import datetime
 
 router = APIRouter()
 
@@ -177,15 +178,15 @@ async def submit_assignment(
             detail="Assignment Not Found"
         )
 
-    if assignment.status == "approved":
+    if assignment.status == "passed":
         raise HTTPException(
-            status_code="400",
+            status_code=400,
             detail="Assignment already approved"
         )
 
     if assignment.status == "checking":
         raise HTTPException(
-            status_code="400",
+            status_code=400,
             detail="Assignment already being checked"
         )
     
@@ -220,6 +221,10 @@ async def submit_assignment(
                 status_code=400,
                 detail="No files selected"
             )
+
+        assignment.status = "checking"
+        assignment.submitted_at = datetime.utcnow()
+        db.commit()
 
         background_tasks.add_task(
             start_submission,

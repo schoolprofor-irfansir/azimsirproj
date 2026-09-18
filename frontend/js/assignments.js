@@ -162,19 +162,24 @@ async function loadAssignments(){
                         View Worksheet
                     </button>
 
-                    ${
-                        assignment.status === "pending"
-                        ?
-                        `
-                        <button
-                            onclick="submitAssignment(${assignment.id})"
-                        >
-                            Submit Assignment
-                        </button>
-                        `
-                        :
-                        ""
-                    }
+                ${
+                    assignment.status === "pending" ||
+                    assignment.status === "failed"
+                    ?
+                    `
+                    <button
+                        onclick="submitAssignment(${assignment.id})"
+                    >
+                        ${
+                            assignment.status === "failed"
+                            ? "Retry Assignment"
+                            : "Submit Assignment"
+                        }
+                    </button>
+                    `
+                    :
+                    ""
+                }
 
                 </div>
 

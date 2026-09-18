@@ -934,10 +934,6 @@ def preprocess_submitted_imgs(state: AssignmentState):
             normalized_pages
     }
 
-    return {
-        "normalized_pages":
-            normalized_pages
-    }
 
 def extract_question_regions(state: AssignmentState):
     print(">>> NODE 2: extract_question_regions")
@@ -1843,9 +1839,11 @@ def generate_feedback(state):
     }
 
 def save_assignment_result(state):
+
     db = Session()
 
     try:
+
         assignment = (
             db.query(Assignment)
             .filter(
@@ -1855,22 +1853,107 @@ def save_assignment_result(state):
         )
 
         if not assignment:
+
             raise RuntimeError(
-                f"Assignment {state['assignment_id']} not found"
+                f"Assignment "
+                f"{state['assignment_id']} "
+                f"not found"
             )
 
-        assignment.ai_feedback = state["ai_feedback"]
-        assignment.status = "checked"
+
+        # =================================================
+        # CALCULATE TOTAL MARKS
+        # =================================================
+
+        evaluation_results = (
+            state["evaluation_results"]
+        )
+
+
+        total_obtained = sum(
+            result["obtained_marks"]
+            for result in evaluation_results
+        )
+
+
+        total_possible = sum(
+            result["max_marks"]
+            for result in evaluation_results
+        )
+
+
+        # =================================================
+        # DETERMINE PASS / FAIL
+        # =================================================
+
+        if total_possible == 0:
+
+            status = "failed"
+
+        else:
+
+            percentage = (
+                total_obtained
+                / total_possible
+            ) * 100
+
+
+            if percentage >= 50:
+
+                status = "passed"
+
+            else:
+
+                status = "failed"
+
+
+        # =================================================
+        # SAVE RESULT
+        # =================================================
+
+        assignment.ai_feedback = (
+            state["ai_feedback"]
+        )
+
+        assignment.status = status
+
 
         db.commit()
 
+
+        print(
+            f"Assignment "
+            f"{assignment.id}: "
+            f"{total_obtained}/"
+            f"{total_possible} "
+            f"({percentage:.2f}%) "
+            f"-> {status}"
+        )
+
+
         return {
-            "status": "checked"
+
+            "status":
+                status,
+
+            "total_obtained":
+                total_obtained,
+
+            "total_possible":
+                total_possible,
+
+            "percentage":
+                percentage
         }
 
+
     except Exception:
+
         db.rollback()
+
         raise
 
+
     finally:
+
         db.close()
