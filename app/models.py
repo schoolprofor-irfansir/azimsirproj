@@ -578,6 +578,7 @@ class Notification(Base):
     message: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    is_seen: Mapped[bool] = mapped_column(Boolean, default=False)
 
     recipient = relationship(
         "Users",

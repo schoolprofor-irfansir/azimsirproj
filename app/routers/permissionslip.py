@@ -1,7 +1,23 @@
 from fastapi import APIRouter, Depends, HTTPException
-from app.models import Student, ParentStudent, SubjectClass, PermissionSlip, PermissionBoard, Teacher, PermissionResp
+from app.models import (
+    Student, 
+    ParentStudent, 
+    Users, 
+    Notification, 
+    SubjectClass, 
+    PermissionSlip, 
+    PermissionBoard, 
+    Teacher, 
+    PermissionResp
+)
 from app.database import DBSession, get_db
-from app.schemas import SlipPost, ParentPermissionSchema, slipResponses, ParentSlipResponse, TeacherSlips
+from app.schemas import (
+    SlipPost, 
+    ParentPermissionSchema, 
+    slipResponses, 
+    ParentSlipResponse, 
+    TeacherSlips
+)
 from app.auth.jwt_handler import get_current_teacher, get_current_parent
 from datetime import datetime
 from app.services.notifications import create_notification

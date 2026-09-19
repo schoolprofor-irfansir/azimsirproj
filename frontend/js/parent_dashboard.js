@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
 
     loadDashboard();
-
+    checkUnreadNotifications();
 });
 
 
@@ -570,10 +570,8 @@ function switchPage(pageId, button) {
 
 function openNotifications() {
 
-    alert(
-        "Notifications will be available here."
-    );
-
+    window.location.href = 
+        `/static/notifications.html`
 }
 
 function logout() {
@@ -596,4 +594,71 @@ function escapeHtml(value) {
 
     return div.innerHTML;
 
+}
+
+async function checkUnreadNotifications() {
+
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch("/notifications", {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            return;
+        }
+
+        const notifications = await response.json();
+
+        const hasUnread = notifications.some(
+            notification => notification.is_read === false
+        );
+
+        const notificationButton =
+            document.querySelector('[onclick="openNotifications()"]');
+
+        if (!notificationButton) {
+            return;
+        }
+
+        if (hasUnread) {
+            notificationButton.classList.add("has-unread");
+
+            // Optional little badge
+            let badge = notificationButton.querySelector(".notification-badge");
+
+            if (!badge) {
+                badge = document.createElement("span");
+                badge.className = "notification-badge";
+                badge.textContent = "!";
+                notificationButton.appendChild(badge);
+            }
+
+        } else {
+            notificationButton.classList.remove("has-unread");
+
+            const badge =
+                notificationButton.querySelector(".notification-badge");
+
+            if (badge) {
+                badge.remove();
+            }
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Failed to check notifications:",
+            error
+        );
+
+    }
 }

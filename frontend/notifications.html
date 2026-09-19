@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Notifications | BrightLoop</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/notifications.css"
+    >
+
+</head>
+
+
+<body>
+
+    <div class="app-shell">
+
+
+        <!-- =========================================
+             SIDEBAR
+        ========================================== -->
+
+        <aside class="sidebar">
+
+            <div class="brand">
+
+                <div class="brand-mark">
+                    B
+                </div>
+
+                <div>
+
+                    <div class="brand-name">
+                        BrightLoop
+                    </div>
+
+                    <div class="brand-subtitle">
+                        School Management
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <nav class="sidebar-nav">
+
+                <a
+                    href="#"
+                    class="nav-item"
+                    onclick="goDashboard(); return false;"
+                >
+
+                    <span class="nav-icon">
+                        ▦
+                    </span>
+
+                    <span>
+                        Dashboard
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="/static/notifications.html"
+                    class="nav-item active"
+                >
+
+                    <span class="nav-icon">
+                        🔔
+                    </span>
+
+                    <span>
+                        Notifications
+                    </span>
+
+                    <span
+                        id="notificationBadge"
+                        class="notification-badge"
+                        style="display: none;"
+                    >
+                        0
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="#"
+                    class="nav-item"
+                    onclick="goBack(); return false;"
+                >
+
+                    <span class="nav-icon">
+                        ←
+                    </span>
+
+                    <span>
+                        Back
+                    </span>
+
+                </a>
+
+            </nav>
+
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-status">
+
+                    <div class="status-dot"></div>
+
+                    <div>
+
+                        <div class="status-title">
+                            System Online
+                        </div>
+
+                        <div class="status-text">
+                            Everything is running normally
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- =========================================
+             MAIN CONTENT
+        ========================================== -->
+
+        <main class="main-content">
+
+
+            <!-- TOP BAR -->
+
+            <header class="topbar">
+
+                <div>
+
+                    <div class="eyebrow">
+                        YOUR UPDATES
+                    </div>
+
+                    <h1>
+                        Notifications
+                    </h1>
+
+                    <p class="page-subtitle">
+                        Stay up to date with everything happening at school.
+                    </p>
+
+                </div>
+
+
+                <div class="topbar-actions">
+
+                    <button
+                        id="markAllButton"
+                        class="secondary-button"
+                        onclick="markNotificationsAsSeen()"
+                    >
+                        Mark all as read
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- =====================================
+                 NOTIFICATION SUMMARY
+            ====================================== -->
+
+            <section class="summary-grid">
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        🔔
+                    </div>
+
+                    <div>
+
+                        <div
+                            id="totalCount"
+                            class="summary-number"
+                        >
+                            0
+                        </div>
+
+                        <div class="summary-label">
+                            Total notifications
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon unread">
+                        ●
+                    </div>
+
+                    <div>
+
+                        <div
+                            id="unreadCount"
+                            class="summary-number"
+                        >
+                            0
+                        </div>
+
+                        <div class="summary-label">
+                            Unread
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        ✓
+                    </div>
+
+                    <div>
+
+                        <div
+                            id="readCount"
+                            class="summary-number"
+                        >
+                            0
+                        </div>
+
+                        <div class="summary-label">
+                            Read
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 FILTER BAR
+            ====================================== -->
+
+            <section class="notification-toolbar">
+
+                <div class="filter-group">
+
+                    <button
+                        class="filter-button active"
+                        data-filter="all"
+                        onclick="setFilter('all')"
+                    >
+                        All
+                    </button>
+
+                    <button
+                        class="filter-button"
+                        data-filter="unread"
+                        onclick="setFilter('unread')"
+                    >
+                        Unread
+                    </button>
+
+                    <button
+                        class="filter-button"
+                        data-filter="read"
+                        onclick="setFilter('read')"
+                    >
+                        Read
+                    </button>
+
+                </div>
+
+
+                <button
+                    class="refresh-button"
+                    onclick="loadNotifications()"
+                >
+                    ↻ Refresh
+                </button>
+
+            </section>
+
+
+            <!-- =====================================
+                 NOTIFICATIONS
+            ====================================== -->
+
+            <section class="notifications-section">
+
+                <div
+                    id="notificationsList"
+                    class="notifications-container"
+                ></div>
+
+            </section>
+
+
+        </main>
+
+    </div>
+
+
+    <script src="/static/js/notifications.js"></script>
+
+</body>
+
+</html>

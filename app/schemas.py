@@ -258,3 +258,11 @@ class slipResponses(BaseModel):
     student_name: str
     response: str
     responded_at: str
+
+class NotificationResp(BaseModel):
+    id: int
+    title: str
+    message: str
+    type: str
+    created_at: datetime
+    is_read: bool

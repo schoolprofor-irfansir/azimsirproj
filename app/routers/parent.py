@@ -199,7 +199,7 @@ async def get_parent(
                     type="assignment",
                     title="Pending Assignment",
                     description="You have an assignment waiting.",
-                    created_at=assignment.created_at,
+                    created_at=assignment.assigned_at,
                     due_label=None,
                     urgent=False
                 )
@@ -238,6 +238,7 @@ async def get_parent(
         attention=attention_data,
         classes=classes_data
     )
+
 @router.get("/parent/children", response_model=ParentChildResp)
 async def child_select(
     current_parent: Parent = Depends(get_current_parent)

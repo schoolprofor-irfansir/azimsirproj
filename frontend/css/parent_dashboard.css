@@ -1348,3 +1348,84 @@ body {
     }
 
 }
+
+/* =========================================
+   UNREAD NOTIFICATION
+========================================= */
+
+.notification-btn {
+    position: relative;
+    transition:
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
+}
+
+.notification-btn.has-unread {
+    animation: notificationGlow 1.5s ease-in-out infinite;
+}
+
+@keyframes notificationGlow {
+
+    0% {
+        box-shadow: 0 0 0 rgba(220, 38, 38, 0);
+    }
+
+    50% {
+        box-shadow:
+            0 0 12px rgba(220, 38, 38, 0.65),
+            0 0 25px rgba(220, 38, 38, 0.35);
+    }
+
+    100% {
+        box-shadow: 0 0 0 rgba(220, 38, 38, 0);
+    }
+
+}
+
+
+/* Red notification badge */
+
+.notification-badge {
+
+    position: absolute;
+
+    top: -5px;
+    right: -5px;
+
+    width: 20px;
+    height: 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #dc2626;
+    color: white;
+
+    border-radius: 50%;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    box-shadow:
+        0 0 8px rgba(220, 38, 38, 0.7);
+
+    animation: badgePulse 1.2s ease-in-out infinite;
+}
+
+
+@keyframes badgePulse {
+
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.12);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+
+}
