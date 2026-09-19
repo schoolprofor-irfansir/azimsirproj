@@ -68,7 +68,7 @@ async function loadChildren(){
 
 }
 
-function selectChild(studentId){
+function selectChild(studentId) {
 
     localStorage.setItem(
         "student_id",
@@ -78,34 +78,44 @@ function selectChild(studentId){
     const destination =
         localStorage.getItem("parent_destination");
 
-    if(destination === "notes"){
+
+    if (destination === "notes") {
 
         window.location.href =
             "/static/subjects.html";
 
     }
 
-    else if(destination === "worksheets"){
+    else if (destination === "worksheets") {
 
         window.location.href =
             "/static/subject_worksheets.html";
 
     }
 
-    else if(destination === "flashcards"){
+    else if (destination === "flashcards") {
 
         window.location.href =
             "/static/subject_flashcards.html";
 
     }
 
-    else if(destination === "notices"){
+    else if (destination === "notices") {
 
-        window.location.href = 
+        window.location.href =
             "/static/parent_notices.html";
+
+    }
+
+    else if (destination === "analytics") {
+
+        window.location.href =
+            "/static/parent_dashboard.html";
+
     }
 
 }
+
 
 function goBack(){
 

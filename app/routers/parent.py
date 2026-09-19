@@ -300,3 +300,5 @@ async def student_page(
             for subject_class in student.classroom.subjects
         ]
     }
+
+#@router.get("/parent/{child_id}/analytics")

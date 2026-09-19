@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     loadDashboard();
     checkUnreadNotifications();
+
 });
 
 
@@ -520,17 +521,14 @@ function switchPage(pageId, button) {
     const pages =
         document.querySelectorAll(".page");
 
-
     pages.forEach(page => {
 
         page.classList.remove("active");
 
     });
 
-
     const selectedPage =
         document.getElementById(pageId);
-
 
     if (selectedPage) {
 
@@ -540,12 +538,10 @@ function switchPage(pageId, button) {
 
     }
 
-
     const navItems =
         document.querySelectorAll(
             ".nav-item"
         );
-
 
     navItems.forEach(item => {
 
@@ -553,13 +549,11 @@ function switchPage(pageId, button) {
 
     });
 
-
     if (button) {
 
         button.classList.add("active");
 
     }
-
 
     window.scrollTo({
         top: 0,
@@ -661,4 +655,202 @@ async function checkUnreadNotifications() {
         );
 
     }
+}
+
+
+
+// ==========================================
+// ANALYTICS
+// ==========================================
+
+async function loadAnalyticsChildren() {
+
+    const token =
+        localStorage.getItem("access_token");
+
+
+    if (!token) {
+
+        window.location.href = "/";
+
+        return;
+
+    }
+
+
+    const container =
+        document.getElementById(
+            "analyticsChildrenContainer"
+        );
+
+
+    if (!container) {
+
+        console.error(
+            "analyticsChildrenContainer not found"
+        );
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/parent/children",
+                {
+                    headers: {
+                        Authorization:
+                            `Bearer ${token}`
+                    }
+                }
+            );
+
+
+        if (!response.ok) {
+
+            console.error(
+                "Failed to load children:",
+                response.status
+            );
+
+            return;
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        container.innerHTML = "";
+
+
+        if (
+            !data.children ||
+            data.children.length === 0
+        ) {
+
+            container.innerHTML = `
+
+                <div class="empty-state">
+
+                    <h3>
+                        No children linked
+                    </h3>
+
+                    <p>
+                        There are no children linked
+                        to this parent account.
+                    </p>
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+
+        data.children.forEach(child => {
+
+            const card =
+                document.createElement("buttom");
+                
+            card.type = "button";
+
+            card.className =
+                "analytics-child-card";
+
+
+            card.onclick = () => {
+
+                selectAnalyticsChild(
+                    child.student_id
+                );
+
+            };
+
+
+            card.innerHTML = `
+
+                <div class="analytics-child-info">
+
+                    <h3>
+                        ${escapeHtml(
+                            child.full_name
+                        )}
+                    </h3>
+
+                    <p>
+                        Roll No:
+                        ${child.roll_no}
+                    </p>
+
+                </div>
+
+
+                <div class="analytics-child-arrow">
+                    →
+                </div>
+
+            `;
+
+
+            container.appendChild(card);
+
+        });
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Failed to load analytics children:",
+            error
+        );
+
+
+        container.innerHTML = `
+
+            <div class="empty-state">
+
+                <h3>
+                    Unable to load children
+                </h3>
+
+                <p>
+                    Please try again.
+                </p>
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+// ==========================================
+// CHILD SELECTED
+// ==========================================
+
+function selectAnalyticsChild(studentId) {
+
+    console.log(
+        "Analytics child selected:",
+        studentId
+    );
+
+    /*
+    Nothing else happens yet.
+
+    We will decide later where
+    the selected child goes.
+    */
+
 }

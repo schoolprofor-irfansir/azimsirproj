@@ -1429,3 +1429,119 @@ body {
     }
 
 }
+
+/* ==========================================
+   ANALYTICS CHILD CARDS
+========================================== */
+
+.analytics-children-container {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(260px, 1fr)
+    );
+    gap: 20px;
+    margin-top: 24px;
+}
+
+
+.analytics-child-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 24px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 16px;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+
+.analytics-child-card:hover {
+
+    transform: translateY(-3px);
+
+    border-color: #22c55e;
+
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.08);
+
+}
+
+
+.analytics-child-card:active {
+
+    transform: translateY(-1px);
+
+}
+
+
+.analytics-child-info h3 {
+
+    margin: 0 0 6px;
+
+    font-size: 18px;
+
+    font-weight: 700;
+
+    color: #111827;
+
+}
+
+
+.analytics-child-info p {
+
+    margin: 0;
+
+    font-size: 14px;
+
+    color: #6b7280;
+
+}
+
+
+.analytics-child-arrow {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: 50%;
+
+    background: #f0fdf4;
+
+    color: #16a34a;
+
+    font-size: 22px;
+
+    font-weight: 700;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+
+}
+
+
+.analytics-child-card:hover
+.analytics-child-arrow {
+
+    background: #dcfce7;
+
+    transform: translateX(3px);
+
+}

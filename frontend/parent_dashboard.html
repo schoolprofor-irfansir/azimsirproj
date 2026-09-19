@@ -314,14 +314,12 @@
             </section>
 
         </main>
-
-
         <!-- =================================
-             LEARN
+            ANALYTICS
         ================================== -->
 
         <main
-            id="learnPage"
+            id="analytics"
             class="page"
         >
 
@@ -330,35 +328,59 @@
                 <div class="page-header">
 
                     <span class="eyebrow">
-                        LEARNING
+                        ACADEMICS
                     </span>
 
                     <h1>
-                        Learn
+                        Analytics
                     </h1>
 
                     <p>
-                        Learning tools and resources for your child.
+                        Select a child to view their academic analytics.
                     </p>
 
                 </div>
 
 
-                <div class="placeholder-page">
+                <!-- CHILD SELECTION -->
 
-                    <div class="placeholder-icon">
-                        ✦
+                <section class="analytics-children-section">
+
+                    <div class="section-heading">
+
+                        <div>
+
+                            <h2>
+                                Your Children
+                            </h2>
+
+                            <p>
+                                Choose a child to continue.
+                            </p>
+
+                        </div>
+
                     </div>
 
-                    <h2>
-                        Learning tools
-                    </h2>
 
-                    <p>
-                        Learning tools will appear here.
-                    </p>
+                    <div
+                        id="analyticsChildrenContainer"
+                        class="analytics-children-container"
+                    >
 
-                </div>
+                    </div>
+
+                </section>
+
+
+                <!-- FUTURE ANALYTICS -->
+
+                <section
+                    id="studentAnalyticsContainer"
+                    class="student-analytics-container"
+                >
+
+                </section>
 
             </section>
 
@@ -545,19 +567,16 @@
 
     </button>
 
-
     <button
         class="nav-item"
-        onclick="switchPage('learnPage', this)"
+        onclick="switchPage('analytics', this); loadAnalyticsChildren()"
     >
 
         <span class="nav-icon">
             ✦
         </span>
 
-        <span>
-            Learn
-        </span>
+        Analytics
 
     </button>
 
