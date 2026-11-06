@@ -83,15 +83,17 @@ async def post_slip(
                 user_id=parent_user_for_class[0].id
             )
 
+            db.add(submission)
+            db.flush()
+
             create_notification(
                 db=db,
                 user_id=submission.user_id,
                 passed_title="PERMISSION SLIP",
                 passed_message=data.content,
-                passed_type="PERMISSION SLIP"
+                passed_type="PERMISSION SLIP",
+                link=f"/static/parent_permission.html?student_id={student.id}&slip_id={submission.id}"
             )
-
-            db.add(submission)
 
         db.commit()
         return
@@ -159,15 +161,17 @@ async def post_slip(
             expiry=data.expiry
         )
 
+        db.add(submission)
+        db.flush()
+
         create_notification(
             db=db,
             user_id=submission.user_id,
             passed_title="PERMISSION SLIP",
             passed_message=data.content,
-            passed_type="PERMISSION SLIP"
+            passed_type="PERMISSION SLIP",
+            link=f"/static/parent_permission.html?student_id={data.target_student}&slip_id={submission.id}"
         )
-
-        db.add(submission)
         db.commit()
 
         return

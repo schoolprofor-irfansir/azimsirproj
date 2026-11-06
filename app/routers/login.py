@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from app.database import Session, DBSession, get_db
-from app.models import Admin, Teacher, Student, Parent
+from app.models import Admin, Teacher, Student, Parent, CanteenAdmin
 from app.schemas import LoginRequest
 from passlib.context import CryptContext
 from app.auth.jwt_handler import create_access_token
@@ -16,15 +16,42 @@ pwd_context = CryptContext(
 async def login(data: LoginRequest, db: DBSession = Depends(get_db)):
 
     if data.role == "admin":
-        
+
+        # ordinary admin first; only fall through to canteen admin if no Admin row matches
         admin = db.query(Admin).filter(Admin.name == data.username).first()
-        if not admin:
+        if admin:
+            passcheck = pwd_context.verify(
+                data.password,
+                admin.hashed_pass
+            )
+            if not passcheck:
+                return {
+                    "message":"Invalid username or password"
+                }
+            token = create_access_token(
+                {
+                    "id":admin.id,
+                    "role":"admin"
+                }
+            )
+            return {
+                "access_token": token,
+                "token_type": "bearer",
+                "role": "admin"
+            }
+
+        canteen_admin = (
+            db.query(CanteenAdmin)
+            .filter(CanteenAdmin.username == data.username)
+            .first()
+        )
+        if not canteen_admin:
             return {
                 "message":"Invalid username or password"
             }
         passcheck = pwd_context.verify(
             data.password,
-            admin.hashed_pass
+            canteen_admin.hashed_pass
         )
         if not passcheck:
             return {
@@ -32,14 +59,14 @@ async def login(data: LoginRequest, db: DBSession = Depends(get_db)):
             }
         token = create_access_token(
             {
-                "id":admin.id,
-                "role":"admin"
+                "id":canteen_admin.id,
+                "role":"canteen_admin"
             }
         )
         return {
             "access_token": token,
             "token_type": "bearer",
-            "role": "admin"
+            "role": "canteen_admin"
         }
     elif data.role == "teacher":
         

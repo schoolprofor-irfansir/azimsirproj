@@ -120,6 +120,113 @@ body{
 
 }
 
+.canteen-panel{
+
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    margin-top:30px;
+    max-width:480px;
+    box-shadow:0 3px 8px rgba(0,0,0,.15);
+
+}
+
+.canteen-panel h2{
+
+    margin-bottom:20px;
+
+}
+
+.canteen-panel label{
+
+    display:block;
+    font-size:14px;
+    margin-bottom:6px;
+    color:#374151;
+
+}
+
+.canteen-panel input{
+
+    width:100%;
+    padding:12px;
+    margin-bottom:16px;
+    border:1px solid #d1d5db;
+    border-radius:6px;
+    font-size:15px;
+
+}
+
+.canteen-panel input:focus{
+
+    outline:none;
+    border-color:#1f2937;
+
+}
+
+.canteen-actions{
+
+    display:flex;
+    gap:12px;
+
+}
+
+.canteen-actions button{
+
+    padding:12px 18px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:15px;
+
+}
+
+#canteenCreateBtn{
+
+    background:#1f2937;
+    color:white;
+
+}
+
+#canteenCreateBtn:hover{
+
+    background:#374151;
+
+}
+
+#canteenCancelBtn{
+
+    background:#e5e7eb;
+    color:#1f2937;
+
+}
+
+#canteenCancelBtn:hover{
+
+    background:#d1d5db;
+
+}
+
+#canteenMessage{
+
+    margin-top:16px;
+    font-size:14px;
+    min-height:20px;
+
+}
+
+#canteenMessage.success{
+
+    color:#15803d;
+
+}
+
+#canteenMessage.error{
+
+    color:#b91c1c;
+
+}
+
 .card h2{
 
     margin-bottom:10px;

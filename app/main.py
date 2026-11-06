@@ -7,6 +7,7 @@ from app.routers import teacher, subjects, teacher_dash
 from app.routers import worksheets, admin_dash, student_dashboard
 from app.routers import chapters, show_chapters, parent
 from app.routers import assignments, notices, permissionslip, notifications
+from app.routers import canteen
 from app.database import Base, engine
 
 #creates all missing tables from the db before starting the application
@@ -32,6 +33,12 @@ app.mount(
     name="uploads"
 )
 
+@app.get("/health")
+async def health_check():
+    return {
+        "status":"healthy"
+    }
+
 #junction for all routers/pages inclusion.
 
 app.include_router(login.router)
@@ -50,6 +57,7 @@ app.include_router(assignments.router)
 app.include_router(notices.router)
 app.include_router(permissionslip.router)
 app.include_router(notifications.router)
+app.include_router(canteen.router)
 
 @app.get("/")
 async def home():

@@ -69,13 +69,64 @@
 
         </div>
 
-        <div class="card">
+        <div class="card" id="canteenCard">
 
-            <h2>Canteen</h2>
+            <h2>Canteen Admin</h2>
 
-            <p>Coming Soon</p>
+            <p>Create a canteen admin account</p>
 
         </div>
+
+    </div>
+
+    <div class="canteen-panel" id="canteenPanel" hidden>
+
+        <h2>Create Canteen Admin</h2>
+
+        <form id="canteenAdminForm">
+
+            <label for="canteenUsername">Username</label>
+
+            <input
+                id="canteenUsername"
+                name="username"
+                type="text"
+                autocomplete="off"
+                required
+            >
+
+            <label for="canteenPassword">Password</label>
+
+            <input
+                id="canteenPassword"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+            >
+
+            <div class="canteen-actions">
+
+                <button
+                    type="submit"
+                    id="canteenCreateBtn"
+                >
+                    Create Account
+                </button>
+
+                <button
+                    type="button"
+                    id="canteenCancelBtn"
+                >
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+        <p id="canteenMessage" role="status"></p>
 
     </div>
 

@@ -1,6 +1,6 @@
 from .database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import Column, Integer, String, ForeignKey, Boolean, DateTime, Text
+from sqlalchemy import Column, Integer, String, ForeignKey, Boolean, DateTime, Text, Float, Date, UniqueConstraint
 from datetime import datetime
 from sqlalchemy.dialects.postgresql import JSONB
 
@@ -11,6 +11,43 @@ class Admin(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String)
     hashed_pass: Mapped[str] = mapped_column(String)
+
+#canteen admin table model
+class CanteenAdmin(Base):
+    __tablename__ = "canteenadmin"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    username: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    hashed_pass: Mapped[str] = mapped_column(String, nullable=False)
+
+    user_canteen_admin = relationship(
+        "Users",
+        back_populates="canteen_admin"
+    )
+
+    canteen_items = relationship(
+        "CanteenItem",
+        back_populates="canteen_admin",
+        cascade="all, delete-orphan"
+    )
+
+    weekly_schedules = relationship(
+        "CanteenWeeklySchedule",
+        back_populates="canteen_admin",
+        cascade="all, delete-orphan"
+    )
+
+    windows = relationship(
+        "CanteenWindow",
+        back_populates="canteen_admin",
+        cascade="all, delete-orphan"
+    )
+
+    sessions = relationship(
+        "CanteenSession",
+        back_populates="canteen_admin",
+        cascade="all, delete-orphan"
+    )
 
 #student table model
 class Student(Base):
@@ -543,6 +580,19 @@ class Users(Base):
         nullable=True
     )
 
+    canteen_admin_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("canteenadmin.id"),
+        nullable=True
+    )
+
+    # the Users row of the Admin who created and owns this account (NULL for everyone except canteen admins)
+    admin_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=True
+    )
+
     student = relationship(
         "Student",
         back_populates="user_student"
@@ -556,6 +606,25 @@ class Users(Base):
     teacher = relationship(
         "Teacher",
         back_populates="user_teacher"
+    )
+
+    canteen_admin = relationship(
+        "CanteenAdmin",
+        back_populates="user_canteen_admin"
+    )
+
+    # self-referential: who created this account (canteen admins only)
+    admin = relationship(
+        "Users",
+        foreign_keys=[admin_id],
+        remote_side=[id],
+        back_populates="canteen_admins"
+    )
+
+    canteen_admins = relationship(
+        "Users",
+        foreign_keys=[admin_id],
+        back_populates="admin"
     )
 
     notifications = relationship(
@@ -579,8 +648,170 @@ class Notification(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     is_seen: Mapped[bool] = mapped_column(Boolean, default=False)
+    link: Mapped[str | None] = mapped_column(String, nullable=True)
 
     recipient = relationship(
         "Users",
         back_populates="notifications"
+    )
+#canteen item table model
+class CanteenItem(Base):
+    __tablename__ = "canteenitem"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    canteen_admin_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("canteenadmin.id"),
+        nullable=False
+    )  #owner of this item
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    price: Mapped[float] = mapped_column(Float, nullable=False)
+    type: Mapped[str] = mapped_column(String, nullable=False)
+    is_available: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    canteen_admin = relationship(
+        "CanteenAdmin",
+        back_populates="canteen_items"
+    )
+
+    window_items = relationship(
+        "CanteenWindowItem",
+        back_populates="item",
+        cascade="all, delete-orphan"
+    )
+
+#recurring weekly template for canteen operating days
+class CanteenWeeklySchedule(Base):
+    __tablename__ = "canteenweeklyschedule"
+    __table_args__ = (
+        UniqueConstraint(
+            "canteen_admin_id",
+            "day_of_week",
+            name="uq_weeklyschedule_admin_day"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    canteen_admin_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("canteenadmin.id"),
+        nullable=False
+    )
+    day_of_week: Mapped[int] = mapped_column(Integer, nullable=False)  #0=Monday ... 6=Sunday
+    is_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    opening_time: Mapped[str] = mapped_column(String(5), nullable=False, default="11:00")
+    closing_time: Mapped[str] = mapped_column(String(5), nullable=False, default="14:00")
+
+    canteen_admin = relationship(
+        "CanteenAdmin",
+        back_populates="weekly_schedules"
+    )
+
+#an operating window on a specific date
+class CanteenWindow(Base):
+    __tablename__ = "canteenwindow"
+    __table_args__ = (
+        UniqueConstraint(
+            "canteen_admin_id",
+            "window_date",
+            "opening_time",
+            "closing_time",
+            name="uq_window_admin_date_period"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    canteen_admin_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("canteenadmin.id"),
+        nullable=False
+    )
+    window_date: Mapped[Date] = mapped_column(Date, nullable=False)
+    opening_time: Mapped[str] = mapped_column(String(5), nullable=False)
+    closing_time: Mapped[str] = mapped_column(String(5), nullable=False)
+    status: Mapped[str] = mapped_column(String, nullable=False, default="scheduled")  #scheduled/open/closed
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    canteen_admin = relationship(
+        "CanteenAdmin",
+        back_populates="windows"
+    )
+
+    menu_items = relationship(
+        "CanteenWindowItem",
+        back_populates="window",
+        cascade="all, delete-orphan"
+    )
+
+    session = relationship(
+        "CanteenSession",
+        back_populates="window",
+        cascade="all, delete-orphan",
+        uselist=False
+    )
+
+#items selected for a window, with a per-window selling price
+class CanteenWindowItem(Base):
+    __tablename__ = "canteenwindowitem"
+    __table_args__ = (
+        UniqueConstraint(
+            "window_id",
+            "item_id",
+            name="uq_windowitem_window_item"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    window_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("canteenwindow.id"),
+        nullable=False
+    )
+    item_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("canteenitem.id"),
+        nullable=False
+    )
+    selling_price: Mapped[float] = mapped_column(Float, nullable=False)
+    item_name: Mapped[str] = mapped_column(String, nullable=False)  #snapshot of name at time of selection
+
+    window = relationship(
+        "CanteenWindow",
+        back_populates="menu_items"
+    )
+
+    item = relationship(
+        "CanteenItem",
+        back_populates="window_items"
+    )
+
+#an operating session powering a window (one per window)
+class CanteenSession(Base):
+    __tablename__ = "canteensession"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    window_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("canteenwindow.id"),
+        nullable=False,
+        unique=True
+    )
+    canteen_admin_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("canteenadmin.id"),
+        nullable=False
+    )
+    status: Mapped[str] = mapped_column(String, nullable=False, default="open")  #open/closed
+    started_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    window = relationship(
+        "CanteenWindow",
+        back_populates="session"
+    )
+
+    canteen_admin = relationship(
+        "CanteenAdmin",
+        back_populates="sessions"
     )

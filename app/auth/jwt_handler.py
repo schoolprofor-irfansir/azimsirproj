@@ -7,7 +7,7 @@ from typing import Dict
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session as DBSession
 from app.database import get_db
-from app.models import Admin, Student, Teacher, Parent
+from app.models import Admin, Student, Teacher, Parent, CanteenAdmin
 
 load_dotenv()
 
@@ -99,6 +99,19 @@ def get_current_user(
 
             return student
 
+        if role == "canteen_admin":
+
+            canteen_admin = (
+                db.query(CanteenAdmin)
+                .filter(CanteenAdmin.id==user_id)
+                .first()
+            )
+
+            if not canteen_admin:
+                raise credentials_exception
+
+            return canteen_admin
+
         if role == "parent":
         
             parent = (
@@ -148,6 +161,17 @@ def get_current_admin(
         raise HTTPException(
             status_code=403,
             detail="admins only"
+        )
+
+    return current_user
+
+def get_current_canteen_admin(
+        current_user = Depends(get_current_user)
+):
+    if not isinstance(current_user, CanteenAdmin):
+        raise HTTPException(
+            status_code=403,
+            detail="canteen admins only"
         )
 
     return current_user

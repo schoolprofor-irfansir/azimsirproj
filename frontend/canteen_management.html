@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="BrightLoop canteen administration — manage items, weekly schedules and operating windows."
+    >
+
+    <title>BrightLoop — Canteen Management</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/canteen_management.css"
+    >
+
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-mark">
+                B
+            </div>
+
+            <span>brightloop</span>
+
+        </div>
+
+
+        <div class="sidebar-section">
+
+            <span class="sidebar-label">
+                CANTEEN
+            </span>
+
+            <nav>
+
+                <button
+                    class="nav-item active"
+                    type="button"
+                    data-panel="items"
+                >
+
+                    <span class="nav-icon">
+                        ◈
+                    </span>
+
+                    Items
+
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    type="button"
+                    data-panel="schedule"
+                >
+
+                    <span class="nav-icon">
+                        ▤
+                    </span>
+
+                    Weekly Schedule
+
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    type="button"
+                    data-panel="windows"
+                >
+
+                    <span class="nav-icon">
+                        ◷
+                    </span>
+
+                    Windows
+
+                </button>
+
+            </nav>
+
+        </div>
+
+
+        <div class="sidebar-bottom">
+
+            <button
+                id="logoutBtn"
+                class="logout-btn"
+            >
+
+                <span class="logout-icon">
+                    ↪
+                </span>
+
+                Logout
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =========================
+         MAIN
+    ========================== -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div>
+
+                <div class="eyebrow">
+                    CANTEEN ADMIN
+                </div>
+
+                <h1 id="topbarTitle">
+                    Items
+                </h1>
+
+            </div>
+
+        </header>
+
+
+        <section class="content">
+
+
+            <!-- =========================
+                 ITEMS PANEL
+            ========================== -->
+
+            <div
+                id="panel-items"
+                class="panel"
+            >
+
+                <div class="panel-grid">
+
+                    <div class="card form-card">
+
+                        <h2 id="itemFormTitle">
+                            Add Item
+                        </h2>
+
+                        <form id="itemForm">
+
+                            <label for="itemName">
+                                Name
+                            </label>
+
+                            <input
+                                id="itemName"
+                                type="text"
+                                placeholder="e.g. Veg Sandwich"
+                                required
+                            >
+
+                            <label for="itemPrice">
+                                Default Price (₹)
+                            </label>
+
+                            <input
+                                id="itemPrice"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                placeholder="40.00"
+                                required
+                            >
+
+                            <label for="itemType">
+                                Type
+                            </label>
+
+                            <select id="itemType">
+                                <option value="Snacks">Snacks</option>
+                                <option value="Main Course">Main Course</option>
+                                <option value="Beverages">Beverages</option>
+                                <option value="Dessert">Dessert</option>
+                                <option value="Combo">Combo</option>
+                                <option value="Other">Other</option>
+                            </select>
+
+                            <label class="checkbox-row" for="itemAvailable">
+
+                                <input
+                                    id="itemAvailable"
+                                    type="checkbox"
+                                    checked
+                                >
+
+                                Available for sale
+
+                            </label>
+
+                            <div class="form-actions">
+
+                                <button
+                                    type="submit"
+                                    id="itemSubmitBtn"
+                                    class="btn btn-primary"
+                                >
+                                    Add Item
+                                </button>
+
+                                <button
+                                    type="button"
+                                    id="itemCancelEditBtn"
+                                    class="btn btn-secondary"
+                                    hidden
+                                >
+                                    Cancel
+                                </button>
+
+                            </div>
+
+                            <p
+                                id="itemMessage"
+                                class="form-message"
+                                role="status"
+                            ></p>
+
+                        </form>
+
+                    </div>
+
+
+                    <div class="card table-card">
+
+                        <div class="table-card-head">
+
+                            <h2>
+                                Menu Items
+                            </h2>
+
+                            <span
+                                id="itemsCount"
+                                class="count-pill"
+                            >
+                                0 items
+                            </span>
+
+                        </div>
+
+                        <div class="table-wrap">
+
+                            <table class="data-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Type</th>
+                                        <th>Default Price</th>
+                                        <th>Available</th>
+                                        <th class="actions-col">Actions</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="itemsTableBody"></tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p
+                            id="itemsEmpty"
+                            class="empty-note"
+                            hidden
+                        >
+                            No items yet. Add your first item using the form.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 SCHEDULE PANEL
+            ========================== -->
+
+            <div
+                id="panel-schedule"
+                class="panel"
+                hidden
+            >
+
+                <div class="card schedule-card">
+
+                    <div class="table-card-head">
+
+                        <div>
+
+                            <h2>
+                                Weekly Schedule
+                            </h2>
+
+                            <p class="muted">
+                                Recurring template for the canteen week.
+                                Use it to generate operating windows.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <form id="scheduleForm">
+
+                        <div id="scheduleRows"></div>
+
+                        <div class="form-actions">
+
+                            <button
+                                type="submit"
+                                id="saveScheduleBtn"
+                                class="btn btn-primary"
+                            >
+                                Save Schedule
+                            </button>
+
+                            <button
+                                type="button"
+                                id="generateWindowsBtn"
+                                class="btn btn-secondary"
+                            >
+                                Generate windows (next 7 days)
+                            </button>
+
+                        </div>
+
+                        <p
+                            id="scheduleMessage"
+                            class="form-message"
+                            role="status"
+                        ></p>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 WINDOWS PANEL
+            ========================== -->
+
+            <div
+                id="panel-windows"
+                class="panel"
+                hidden
+            >
+
+                <div class="panel-grid">
+
+                    <div class="card form-card">
+
+                        <h2>
+                            Create Window
+                        </h2>
+
+                        <form
+                            id="windowForm"
+                            autocomplete="off"
+                        >
+
+                            <label for="windowDate">
+                                Date
+                            </label>
+
+                            <input
+                                id="windowDate"
+                                type="date"
+                                required
+                            >
+
+                            <label for="windowOpening">
+                                Opens
+                            </label>
+
+                            <input
+                                id="windowOpening"
+                                type="time"
+                                value="11:00"
+                                required
+                            >
+
+                            <label for="windowClosing">
+                                Closes
+                            </label>
+
+                            <input
+                                id="windowClosing"
+                                type="time"
+                                value="14:00"
+                                required
+                            >
+
+                            <div class="form-actions">
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-primary"
+                                >
+                                    Create Window
+                                </button>
+
+                            </div>
+
+                            <p
+                                id="windowMessage"
+                                class="form-message"
+                                role="status"
+                            ></p>
+
+                        </form>
+
+                    </div>
+
+
+                    <div class="card table-card">
+
+                        <div class="table-card-head">
+
+                            <h2>
+                                Canteen Windows
+                            </h2>
+
+                            <div class="filter-tabs">
+
+                                <button
+                                    type="button"
+                                    class="filter-tab active"
+                                    data-scope="upcoming"
+                                >
+                                    Upcoming
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="filter-tab"
+                                    data-scope="past"
+                                >
+                                    Past
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="filter-tab"
+                                    data-scope="all"
+                                >
+                                    All
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div class="table-wrap">
+
+                            <table class="data-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                        <th>Items</th>
+                                        <th class="actions-col">Actions</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="windowsTableBody"></tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p
+                            id="windowsEmpty"
+                            class="empty-note"
+                            hidden
+                        >
+                            No windows yet. Create one, or generate them from your weekly schedule.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- =========================
+     MENU MODAL
+=========================== -->
+
+<div
+    class="modal-overlay"
+    id="menuModal"
+    hidden
+>
+
+    <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="menuModalTitle"
+    >
+
+        <div class="modal-head">
+
+            <div>
+
+                <h2 id="menuModalTitle">
+                    Window Menu
+                </h2>
+
+                <p
+                    id="menuModalSub"
+                    class="muted"
+                ></p>
+
+            </div>
+
+            <button
+                type="button"
+                class="modal-close"
+                data-close-modal
+                aria-label="Close"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div
+            id="menuModalItems"
+            class="menu-items"
+        ></div>
+
+        <div class="modal-actions">
+
+            <button
+                type="button"
+                id="saveMenuBtn"
+                class="btn btn-primary"
+            >
+                Save Menu
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-secondary"
+                data-close-modal
+            >
+                Cancel
+            </button>
+
+        </div>
+
+        <p
+            id="menuMessage"
+            class="form-message"
+            role="status"
+        ></p>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     EDIT WINDOW MODAL
+=========================== -->
+
+<div
+    class="modal-overlay"
+    id="editWindowModal"
+    hidden
+>
+
+    <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="editWindowTitle"
+    >
+
+        <div class="modal-head">
+
+            <h2 id="editWindowTitle">
+                Edit Window
+            </h2>
+
+            <button
+                type="button"
+                class="modal-close"
+                data-close-modal
+                aria-label="Close"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <form id="editWindowForm">
+
+            <label for="editWindowDate">
+                Date
+            </label>
+
+            <input
+                id="editWindowDate"
+                type="date"
+                required
+            >
+
+            <label for="editWindowOpening">
+                Opens
+            </label>
+
+            <input
+                id="editWindowOpening"
+                type="time"
+                required
+            >
+
+            <label for="editWindowClosing">
+                Closes
+            </label>
+
+            <input
+                id="editWindowClosing"
+                type="time"
+                required
+            >
+
+            <div class="modal-actions">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    Save Changes
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-close-modal
+                >
+                    Cancel
+                </button>
+
+            </div>
+
+            <p
+                id="editWindowMessage"
+                class="form-message"
+                role="status"
+            ></p>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script src="/static/js/canteen_management.js"></script>
+
+</body>
+
+</html>

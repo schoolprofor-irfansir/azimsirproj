@@ -1,10 +1,15 @@
 from pydantic import BaseModel, ConfigDict, Field
-from datetime import datetime
+from datetime import datetime, date
 from typing import Optional, Literal
 
-#response for login 
+#response for login
 class LoginRequest(BaseModel):
     role: str
+    username: str
+    password: str
+
+#create a canteen admin account (admin only)
+class CanteenAdminCreate(BaseModel):
     username: str
     password: str
 
@@ -266,3 +271,63 @@ class NotificationResp(BaseModel):
     type: str
     created_at: datetime
     is_read: bool
+    link: str | None = None
+# ============================================
+# CANTEEN SCHEMAS
+# ============================================
+
+class CanteenItemCreate(BaseModel):
+    name: str
+    price: float
+    type: str
+    is_available: bool = True
+
+class CanteenItemUpdate(CanteenItemCreate):
+    pass
+
+class CanteenItemResp(BaseModel):
+    id: int
+    name: str
+    price: float
+    type: str
+    is_available: bool
+    created_at: datetime
+
+class WeeklyDayIn(BaseModel):
+    day_of_week: int
+    is_enabled: bool
+    opening_time: str
+    closing_time: str
+
+class WeeklyScheduleIn(BaseModel):
+    days: list[WeeklyDayIn]
+
+class WeeklyDayResp(BaseModel):
+    day_of_week: int
+    is_enabled: bool
+    opening_time: str
+    closing_time: str
+
+class CanteenWindowCreate(BaseModel):
+    window_date: date
+    opening_time: str
+    closing_time: str
+
+class CanteenWindowUpdate(CanteenWindowCreate):
+    pass
+
+class CanteenWindowResp(BaseModel):
+    id: int
+    window_date: date
+    opening_time: str
+    closing_time: str
+    status: str
+    created_at: datetime
+    item_count: int
+
+class WindowMenuItemIn(BaseModel):
+    item_id: int
+    selling_price: float
+
+class WindowMenuIn(BaseModel):
+    items: list[WindowMenuItemIn]

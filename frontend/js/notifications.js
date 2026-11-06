@@ -1,6 +1,5 @@
 let notifications = [];
 let currentFilter = "all";
-let seenTimer = null;
 
 
 // ==========================================
@@ -26,7 +25,7 @@ async function loadNotifications() {
     if (!token) {
 
         window.location.href =
-            "/static/login.html";
+            "/";
 
         return;
 
@@ -65,14 +64,6 @@ async function loadNotifications() {
 
         renderNotifications();
 
-
-        /*
-        Start the 5 second timer
-        after notifications have loaded.
-        */
-
-        startSeenTimer();
-
     }
 
     catch (error) {
@@ -104,37 +95,6 @@ async function loadNotifications() {
         `;
 
     }
-
-}
-
-
-// ==========================================
-// 5 SECOND SEEN TIMER
-// ==========================================
-
-function startSeenTimer() {
-
-    /*
-    Clear any existing timer
-    before creating a new one.
-    */
-
-    if (seenTimer) {
-
-        clearTimeout(seenTimer);
-
-    }
-
-
-    seenTimer =
-        setTimeout(
-            () => {
-
-                markNotificationsAsSeen();
-
-            },
-            5000
-        );
 
 }
 
@@ -193,12 +153,6 @@ async function markNotificationsAsSeen() {
             );
 
 
-        console.log(
-            "Mark-all response:",
-            response.status
-        );
-
-
         if (!response.ok) {
 
             console.error(
@@ -232,11 +186,6 @@ async function markNotificationsAsSeen() {
         updateUnreadBadge();
 
         renderNotifications();
-
-
-        console.log(
-            "Notifications marked as seen."
-        );
 
     }
 
@@ -376,7 +325,7 @@ function setFilter(filter) {
     */
 
     document
-        .querySelectorAll(".filter-btn")
+        .querySelectorAll(".filter-button")
         .forEach(button => {
 
             button.classList.remove(
@@ -609,6 +558,24 @@ async function handleNotificationClick(
 
     }
 
+
+    /*
+    Navigate to whatever the notification
+    is pointing at (permission slip, notice, ...).
+    Only allow same-origin paths.
+    */
+
+    const target =
+        notification.link;
+
+
+    if (target && target.startsWith("/")) {
+
+        window.location.href =
+            target;
+
+    }
+
 }
 
 
@@ -706,33 +673,37 @@ async function markNotificationAsRead(
 
 function getNotificationIcon(type) {
 
-    switch (type) {
+    const normalized =
+        (type || "").toLowerCase();
 
-        case "assignment":
-            return "📝";
 
-        case "notice":
-            return "📢";
-
-        case "announcement":
-            return "📣";
-
-        case "permission":
-            return "📄";
-
-        case "attendance":
-            return "📅";
-
-        case "message":
-            return "💬";
-
-        case "alert":
-            return "⚠️";
-
-        default:
-            return "🔔";
-
+    if (normalized.includes("permission")) {
+        return "📄";
     }
+
+    if (normalized.includes("notice") ||
+        normalized.includes("announcement")) {
+        return "📢";
+    }
+
+    if (normalized.includes("assignment") ||
+        normalized.includes("worksheet")) {
+        return "📝";
+    }
+
+    if (normalized.includes("attendance")) {
+        return "📅";
+    }
+
+    if (normalized.includes("message")) {
+        return "💬";
+    }
+
+    if (normalized.includes("alert")) {
+        return "⚠️";
+    }
+
+    return "🔔";
 
 }
 
@@ -847,6 +818,6 @@ function logout() {
 
 
     window.location.href =
-        "/static/login.html";
+        "/";
 
 }

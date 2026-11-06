@@ -5,13 +5,15 @@ def create_notification(
         user_id: int,
         passed_title: str,
         passed_message: str,
-        passed_type: str
+        passed_type: str,
+        link: str | None = None
 ):
     notification = Notification(
         recipient_id = user_id,
         title = passed_title,
-        message = passed_message, 
-        type = passed_type
+        message = passed_message,
+        type = passed_type,
+        link = link
     )
 
     db.add(notification)

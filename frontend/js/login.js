@@ -178,6 +178,14 @@ loginForm.addEventListener(
                     break;
 
 
+                case "canteen_admin":
+
+                    window.location.href =
+                        "/static/canteen_management.html";
+
+                    break;
+
+
                 case "teacher":
 
                     window.location.href =
