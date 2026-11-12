@@ -3,6 +3,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import Column, Integer, String, ForeignKey, Boolean, DateTime, Text, Float, Date, UniqueConstraint
 from datetime import datetime
 from sqlalchemy.dialects.postgresql import JSONB
+import secrets
 
 #admin table model
 class Admin(Base):
@@ -43,6 +44,11 @@ class CanteenAdmin(Base):
         cascade="all, delete-orphan"
     )
 
+    purchases = relationship(
+        "Purchase",
+        back_populates="canteen_admin"
+    )
+
     sessions = relationship(
         "CanteenSession",
         back_populates="canteen_admin",
@@ -62,6 +68,18 @@ class Student(Base):
         Integer,
         ForeignKey("class.id")
     )  #signifies what class the student belongs to
+    tokens: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default="0"
+    )  #current sandbox token balance
+    qr_token: Mapped[str] = mapped_column(
+        String,
+        unique=True,
+        nullable=False,
+        default=lambda: secrets.token_urlsafe(32)
+    )  #permanent opaque QR identity, generated once and never regenerated
 
     classroom = relationship(
         "Classes",
@@ -72,6 +90,16 @@ class Student(Base):
         "ParentStudent",
         back_populates="student"
     ) #junction relationship between student-parent to simplify querying
+
+    payments = relationship(
+        "Payment",
+        back_populates="student"
+    )
+
+    purchases = relationship(
+        "Purchase",
+        back_populates="student"
+    )
 
     permission_slips = relationship(
         "PermissionSlip",
@@ -100,6 +128,11 @@ class Parent(Base):
 
     children = relationship(
         "ParentStudent",
+        back_populates="parent"
+    )
+
+    payments = relationship(
+        "Payment",
         back_populates="parent"
     )
 
@@ -751,6 +784,11 @@ class CanteenWindow(Base):
         uselist=False
     )
 
+    purchases = relationship(
+        "Purchase",
+        back_populates="window"
+    )
+
 #items selected for a window, with a per-window selling price
 class CanteenWindowItem(Base):
     __tablename__ = "canteenwindowitem"
@@ -814,4 +852,128 @@ class CanteenSession(Base):
     canteen_admin = relationship(
         "CanteenAdmin",
         back_populates="sessions"
+    )
+
+    purchases = relationship(
+        "Purchase",
+        back_populates="session"
+    )
+
+#completed canteen purchase (cash or student-token payment)
+class Purchase(Base):
+    __tablename__ = "purchases"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    purchase_id: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    request_id: Mapped[str] = mapped_column(String, unique=True, nullable=False)  #idempotency key from the operating screen
+    student_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("students.id"),
+        nullable=True
+    )  #null for anonymous cash purchases
+    canteen_admin_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("canteenadmin.id"),
+        nullable=False
+    )
+    window_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("canteenwindow.id"),
+        nullable=False
+    )
+    session_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("canteensession.id"),
+        nullable=False
+    )
+    payment_method: Mapped[str] = mapped_column(String, nullable=False)  #CASH/TOKENS
+    total_amount: Mapped[float] = mapped_column(Float, nullable=False)
+    status: Mapped[str] = mapped_column(String, nullable=False, default="COMPLETED")  #COMPLETED
+    balance_before: Mapped[int | None] = mapped_column(Integer, nullable=True)  #token purchases only
+    balance_after: Mapped[int | None] = mapped_column(Integer, nullable=True)  #token purchases only
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    student = relationship(
+        "Student",
+        back_populates="purchases"
+    )
+
+    canteen_admin = relationship(
+        "CanteenAdmin",
+        back_populates="purchases"
+    )
+
+    window = relationship(
+        "CanteenWindow",
+        back_populates="purchases"
+    )
+
+    session = relationship(
+        "CanteenSession",
+        back_populates="purchases"
+    )
+
+    items = relationship(
+        "PurchaseItem",
+        back_populates="purchase",
+        cascade="all, delete-orphan"
+    )
+
+#line items of a completed purchase (name/price snapshotted at purchase time)
+class PurchaseItem(Base):
+    __tablename__ = "purchaseitems"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    purchase_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("purchases.id"),
+        nullable=False
+    )
+    item_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("canteenitem.id"),
+        nullable=False
+    )
+    item_name: Mapped[str] = mapped_column(String, nullable=False)  #snapshot
+    quantity: Mapped[int] = mapped_column(Integer, nullable=False)
+    unit_price: Mapped[float] = mapped_column(Float, nullable=False)  #window selling price at purchase time
+    line_total: Mapped[float] = mapped_column(Float, nullable=False)
+
+    purchase = relationship(
+        "Purchase",
+        back_populates="items"
+    )
+
+#sandbox wallet payment ticket (created by a parent, confirmed by the same parent after QR scan)
+class Payment(Base):
+    __tablename__ = "payments"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    payment_id: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    parent_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("parents.id"),
+        nullable=False
+    )
+    student_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("students.id"),
+        nullable=False
+    )
+    amount: Mapped[int] = mapped_column(Integer, nullable=False)  #integer amount; credits the same number of tokens
+    status: Mapped[str] = mapped_column(String, nullable=False, default="PROCESSING")  #PROCESSING/COMPLETED/CANCELLED/FAILED
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    parent = relationship(
+        "Parent",
+        back_populates="payments"
+    )
+
+    student = relationship(
+        "Student",
+        back_populates="payments"
     )

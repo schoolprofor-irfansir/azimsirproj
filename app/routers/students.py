@@ -1,8 +1,10 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Response
 from app.schemas import StudentResponse, CreateStudentRequest, UpdateStudentRequest
 from typing import List
+from io import BytesIO
+import qrcode
 from app.database import Session
-from app.auth.jwt_handler import get_current_admin
+from app.auth.jwt_handler import get_current_admin, get_current_admin_or_canteen_admin
 from app.models import Student, Parent, ParentStudent, Users
 from passlib.context import CryptContext
 
@@ -120,10 +122,59 @@ async def create_student(
         db.commit()
         
         return {
-            "message":"student created succesfully"
+            "message":"student created succesfully",
+            "student_id": new_student.id
         }
     finally:
         db.close()
+
+
+@router.get("/students/{student_id}/qr")
+def student_qr(
+    student_id: int,
+    download: bool = False,
+    current_user = Depends(get_current_admin_or_canteen_admin)
+):
+    db = Session()
+
+    try:
+        student = (
+            db.query(Student)
+            .filter(Student.id == student_id)
+            .first()
+        )
+
+        if not student:
+            raise HTTPException(
+                status_code=404,
+                detail="student not found"
+            )
+
+        # permanent identity: rendered from the stored token, never regenerated
+        qr_token = student.qr_token
+
+    finally:
+        db.close()
+
+    image = qrcode.make(qr_token)
+
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+
+    headers = {
+        "Cache-Control": "private, max-age=300"
+    }
+
+    if download:
+        headers["Content-Disposition"] = (
+            f'attachment; filename="brightloop-student-{student_id}-qr.png"'
+        )
+
+    return Response(
+        content=buffer.getvalue(),
+        media_type="image/png",
+        headers=headers
+    )
 
 @router.delete("/students/{student_id}")
 async def delete_student(

@@ -19,7 +19,7 @@
 
     <link
         rel="stylesheet"
-        href="/static/css/canteen_management.css"
+        href="/static/css/canteen_management.css?v=2"
     >
 
 </head>
@@ -94,6 +94,21 @@
                     </span>
 
                     Windows
+
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    type="button"
+                    data-panel="wallet"
+                >
+
+                    <span class="nav-icon">
+                        ▣
+                    </span>
+
+                    Wallet
 
                 </button>
 
@@ -515,6 +530,98 @@
 
             </div>
 
+            <!-- =========================
+                 WALLET PANEL
+            ========================== -->
+
+            <div
+                id="panel-wallet"
+                class="panel"
+                hidden
+            >
+
+                <div class="panel-grid">
+
+                    <div class="card balance-card">
+
+                        <p class="wallet-eyebrow">
+                            INCOMING BALANCE (SANDBOX)
+                        </p>
+
+                        <p
+                            id="walletIncomingBalance"
+                            class="balance-number"
+                        >
+                            0
+                        </p>
+
+                        <p class="wallet-sandbox-note">
+                            Sandbox transactions — not bank receipts.
+                        </p>
+
+                        <p
+                            id="walletCompletedCount"
+                            class="wallet-count"
+                        ></p>
+
+                    </div>
+
+
+                    <div class="card table-card">
+
+                        <div class="table-card-head">
+
+                            <div>
+
+                                <h2>
+                                    Transaction History
+                                </h2>
+
+                                <p class="muted">
+                                    Newest first. Sandbox payments only.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="table-wrap">
+
+                            <table class="data-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Payment ID</th>
+                                        <th>Parent</th>
+                                        <th>Student</th>
+                                        <th>Amount</th>
+                                        <th>Tokens</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Completed / Cancelled</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="walletTableBody"></tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p
+                            id="walletEmpty"
+                            class="empty-note"
+                            hidden
+                        >
+                            No transactions yet.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </section>
 
     </main>
@@ -699,7 +806,7 @@
 </div>
 
 
-<script src="/static/js/canteen_management.js"></script>
+<script src="/static/js/canteen_management.js?v=2"></script>
 
 </body>
 

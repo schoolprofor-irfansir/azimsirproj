@@ -7,7 +7,7 @@ from app.routers import teacher, subjects, teacher_dash
 from app.routers import worksheets, admin_dash, student_dashboard
 from app.routers import chapters, show_chapters, parent
 from app.routers import assignments, notices, permissionslip, notifications
-from app.routers import canteen
+from app.routers import canteen, canteen_ops, wallet
 from app.database import Base, engine
 
 #creates all missing tables from the db before starting the application
@@ -58,6 +58,8 @@ app.include_router(notices.router)
 app.include_router(permissionslip.router)
 app.include_router(notifications.router)
 app.include_router(canteen.router)
+app.include_router(canteen_ops.router)
+app.include_router(wallet.router)
 
 @app.get("/")
 async def home():

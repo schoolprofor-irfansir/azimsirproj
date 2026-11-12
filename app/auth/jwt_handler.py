@@ -165,6 +165,18 @@ def get_current_admin(
 
     return current_user
 
+
+def get_current_admin_or_canteen_admin(
+        current_user = Depends(get_current_user)
+):
+    if not isinstance(current_user, (Admin, CanteenAdmin)):
+        raise HTTPException(
+            status_code=403,
+            detail="admins only"
+        )
+
+    return current_user
+
 def get_current_canteen_admin(
         current_user = Depends(get_current_user)
 ):

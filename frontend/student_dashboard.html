@@ -12,7 +12,7 @@
 
     <link
         rel="stylesheet"
-        href="/static/css/student_dashboard.css"
+        href="/static/css/student_dashboard.css?v=2"
     >
 
     <title>BrightLoop — Student Dashboard</title>
@@ -73,6 +73,20 @@
                     </span>
 
                     Get Food
+
+                </button>
+
+                <button
+                    class="nav-item"
+                    type="button"
+                    onclick="scrollToQr()"
+                >
+
+                    <span class="nav-icon">
+                        ▦
+                    </span>
+
+                    Your QR
 
                 </button>
 
@@ -323,6 +337,137 @@
             </div>
 
 
+            <!-- YOUR QR -->
+
+            <div
+                class="section-heading"
+                id="yourQrSection"
+            >
+
+                <div>
+
+                    <h2>
+                        Your QR
+                    </h2>
+
+                    <p>
+                        Your permanent BrightLoop identity
+                        for the canteen.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="qr-layout">
+
+
+                <!-- QR CARD -->
+
+                <div class="qr-card">
+
+                    <div class="qr-image-wrap">
+
+                        <img
+                            id="studentQrImage"
+                            class="qr-image"
+                            alt="Your BrightLoop QR code"
+                            hidden
+                        >
+
+                        <p
+                            id="studentQrLoading"
+                            class="qr-loading"
+                        >
+                            Loading your QR code…
+                        </p>
+
+                    </div>
+
+
+                    <h3 id="qrStudentName">
+                        Student
+                    </h3>
+
+                    <p class="qr-balance">
+                        Token balance:
+                        <strong id="studentTokenBalance">0</strong>
+                    </p>
+
+                    <a
+                        id="studentQrDownload"
+                        class="qr-download-btn"
+                        href="#"
+                        download
+                        hidden
+                    >
+                        Download PNG
+                    </a>
+
+                    <p class="qr-note">
+                        This code is permanent. Viewing or
+                        downloading it never changes it.
+                    </p>
+
+                </div>
+
+
+                <!-- PURCHASE HISTORY -->
+
+                <div class="purchase-card">
+
+                    <div class="purchase-card-head">
+
+                        <h3>
+                            Purchase history
+                        </h3>
+
+                        <p>
+                            Token top-ups for your account,
+                            newest first.
+                        </p>
+
+                    </div>
+
+
+                    <div class="purchase-table-wrap">
+
+                        <table class="purchase-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th>Payment ID</th>
+                                    <th>Amount</th>
+                                    <th>Tokens</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="purchaseTableBody"></tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    <p
+                        id="purchaseEmpty"
+                        class="purchase-empty"
+                        hidden
+                    >
+                        No purchases yet.
+                    </p>
+
+                </div>
+
+
+            </div>
+
+
         </section>
 
     </main>
@@ -330,7 +475,7 @@
 </div>
 
 
-<script src="/static/js/student_dashboard.js"></script>
+<script src="/static/js/student_dashboard.js?v=2"></script>
 
 </body>
 

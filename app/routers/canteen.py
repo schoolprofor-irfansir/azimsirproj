@@ -107,7 +107,8 @@ def window_resp(window: CanteenWindow) -> dict:
         "closing_time": window.closing_time,
         "status": window.status,
         "created_at": window.created_at,
-        "item_count": len(window.menu_items)
+        "item_count": len(window.menu_items),
+        "session_id": window.session.id if window.session else None
     }
 
 

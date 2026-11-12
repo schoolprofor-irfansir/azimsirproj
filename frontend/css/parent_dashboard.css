@@ -1545,3 +1545,311 @@ body {
     transform: translateX(3px);
 
 }
+
+/* =================================
+   WALLET / TOP-UP
+================================= */
+
+.wallet-panel {
+    background: #ffffff;
+    border: 1px solid #e6ece8;
+    border-radius: 16px;
+
+    padding: 28px;
+
+    max-width: 880px;
+}
+
+
+.wallet-panel-title {
+    font-size: 18px;
+
+    color: #20352a;
+
+    margin-bottom: 6px;
+}
+
+
+.wallet-form {
+    max-width: 420px;
+}
+
+
+.wallet-form label {
+    display: block;
+
+    margin: 16px 0 6px;
+
+    color: #374151;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+.wallet-form select,
+.wallet-form input {
+    width: 100%;
+
+    padding: 12px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+
+    font-size: 15px;
+
+    outline: none;
+}
+
+
+.wallet-form select:focus,
+.wallet-form input:focus {
+    border-color: #4fa874;
+}
+
+
+.wallet-hint {
+    margin-top: 8px;
+
+    color: #6e8177;
+
+    font-size: 12px;
+    min-height: 16px;
+}
+
+
+.ticket-button {
+    margin-top: 18px;
+
+    width: 100%;
+
+    padding: 14px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: #1d5c3a;
+
+    color: #ffffff;
+
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+
+    cursor: pointer;
+}
+
+
+.ticket-button:hover {
+    background: #173d2c;
+}
+
+
+.ticket-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+.wallet-message {
+    margin-top: 14px;
+
+    font-size: 13px;
+    min-height: 18px;
+}
+
+
+.wallet-message.error {
+    color: #b91c1c;
+}
+
+
+.wallet-message.success {
+    color: #15803d;
+}
+
+
+.ticket-result {
+    margin-top: 26px;
+
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 30px;
+    align-items: center;
+
+    border-top: 1px solid #e6ece8;
+
+    padding-top: 24px;
+}
+
+
+.ticket-result[hidden] {
+    display: none;
+}
+
+
+.ticket-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+
+    color: #35815a;
+}
+
+
+.ticket-payment-id {
+    margin-top: 6px;
+
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 22px;
+    font-weight: 700;
+
+    color: #18392a;
+}
+
+
+.ticket-meta {
+    margin-top: 14px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+
+.ticket-meta div {
+    display: flex;
+    gap: 14px;
+
+    font-size: 14px;
+}
+
+
+.ticket-meta dt {
+    width: 170px;
+
+    color: #87938c;
+}
+
+
+.ticket-meta dd {
+    color: #20352a;
+    font-weight: 600;
+}
+
+
+.ticket-expiry {
+    margin-top: 16px;
+
+    font-size: 13px;
+
+    color: #b45309;
+
+    font-weight: 600;
+}
+
+
+.ticket-qr {
+    padding: 14px;
+
+    background: #ffffff;
+
+    border: 1px solid #e6ece8;
+    border-radius: 12px;
+}
+
+
+.ticket-qr svg,
+.ticket-qr img {
+    width: 180px;
+    height: 180px;
+
+    display: block;
+}
+
+
+.ticket-qr-note {
+    margin-top: 10px;
+
+    max-width: 200px;
+
+    font-size: 12px;
+    text-align: center;
+
+    color: #6e8177;
+}
+
+
+@media (max-width: 900px) {
+
+    .ticket-result {
+        grid-template-columns: 1fr;
+    }
+
+    .ticket-qr-wrap {
+        justify-self: center;
+    }
+
+}
+
+
+.ticket-status-banner {
+    grid-column: 1 / -1;
+
+    margin-top: 4px;
+
+    padding: 18px 20px;
+
+    border: 1px solid #e6ece8;
+    border-radius: 12px;
+}
+
+
+.ticket-status-banner[hidden] {
+    display: none;
+}
+
+
+.ticket-status-title {
+    font-size: 17px;
+    font-weight: 700;
+
+    color: #18392a;
+}
+
+
+.ticket-status-text {
+    margin-top: 4px;
+
+    font-size: 13px;
+
+    color: #51695d;
+}
+
+
+.ticket-status-banner.success {
+    background: #e9f9f0;
+    border-color: #bfe8ce;
+}
+
+
+.ticket-status-banner.success .ticket-status-title {
+    color: #15803d;
+}
+
+
+.ticket-status-banner.cancelled {
+    background: #f5f6f5;
+    border-color: #e2e5e2;
+}
+
+
+.ticket-status-banner.expired {
+    background: #fdf0f0;
+    border-color: #f3cccc;
+}
+
+
+.ticket-status-banner.expired .ticket-status-title {
+    color: #b91c1c;
+}

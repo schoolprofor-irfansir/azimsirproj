@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>BrightLoop — Complete Payment</title>
+
+    <style>
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family:
+                Inter,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+
+            background: #f5faf7;
+            color: #1d2c24;
+
+            min-height: 100vh;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 24px;
+        }
+
+        .card {
+            width: min(480px, 100%);
+
+            background: white;
+
+            border-radius: 18px;
+
+            padding: 30px;
+
+            box-shadow: 0 12px 40px rgba(23, 61, 44, 0.14);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            margin-bottom: 22px;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+
+            border-radius: 9px;
+
+            background: #173d2c;
+
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-weight: 800;
+            font-size: 17px;
+        }
+
+        .brand span {
+            font-size: 18px;
+            font-weight: 700;
+
+            letter-spacing: -0.4px;
+
+            color: #173d2c;
+        }
+
+        .eyebrow {
+            color: #35815a;
+
+            font-size: 10px;
+            font-weight: 700;
+
+            letter-spacing: 1.5px;
+
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            font-size: 26px;
+
+            color: #18392a;
+
+            letter-spacing: -0.8px;
+        }
+
+        .payment-id {
+            margin-top: 4px;
+
+            font-family: "SFMono-Regular", Consolas, monospace;
+
+            color: #6e8177;
+
+            font-size: 13px;
+        }
+
+        .details {
+            margin-top: 20px;
+
+            border: 1px solid #e6ece8;
+            border-radius: 12px;
+
+            padding: 16px;
+
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+
+            font-size: 15px;
+        }
+
+        .detail-row .label {
+            color: #87938c;
+            font-size: 13px;
+        }
+
+        .detail-row .value {
+            font-weight: 700;
+            color: #20352a;
+
+            text-align: right;
+        }
+
+        .detail-row .value.hero {
+            color: #1d5c3a;
+            font-size: 22px;
+        }
+
+        .countdown {
+            margin-top: 16px;
+
+            text-align: center;
+
+            font-size: 13px;
+
+            color: #b45309;
+            font-weight: 700;
+        }
+
+        .countdown.expired {
+            color: #b91c1c;
+        }
+
+        .question {
+            margin-top: 22px;
+
+            font-size: 19px;
+            font-weight: 700;
+
+            text-align: center;
+
+            color: #18392a;
+
+            letter-spacing: -0.3px;
+        }
+
+        .actions {
+            margin-top: 16px;
+
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 12px;
+
+            padding: 16px;
+
+            font-size: 18px;
+            font-weight: 800;
+
+            cursor: pointer;
+
+            letter-spacing: 0.5px;
+        }
+
+        .btn-yes {
+            background: #1d5c3a;
+            color: white;
+        }
+
+        .btn-yes:hover {
+            background: #173d2c;
+        }
+
+        .btn-no {
+            background: #eef1ee;
+            color: #374151;
+        }
+
+        .btn-no:hover {
+            background: #e2e7e2;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .message {
+            margin-top: 14px;
+
+            min-height: 18px;
+
+            text-align: center;
+
+            font-size: 13px;
+
+            color: #b91c1c;
+        }
+
+        .result-icon {
+            width: 64px;
+            height: 64px;
+
+            margin: 4px auto 16px;
+
+            border-radius: 50%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 30px;
+        }
+
+        .result-ok {
+            background: #e2f4ea;
+            color: #15803d;
+        }
+
+        .result-cancelled {
+            background: #eef1ee;
+            color: #4b5563;
+        }
+
+        .result-failed {
+            background: #fdecec;
+            color: #b91c1c;
+        }
+
+        .result-body {
+            text-align: center;
+
+            color: #51695d;
+
+            font-size: 14px;
+
+            line-height: 1.6;
+        }
+
+        .result-body strong {
+            color: #18392a;
+        }
+
+        .login-note {
+            margin-top: 14px;
+
+            text-align: center;
+
+            font-size: 13px;
+            color: #6e8177;
+
+            line-height: 1.6;
+        }
+
+        .login-button {
+            margin-top: 14px;
+
+            width: 100%;
+
+            padding: 14px;
+
+            border: none;
+            border-radius: 12px;
+
+            background: #1d5c3a;
+            color: white;
+
+            font-size: 14px;
+            font-weight: 700;
+
+            cursor: pointer;
+        }
+
+        .switch-account {
+            margin-top: 18px;
+
+            text-align: center;
+        }
+
+        .switch-account button {
+            border: none;
+            background: transparent;
+
+            color: #6e8177;
+
+            font-size: 12px;
+
+            text-decoration: underline;
+
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="card">
+
+        <div class="brand">
+
+            <div class="brand-mark">
+                B
+            </div>
+
+            <span>brightloop</span>
+
+        </div>
+
+
+        <!-- LOADING -->
+
+        <p id="loadingState">
+            Loading payment…
+        </p>
+
+
+        <!-- NOT LOGGED IN -->
+
+        <section id="loginState" class="hidden">
+
+            <p class="eyebrow">
+                PARENT VERIFICATION
+            </p>
+
+            <h1>
+                Log in to continue
+            </h1>
+
+            <p class="login-note">
+                This payment ticket can only be completed by the parent who created it.
+                Please log in with your parent account.
+            </p>
+
+            <button
+                id="loginRedirectBtn"
+                class="login-button"
+                type="button"
+            >
+                Log in as parent
+            </button>
+
+        </section>
+
+
+        <!-- ERROR -->
+
+        <section id="errorState" class="hidden">
+
+            <p class="eyebrow">
+                PAYMENT
+            </p>
+
+            <h1>
+                Unable to load
+            </h1>
+
+            <p
+                id="errorMessage"
+                class="login-note"
+            ></p>
+
+            <div class="switch-account">
+
+                <button
+                    id="errorLogoutBtn"
+                    type="button"
+                >
+                    Log out and try another account
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- CONFIRM -->
+
+        <section id="confirmState" class="hidden">
+
+            <p class="eyebrow">
+                WALLET TOP-UP
+            </p>
+
+            <h1>
+                Confirm payment
+            </h1>
+
+            <p
+                id="paymentIdLabel"
+                class="payment-id"
+            ></p>
+
+            <div class="details">
+
+                <div class="detail-row">
+                    <span class="label">Student</span>
+                    <span
+                        id="studentName"
+                        class="value"
+                    ></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="label">Amount</span>
+                    <span
+                        id="amount"
+                        class="value"
+                    ></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="label">Tokens to be credited</span>
+                    <span
+                        id="tokens"
+                        class="value hero"
+                    ></span>
+                </div>
+
+            </div>
+
+            <p
+                id="countdown"
+                class="countdown"
+            >
+                Expires in 2:00
+            </p>
+
+            <p class="question">
+                Do you want to complete this payment?
+            </p>
+
+            <div class="actions">
+
+                <button
+                    id="yesBtn"
+                    class="btn btn-yes"
+                    type="button"
+                >
+                    YES
+                </button>
+
+                <button
+                    id="noBtn"
+                    class="btn btn-no"
+                    type="button"
+                >
+                    NO
+                </button>
+
+            </div>
+
+            <p
+                id="actionMessage"
+                class="message"
+                role="status"
+            ></p>
+
+            <div class="switch-account">
+
+                <button
+                    id="logoutBtn"
+                    type="button"
+                >
+                    Not you? Log out
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- RESULT -->
+
+        <section id="resultState" class="hidden">
+
+            <div
+                id="resultIcon"
+                class="result-icon result-ok"
+            >
+                ✓
+            </div>
+
+            <p class="eyebrow">
+                PAYMENT
+            </p>
+
+            <h1 id="resultTitle">
+                Payment complete
+            </h1>
+
+            <p
+                id="resultBody"
+                class="result-body"
+            ></p>
+
+        </section>
+
+    </div>
+
+
+    <script>
+
+        const query =
+            new URLSearchParams(window.location.search);
+
+        const paymentId =
+            query.get("payment_id");
+
+        const states = {
+            loading: document.getElementById("loadingState"),
+            login: document.getElementById("loginState"),
+            error: document.getElementById("errorState"),
+            confirm: document.getElementById("confirmState"),
+            result: document.getElementById("resultState")
+        };
+
+        let countdownTimer = null;
+
+
+        function show(state) {
+
+            Object.entries(states).forEach(([name, element]) => {
+
+                element.classList.toggle(
+                    "hidden",
+                    name !== state
+                );
+
+            });
+
+        }
+
+
+        function getToken() {
+
+            return localStorage.getItem("access_token");
+
+        }
+
+
+        function formatCountdown(totalSeconds) {
+
+            const mins =
+                Math.floor(totalSeconds / 60);
+
+            const secs =
+                String(totalSeconds % 60)
+                    .padStart(2, "0");
+
+            return `${mins}:${secs}`;
+
+        }
+
+
+        function showError(message) {
+
+            document.getElementById(
+                "errorMessage"
+            ).textContent = message;
+
+            show("error");
+
+        }
+
+
+        function showResult(kind, title, body) {
+
+            clearInterval(countdownTimer);
+
+            const icon =
+                document.getElementById("resultIcon");
+
+            icon.textContent =
+                kind === "ok"
+                    ? "✓"
+                    : kind === "cancelled"
+                        ? "×"
+                        : "!";
+
+            icon.className =
+                "result-icon " +
+                (kind === "ok"
+                    ? "result-ok"
+                    : kind === "cancelled"
+                        ? "result-cancelled"
+                        : "result-failed");
+
+            document.getElementById("resultTitle")
+                .textContent = title;
+
+            document.getElementById("resultBody")
+                .textContent = body;
+
+            show("result");
+
+        }
+
+
+        async function loadPayment() {
+
+            if (!paymentId) {
+
+                showError(
+                    "No payment reference in this link."
+                );
+
+                return;
+
+            }
+
+
+            if (!getToken()) {
+
+                show("login");
+
+                return;
+
+            }
+
+
+            try {
+
+                const response = await fetch(
+                    `/parent/wallet/payments/${encodeURIComponent(paymentId)}`,
+                    {
+                        headers: {
+                            Authorization:
+                                `Bearer ${getToken()}`
+                        }
+                    }
+                );
+
+
+                if (response.status === 401) {
+
+                    show("login");
+
+                    return;
+
+                }
+
+
+                if (!response.ok) {
+
+                    showError(
+                        "This payment ticket does not exist, or it belongs to a different parent account."
+                    );
+
+                    return;
+
+                }
+
+
+                const payment =
+                    await response.json();
+
+                renderPayment(payment);
+
+            } catch (error) {
+
+                console.error(
+                    "Failed to load payment:",
+                    error
+                );
+
+                showError(
+                    "Unable to reach the server. Check your connection and try again."
+                );
+
+            }
+
+        }
+
+
+        function renderPayment(payment) {
+
+            if (payment.status !== "PROCESSING") {
+
+                const map = {
+                    COMPLETED: [
+                        "ok",
+                        "Payment complete",
+                        `This payment has already been completed. ${payment.tokens} tokens were credited.`
+                    ],
+                    CANCELLED: [
+                        "cancelled",
+                        "Payment cancelled",
+                        "This payment was cancelled and no tokens were credited."
+                    ],
+                    FAILED: [
+                        "failed",
+                        "Ticket expired",
+                        "This payment expired before it was confirmed, so no tokens were credited."
+                    ]
+                };
+
+                const [kind, title, body] =
+                    map[payment.status] ||
+                    [
+                        "failed",
+                        "Unavailable",
+                        "This payment is no longer pending."
+                    ];
+
+                showResult(kind, title, body);
+
+                return;
+
+            }
+
+
+            document.getElementById("paymentIdLabel")
+                .textContent = payment.payment_id;
+
+            document.getElementById("studentName")
+                .textContent = payment.student_name;
+
+            document.getElementById("amount")
+                .textContent = String(payment.amount);
+
+            document.getElementById("tokens")
+                .textContent = String(payment.tokens);
+
+            show("confirm");
+
+            startCountdown(
+                Number(payment.seconds_remaining) || 0
+            );
+
+        }
+
+
+        function startCountdown(seconds) {
+
+            clearInterval(countdownTimer);
+
+            const label =
+                document.getElementById("countdown");
+
+            const yesBtn =
+                document.getElementById("yesBtn");
+
+            const noBtn =
+                document.getElementById("noBtn");
+
+            let remaining = seconds;
+
+            const render = () => {
+
+                label.textContent =
+                    `Expires in ${formatCountdown(Math.max(remaining, 0))}`;
+
+                if (remaining <= 0) {
+
+                    clearInterval(countdownTimer);
+
+                    label.textContent =
+                        "This ticket has expired.";
+
+                    label.classList.add("expired");
+
+                    yesBtn.disabled = true;
+                    noBtn.disabled = true;
+
+                }
+
+            };
+
+
+            render();
+
+            countdownTimer = setInterval(() => {
+
+                remaining -= 1;
+                render();
+
+            }, 1000);
+
+        }
+
+
+        async function answer(choice) {
+
+            const message =
+                document.getElementById("actionMessage");
+
+            const yesBtn =
+                document.getElementById("yesBtn");
+
+            const noBtn =
+                document.getElementById("noBtn");
+
+            message.textContent = "";
+
+            yesBtn.disabled = true;
+            noBtn.disabled = true;
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        `/parent/wallet/payments/${encodeURIComponent(paymentId)}/${choice}`,
+                        {
+                            method: "POST",
+                            headers: {
+                                Authorization:
+                                    `Bearer ${getToken()}`
+                            }
+                        }
+                    );
+
+
+                if (!response.ok) {
+
+                    let detail =
+                        "That payment could not be confirmed.";
+
+                    try {
+
+                        const error =
+                            await response.json();
+
+                        if (typeof error.detail ===
+                            "string") {
+
+                            detail = error.detail;
+
+                        }
+
+                    } catch (_) {
+                        // keep default
+                    }
+
+                    message.textContent = detail;
+
+                    if (response.status !== 401) {
+
+                        yesBtn.disabled = true;
+                        noBtn.disabled = true;
+
+                    } else {
+
+                        show("login");
+
+                    }
+
+                    return;
+
+                }
+
+
+                const body =
+                    await response.json();
+
+
+                if (choice === "yes") {
+
+                    showResult(
+                        "ok",
+                        "Payment complete",
+                        `${body.credited_tokens} tokens have been credited. New balance: ${body.new_balance} tokens.`
+                    );
+
+                } else {
+
+                    showResult(
+                        "cancelled",
+                        "Payment cancelled",
+                        "You cancelled this payment. No tokens were credited."
+                    );
+
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Payment action failed:",
+                    error
+                );
+
+                message.textContent =
+                    "Unable to reach the server. Try again.";
+
+                yesBtn.disabled = false;
+                noBtn.disabled = false;
+
+            }
+
+        }
+
+
+        document.getElementById("yesBtn")
+            .addEventListener(
+                "click",
+                () => answer("yes")
+            );
+
+        document.getElementById("noBtn")
+            .addEventListener(
+                "click",
+                () => answer("no")
+            );
+
+        const loginUrl =
+            "/?next=" +
+            encodeURIComponent(
+                `/static/wallet_pay.html?payment_id=${paymentId || ""}`
+            );
+
+        document.getElementById("loginRedirectBtn")
+            .addEventListener(
+                "click",
+                () => {
+
+                    window.location.href =
+                        loginUrl;
+
+                }
+            );
+
+        const logoutAndReload = () => {
+
+            localStorage.removeItem(
+                "access_token"
+            );
+
+            window.location.reload();
+
+        };
+
+        document.getElementById("logoutBtn")
+            .addEventListener(
+                "click",
+                logoutAndReload
+            );
+
+        document.getElementById("errorLogoutBtn")
+            .addEventListener(
+                "click",
+                logoutAndReload
+            );
+
+
+        loadPayment();
+
+    </script>
+
+</body>
+
+</html>

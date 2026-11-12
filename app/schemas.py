@@ -117,7 +117,17 @@ class StudentSubject(BaseModel):
 
 class StudentDashboardResp(BaseModel):
     student_name: str
+    tokens: int = 0
     subjects: list[StudentSubject]
+
+class StudentPurchaseResp(BaseModel):
+    payment_id: str
+    amount: int
+    tokens: int
+    status: str
+    created_at: datetime
+    completed_at: datetime | None = None
+    cancelled_at: datetime | None = None
 
 class ChapterInfo(BaseModel):
     id: int
@@ -324,6 +334,7 @@ class CanteenWindowResp(BaseModel):
     status: str
     created_at: datetime
     item_count: int
+    session_id: int | None = None
 
 class WindowMenuItemIn(BaseModel):
     item_id: int
@@ -331,3 +342,96 @@ class WindowMenuItemIn(BaseModel):
 
 class WindowMenuIn(BaseModel):
     items: list[WindowMenuItemIn]
+
+# ============================================
+# CANTEEN OPERATIONS / CHECKOUT SCHEMAS
+# ============================================
+
+class CanteenOperationItemResp(BaseModel):
+    window_item_id: int
+    item_id: int
+    item_name: str
+    type: str
+    selling_price: float
+    is_available: bool
+
+class CanteenOperationResp(BaseModel):
+    session_id: int
+    session_status: str
+    session_started_at: datetime
+    window_id: int
+    window_date: date
+    opening_time: str
+    closing_time: str
+    window_status: str
+    items: list[CanteenOperationItemResp]
+
+class CanteenIdentifiedStudentResp(BaseModel):
+    student_id: int
+    student_name: str
+    roll_no: int
+    class_name: str | None = None
+    tokens: int
+
+class CanteenCartItemIn(BaseModel):
+    window_item_id: int
+    quantity: int = Field(ge=1, le=99)
+
+class CanteenCheckoutIn(BaseModel):
+    payment_method: Literal["CASH", "TOKENS"]
+    request_id: str = Field(min_length=8, max_length=64)
+    items: list[CanteenCartItemIn] = Field(min_length=1)
+    cash_received: bool = False
+
+class CanteenPurchaseItemResp(BaseModel):
+    item_name: str
+    quantity: int
+    unit_price: float
+    line_total: float
+
+class CanteenPurchaseResp(BaseModel):
+    purchase_id: str
+    payment_method: str
+    total_amount: float
+    status: str
+    created_at: datetime
+    completed_at: datetime | None = None
+    student_name: str | None = None
+    student_roll_no: int | None = None
+    balance_before: int | None = None
+    balance_after: int | None = None
+    tokens_deducted: int = 0
+    items: list[CanteenPurchaseItemResp]
+
+# ============================================
+# WALLET (SANDBOX) SCHEMAS
+# ============================================
+
+class PaymentCreate(BaseModel):
+    student_id: int
+    amount: int = Field(ge=1)
+    origin: str = Field(min_length=8, max_length=200)
+
+class PaymentDetailResp(BaseModel):
+    payment_id: str
+    student_id: int
+    student_name: str
+    amount: int
+    tokens: int
+    status: str
+    created_at: datetime
+    expires_at: datetime
+    completed_at: datetime | None = None
+    cancelled_at: datetime | None = None
+    seconds_remaining: int = 0
+
+class PaymentHistoryResp(BaseModel):
+    payment_id: str
+    parent_name: str
+    student_name: str
+    amount: int
+    tokens: int
+    status: str
+    created_at: datetime
+    completed_at: datetime | None = None
+    cancelled_at: datetime | None = None

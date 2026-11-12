@@ -260,6 +260,37 @@ function formatTime(value) {
 }
 
 
+function formatDateTime(value) {
+
+    if (!value) {
+
+        return "—";
+
+    }
+
+    const date =
+        new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+
+        return "—";
+
+    }
+
+    return date.toLocaleString(
+        "en-IN",
+        {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+        }
+    );
+
+}
+
+
 // ==========================================
 // PANEL SWITCHING
 // ==========================================
@@ -267,7 +298,8 @@ function formatTime(value) {
 const PANEL_TITLES = {
     items: "Items",
     schedule: "Weekly Schedule",
-    windows: "Canteen Windows"
+    windows: "Canteen Windows",
+    wallet: "Wallet"
 };
 
 
@@ -315,6 +347,12 @@ function switchPanel(name) {
     if (name === "schedule") {
 
         loadSchedule();
+
+    }
+
+    if (name === "wallet") {
+
+        loadWallet();
 
     }
 
@@ -1250,6 +1288,18 @@ function renderWindows() {
 
                 if (window.status === "open") {
 
+                    if (window.session_id) {
+
+                        actions.push(
+                            `<button
+                                type="button"
+                                class="btn btn-success btn-small"
+                                data-operate-window="${window.id}"
+                            >▶ OPERATE</button>`
+                        );
+
+                    }
+
                     actions.push(
                         `<button
                             type="button"
@@ -1304,6 +1354,27 @@ function renderWindows() {
             button.addEventListener("click", () =>
                 closeWindow(Number(button.dataset.closeWindow))
             );
+        });
+
+    tbody
+        .querySelectorAll("[data-operate-window]")
+        .forEach(button => {
+            button.addEventListener("click", () => {
+
+                const windowId =
+                    Number(button.dataset.operateWindow);
+
+                const entry =
+                    windows.find(window => window.id === windowId);
+
+                if (entry && entry.session_id) {
+
+                    window.location.href =
+                        `/static/canteen_operations.html?session_id=${entry.session_id}`;
+
+                }
+
+            });
         });
 
 }
@@ -1894,7 +1965,8 @@ async function startWindow(windowId) {
             `Window started (session #${body.session_id}).`
         );
 
-        loadWindows(currentWindowScope);
+        window.location.href =
+            `/static/canteen_operations.html?session_id=${body.session_id}`;
 
     } catch (error) {
 
@@ -1909,5 +1981,110 @@ async function startWindow(windowId) {
         );
 
     }
+
+}
+
+
+// ==========================================
+// WALLET
+// ==========================================
+
+async function loadWallet() {
+
+    try {
+
+        const [summaryResponse, historyResponse] =
+            await Promise.all([
+                apiFetch("/canteen/wallet/summary"),
+                apiFetch("/canteen/wallet/transactions")
+            ]);
+
+        if (!summaryResponse.ok || !historyResponse.ok) {
+
+            throw new Error("HTTP error");
+
+        }
+
+        const summary =
+            await summaryResponse.json();
+
+        const transactions =
+            await historyResponse.json();
+
+
+        document.getElementById(
+            "walletIncomingBalance"
+        ).textContent =
+            String(summary.incoming_balance ?? 0);
+
+        document.getElementById(
+            "walletCompletedCount"
+        ).textContent =
+            `${summary.completed_transactions ?? 0} completed transaction(s)`;
+
+
+        renderWalletTransactions(transactions);
+
+    } catch (error) {
+
+        console.error(
+            "Failed to load wallet:",
+            error
+        );
+
+        showToast(
+            "Unable to load wallet.",
+            "error"
+        );
+
+    }
+
+}
+
+
+function renderWalletTransactions(transactions) {
+
+    const tbody =
+        document.getElementById(
+            "walletTableBody"
+        );
+
+    const empty =
+        document.getElementById(
+            "walletEmpty"
+        );
+
+
+    if (transactions.length === 0) {
+
+        tbody.innerHTML = "";
+
+        empty.hidden = false;
+
+        return;
+
+    }
+
+
+    empty.hidden = true;
+
+
+    tbody.innerHTML =
+        transactions
+            .map(transaction => `
+                <tr>
+                    <td class="payment-id-cell">
+                        ${escapeHtml(transaction.payment_id)}
+                    </td>
+                    <td>${escapeHtml(transaction.parent_name)}</td>
+                    <td>${escapeHtml(transaction.student_name)}</td>
+                    <td>${escapeHtml(transaction.amount)}</td>
+                    <td>${escapeHtml(transaction.tokens)}</td>
+                    <td>${statusBadge(transaction.status)}</td>
+                    <td>${formatDateTime(transaction.created_at)}</td>
+                    <td>${formatDateTime(transaction.completed_at || transaction.cancelled_at)}</td>
+                </tr>
+            `)
+            .join("");
 
 }

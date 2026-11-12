@@ -14,7 +14,7 @@
 
     <link
         rel="stylesheet"
-        href="/static/css/parent_dashboard.css"
+        href="/static/css/parent_dashboard.css?v=3"
     >
 
 </head>
@@ -453,25 +453,147 @@
                     </h1>
 
                     <p>
-                        Manage school-related payments and balances.
+                        Top up your child's digital token balance.
+                        Sandbox transactions — no real bank payment is made.
                     </p>
 
                 </div>
 
 
-                <div class="placeholder-page">
+                <div class="wallet-panel">
 
-                    <div class="placeholder-icon">
-                        ▣
-                    </div>
-
-                    <h2>
-                        Wallet
+                    <h2 class="wallet-panel-title">
+                        Top Up Tokens
                     </h2>
 
-                    <p>
-                        Wallet features are coming soon.
-                    </p>
+                    <form
+                        id="topupForm"
+                        class="wallet-form"
+                    >
+
+                        <label for="topupChild">
+                            Select child
+                        </label>
+
+                        <select id="topupChild" required></select>
+
+                        <label for="topupAmount">
+                            Amount (tokens)
+                        </label>
+
+                        <input
+                            id="topupAmount"
+                            type="number"
+                            min="1"
+                            step="1"
+                            placeholder="e.g. 200"
+                            required
+                        >
+
+                        <p
+                            id="topupBalanceHint"
+                            class="wallet-hint"
+                        ></p>
+
+                        <button
+                            type="submit"
+                            id="createTicketBtn"
+                            class="ticket-button"
+                        >
+                            CREATE TICKET
+                        </button>
+
+                        <p
+                            id="topupMessage"
+                            class="wallet-message"
+                            role="status"
+                        ></p>
+
+                    </form>
+
+
+                    <div
+                        id="ticketResult"
+                        class="ticket-result"
+                        hidden
+                    >
+
+                        <div class="ticket-details">
+
+                            <p class="ticket-label">
+                                PAYMENT TICKET
+                            </p>
+
+                            <p class="ticket-payment-id">
+                                <span id="ticketPaymentId"></span>
+                            </p>
+
+                            <dl class="ticket-meta">
+
+                                <div>
+                                    <dt>Student</dt>
+                                    <dd id="ticketStudentName"></dd>
+                                </div>
+
+                                <div>
+                                    <dt>Amount</dt>
+                                    <dd id="ticketAmount"></dd>
+                                </div>
+
+                                <div>
+                                    <dt>Tokens to be credited</dt>
+                                    <dd id="ticketTokens"></dd>
+                                </div>
+
+                            </dl>
+
+                            <p
+                                class="ticket-expiry"
+                                id="ticketExpiryLine"
+                            >
+                                Ticket expires in
+                                <span id="ticketCountdown">2:00</span>
+                            </p>
+
+                        </div>
+
+                        <div
+                            class="ticket-qr-wrap"
+                            id="ticketQrWrap"
+                        >
+
+                            <div
+                                id="ticketQr"
+                                class="ticket-qr"
+                                aria-label="Payment QR code"
+                            ></div>
+
+                            <p class="ticket-qr-note">
+                                Scan with your phone to complete the payment.
+                            </p>
+
+                        </div>
+
+
+                        <div
+                            id="ticketStatusBanner"
+                            class="ticket-status-banner"
+                            hidden
+                        >
+
+                            <p
+                                id="ticketStatusTitle"
+                                class="ticket-status-title"
+                            ></p>
+
+                            <p
+                                id="ticketStatusText"
+                                class="ticket-status-text"
+                            ></p>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
@@ -631,7 +753,7 @@
 </nav>
 
 
-<script src="/static/js/parent_dashboard.js"></script>
+<script src="/static/js/parent_dashboard.js?v=4"></script>
 
 </body>
 

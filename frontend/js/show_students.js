@@ -1,3 +1,5 @@
+const studentNames = {};
+
 document.addEventListener("DOMContentLoaded", () => {
 
     const params = new URLSearchParams(window.location.search);
@@ -10,8 +12,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadStudents(classId){
 
+    const token = localStorage.getItem("access_token");
+
     const response =
-        await fetch(`/classes/${classId}/students`);
+        await fetch(
+            `/classes/${classId}/students`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+    if(response.status === 401 || response.status === 403){
+        alert("Your session has expired or you are not authorized.");
+        localStorage.removeItem("access_token");
+        window.location.href = "/static/index.html";
+        return;
+    }
+
+    if(!response.ok){
+        alert("Failed to load students.");
+        return;
+    }
 
     const students =
         await response.json();
@@ -99,6 +122,8 @@ async function loadStudents(classId){
 
     students.forEach(student => {
 
+        studentNames[student.id] = student.full_name;
+
         html += `
 
             <tr>
@@ -108,6 +133,12 @@ async function loadStudents(classId){
                 <td>${student.full_name}</td>
 
                 <td>
+
+                    <button
+                        onclick="showStudentQr(${student.id})"
+                    >
+                        QR
+                    </button>
 
                     <button
                         onclick="editStudent(${student.id}, ${classId})"
@@ -201,6 +232,8 @@ function showStudentForm(classId){
 }
 async function addStudent(classId){
 
+    const token = localStorage.getItem("access_token");
+
     const full_name =
         document.getElementById("full_name").value;
 
@@ -228,7 +261,8 @@ async function addStudent(classId){
             method:"POST",
 
             headers:{
-                "Content-Type":"application/json"
+                "Content-Type":"application/json",
+                "Authorization": `Bearer ${token}`
             },
 
             body:JSON.stringify({
@@ -251,7 +285,28 @@ async function addStudent(classId){
         });
 
     if(response.ok){
-        loadStudents(classId);
+
+        const data = await response.json();
+
+        if(!data.student_id){
+
+            alert(data.message || "Student already exists.");
+
+            return;
+
+        }
+
+        await loadStudents(classId);
+
+        showStudentQr(data.student_id, full_name);
+
+    }
+    else if(response.status === 401 || response.status === 403){
+
+        alert("Your session has expired or you are not authorized.");
+        localStorage.removeItem("access_token");
+        window.location.href = "/static/index.html";
+
     }
     else{
         alert("Failed to add student.");
@@ -259,6 +314,8 @@ async function addStudent(classId){
 }
 
 async function deleteStudent(studentId, classId){
+
+    const token = localStorage.getItem("access_token");
 
     const confirmDelete = confirm(
         "Are you sure you want to delete this student?"
@@ -268,7 +325,10 @@ async function deleteStudent(studentId, classId){
         return;
     }
     const response = await fetch(`/students/${studentId}`,{
-        method:"DELETE"
+        method:"DELETE",
+        headers:{
+            Authorization: `Bearer ${token}`
+        }
     });
 
     if(response.ok){
@@ -281,6 +341,8 @@ async function deleteStudent(studentId, classId){
 }
 
 async function editStudent(studentId, classId){
+
+    const token = localStorage.getItem("access_token");
 
     const full_name =
         prompt("Enter new name:");
@@ -304,7 +366,8 @@ async function editStudent(studentId, classId){
         method:"PUT",
 
         headers:{
-            "Content-Type":"application/json"
+            "Content-Type":"application/json",
+            "Authorization": `Bearer ${token}`
         },
 
         body:JSON.stringify({
@@ -324,4 +387,146 @@ async function editStudent(studentId, classId){
     else{
         alert("Failed to update student.");
     }
+}
+
+// =================================
+// PERMANENT STUDENT QR IDENTITY
+// =================================
+
+let qrObjectUrl = null;
+
+async function showStudentQr(studentId) {
+
+    const token = localStorage.getItem("access_token");
+
+    try {
+
+        const response = await fetch(
+            `/students/${studentId}/qr`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        if (response.status === 401 || response.status === 403) {
+
+            alert("Your session has expired or you are not authorized.");
+            localStorage.removeItem("access_token");
+            window.location.href = "/static/index.html";
+            return;
+
+        }
+
+        if (!response.ok) {
+
+            alert("Could not load the student QR code.");
+            return;
+
+        }
+
+        const blob = await response.blob();
+
+        if (qrObjectUrl) {
+
+            URL.revokeObjectURL(qrObjectUrl);
+
+        }
+
+        qrObjectUrl = URL.createObjectURL(blob);
+
+        openQrModal(qrObjectUrl, studentId);
+
+    } catch (error) {
+
+        console.error("Failed to load student QR:", error);
+
+        alert("Could not load the student QR code.");
+
+    }
+
+}
+
+
+function openQrModal(url, studentId) {
+
+    closeQrModal();
+
+    const overlay = document.createElement("div");
+    overlay.id = "qrModal";
+    overlay.className = "qr-modal";
+
+    const card = document.createElement("div");
+    card.className = "qr-modal-card";
+
+    const title = document.createElement("h2");
+    title.textContent = "Student QR Identity";
+
+    const name = document.createElement("p");
+    name.className = "qr-modal-student";
+    name.textContent =
+        studentNames[studentId] || `Student #${studentId}`;
+
+    const image = document.createElement("img");
+    image.src = url;
+    image.alt = "Student QR code";
+    image.className = "qr-modal-image";
+
+    const note = document.createElement("p");
+    note.className = "qr-modal-note";
+    note.textContent =
+        "Permanent student identity — viewing or downloading never changes it.";
+
+    const actions = document.createElement("div");
+    actions.className = "qr-modal-actions";
+
+    const download = document.createElement("a");
+    download.href = url;
+    download.download =
+        `brightloop-student-${studentId}-qr.png`;
+    download.className = "qr-download";
+    download.textContent = "Download PNG";
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "Close";
+    close.addEventListener("click", closeQrModal);
+
+    actions.appendChild(download);
+    actions.appendChild(close);
+
+    card.appendChild(title);
+    card.appendChild(name);
+    card.appendChild(image);
+    card.appendChild(note);
+    card.appendChild(actions);
+
+    overlay.appendChild(card);
+
+    overlay.addEventListener("click", event => {
+
+        if (event.target === overlay) {
+
+            closeQrModal();
+
+        }
+
+    });
+
+    document.body.appendChild(overlay);
+
+}
+
+
+function closeQrModal() {
+
+    const existing = document.getElementById("qrModal");
+
+    if (existing) {
+
+        existing.remove();
+
+    }
+
 }

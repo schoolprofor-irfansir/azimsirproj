@@ -60,3 +60,140 @@ input{
     margin:5px;
 
 }
+
+/* =================================
+   STUDENT QR MODAL
+================================= */
+
+.qr-modal {
+
+    position: fixed;
+
+    inset: 0;
+
+    background: rgba(20, 32, 26, 0.55);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 1000;
+
+    padding: 20px;
+}
+
+
+.qr-modal-card {
+
+    background: #ffffff;
+
+    border-radius: 14px;
+
+    padding: 28px;
+
+    width: 100%;
+    max-width: 360px;
+
+    text-align: center;
+
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+}
+
+
+.qr-modal-card h2 {
+
+    margin: 0 0 4px;
+
+    font-size: 19px;
+
+    color: #1d2c24;
+}
+
+
+.qr-modal-student {
+
+    margin: 0 0 16px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #35815a;
+}
+
+
+.qr-modal-image {
+
+    width: 240px;
+    height: 240px;
+
+    display: block;
+
+    margin: 0 auto;
+
+    image-rendering: pixelated;
+
+    border: 1px solid #e6ece8;
+    border-radius: 10px;
+
+    padding: 8px;
+
+    background: #ffffff;
+}
+
+
+.qr-modal-note {
+
+    margin: 14px 0 0;
+
+    font-size: 12px;
+
+    color: #6e8177;
+
+    line-height: 1.5;
+}
+
+
+.qr-modal-actions {
+
+    margin-top: 20px;
+
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+
+.qr-modal-actions button,
+.qr-download {
+
+    display: inline-block;
+
+    padding: 10px 18px;
+
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    cursor: pointer;
+}
+
+
+.qr-download {
+
+    background: #1d5c3a;
+
+    color: #ffffff;
+}
+
+
+.qr-modal-actions button {
+
+    background: #eef1ee;
+
+    border: none;
+
+    color: #374151;
+}
