@@ -10,37 +10,63 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
+function getAuthHeaders(extraHeaders = {}) {
+
+    const token = localStorage.getItem("access_token");
+
+    return {
+        ...extraHeaders,
+        Authorization: `Bearer ${token}`
+    };
+}
+
+function handleUnauthorized(response) {
+
+    if (response.status === 401 || response.status === 403) {
+
+        alert("Your session has expired or you are not authorized.");
+
+        localStorage.removeItem("access_token");
+
+        window.location.href = "/static/index.html";
+
+        return true;
+
+    }
+
+    return false;
+}
+
 async function loadStudents(classId){
 
     const token = localStorage.getItem("access_token");
 
-    const response =
-        await fetch(
-            `/classes/${classId}/students`,
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
-        );
-
-    if(response.status === 401 || response.status === 403){
-        alert("Your session has expired or you are not authorized.");
-        localStorage.removeItem("access_token");
+    if(!token){
         window.location.href = "/static/index.html";
         return;
     }
 
-    if(!response.ok){
-        alert("Failed to load students.");
+    const response =
+        await fetch(`/classes/${classId}/students`, {
+            headers: getAuthHeaders()
+        });
+
+    if(handleUnauthorized(response)){
         return;
+    }
+
+    const content =
+        document.getElementById("studentContent");
+
+    if(!response.ok){
+
+        content.innerHTML = "<p>Failed to load students.</p>";
+        return;
+
     }
 
     const students =
         await response.json();
-
-    const content =
-        document.getElementById("studentContent");
 
     if(students.length === 0){
 
@@ -232,8 +258,6 @@ function showStudentForm(classId){
 }
 async function addStudent(classId){
 
-    const token = localStorage.getItem("access_token");
-
     const full_name =
         document.getElementById("full_name").value;
 
@@ -260,10 +284,9 @@ async function addStudent(classId){
 
             method:"POST",
 
-            headers:{
-                "Content-Type":"application/json",
-                "Authorization": `Bearer ${token}`
-            },
+            headers: getAuthHeaders({
+                "Content-Type":"application/json"
+            }),
 
             body:JSON.stringify({
 
@@ -284,6 +307,10 @@ async function addStudent(classId){
             })
         });
 
+    if(handleUnauthorized(response)){
+        return;
+    }
+
     if(response.ok){
 
         const data = await response.json();
@@ -291,21 +318,13 @@ async function addStudent(classId){
         if(!data.student_id){
 
             alert(data.message || "Student already exists.");
-
             return;
 
         }
 
         await loadStudents(classId);
 
-        showStudentQr(data.student_id, full_name);
-
-    }
-    else if(response.status === 401 || response.status === 403){
-
-        alert("Your session has expired or you are not authorized.");
-        localStorage.removeItem("access_token");
-        window.location.href = "/static/index.html";
+        showStudentQr(data.student_id);
 
     }
     else{
@@ -314,8 +333,6 @@ async function addStudent(classId){
 }
 
 async function deleteStudent(studentId, classId){
-
-    const token = localStorage.getItem("access_token");
 
     const confirmDelete = confirm(
         "Are you sure you want to delete this student?"
@@ -326,10 +343,12 @@ async function deleteStudent(studentId, classId){
     }
     const response = await fetch(`/students/${studentId}`,{
         method:"DELETE",
-        headers:{
-            Authorization: `Bearer ${token}`
-        }
+        headers: getAuthHeaders()
     });
+
+    if(handleUnauthorized(response)){
+        return;
+    }
 
     if(response.ok){
         loadStudents(classId);
@@ -341,8 +360,6 @@ async function deleteStudent(studentId, classId){
 }
 
 async function editStudent(studentId, classId){
-
-    const token = localStorage.getItem("access_token");
 
     const full_name =
         prompt("Enter new name:");
@@ -365,10 +382,9 @@ async function editStudent(studentId, classId){
 
         method:"PUT",
 
-        headers:{
-            "Content-Type":"application/json",
-            "Authorization": `Bearer ${token}`
-        },
+        headers: getAuthHeaders({
+            "Content-Type":"application/json"
+        }),
 
         body:JSON.stringify({
 
@@ -380,6 +396,10 @@ async function editStudent(studentId, classId){
 
         })
     });
+
+    if(handleUnauthorized(response)){
+        return;
+    }
 
     if(response.ok){
         loadStudents(classId);
@@ -397,24 +417,17 @@ let qrObjectUrl = null;
 
 async function showStudentQr(studentId) {
 
-    const token = localStorage.getItem("access_token");
-
     try {
 
         const response = await fetch(
             `/students/${studentId}/qr`,
             {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
+                headers: getAuthHeaders()
             }
         );
 
-        if (response.status === 401 || response.status === 403) {
+        if (handleUnauthorized(response)) {
 
-            alert("Your session has expired or you are not authorized.");
-            localStorage.removeItem("access_token");
-            window.location.href = "/static/index.html";
             return;
 
         }
