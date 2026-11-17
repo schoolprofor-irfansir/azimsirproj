@@ -65,9 +65,10 @@ async def create_class(
 
     clas = db.query(Classes).filter(Classes.class_name == data.class_name).first()
     if clas:
-        return {
-            "message":"class already exists"
-        }
+        raise HTTPException(
+            status_code=409,
+            detail="class already exists"
+        )
     new_class = Classes(
         class_name = data.class_name
     )

@@ -70,6 +70,12 @@ class SubjectResponse(BaseModel):
     id: int
     subject_name: str
 
+    model_config = {
+        "from_attributes": True
+    }
+
+class CreateSubjectRequest(BaseModel):
+    subject_name: str = Field(min_length=1, max_length=120)
 
 class ClassResponse(BaseModel):
     id: int

@@ -39,3 +39,29 @@ button{
 .class-card:hover{
     background:#efefef;
 }
+
+#subjectOptions{
+    margin:12px 0;
+}
+
+.subject-option{
+    display:block;
+    padding:6px 0;
+}
+
+.subject-option input{
+    width:auto;
+    margin-right:8px;
+}
+
+.empty-subjects{
+    color:#777;
+    margin:8px 0;
+}
+
+.new-subject{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    margin:10px 0 20px;
+}
